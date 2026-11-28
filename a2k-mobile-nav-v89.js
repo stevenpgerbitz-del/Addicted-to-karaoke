@@ -32,9 +32,36 @@
     if (!dest) return;
     if (footer.parentElement !== dest) dest.appendChild(footer);
   }
+  /* Browser-toolbar lift (Nov 28, 2026): on Chrome/Android the address
+     bar shrinks the VISUAL viewport while it is on screen, but
+     position:fixed is laid out against the taller LAYOUT viewport —
+     so the bottom nav (bottom:0) hangs below the visible area by the
+     toolbar height and its labels are cut off until the user scrolls
+     and the toolbar hides. Track the visual viewport and lift the bar
+     by exactly the hidden amount. Where the two viewports agree the
+     lift computes to 0 and nothing changes. */
+  function liftNav() {
+    var nav = document.getElementById('unified-nav');
+    if (!nav) return;
+    if (!isMobileNav() || !window.visualViewport) {
+      if (nav.style.bottom) nav.style.bottom = '';
+      return;
+    }
+    var vv = window.visualViewport;
+    var lift = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    nav.style.bottom = lift + 'px';
+  }
   function init() {
     placeFooter();
+    liftNav();
     setTimeout(placeFooter, 1000);
+    setTimeout(liftNav, 1000);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', liftNav);
+      window.visualViewport.addEventListener('scroll', liftNav);
+    }
+    window.addEventListener('resize', liftNav);
+    window.addEventListener('orientationchange', liftNav);
     /* Re-place when screens change (navigate() toggles [hidden]) and
        when the footer itself is created by the V7 layer. */
     new MutationObserver(function () { placeFooter(); })
@@ -45,7 +72,7 @@
         .observe(app, { childList: true });
     }
     if (window.matchMedia) {
-      window.matchMedia('(max-width: 1023px)').addEventListener('change', placeFooter);
+      window.matchMedia('(max-width: 1023px)').addEventListener('change', function () { placeFooter(); liftNav(); });
     }
   }
   if (document.readyState === 'loading') {

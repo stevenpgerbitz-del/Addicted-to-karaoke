@@ -360,6 +360,27 @@ The Garden's stored sessions accordingly (end stays 'close').
 If a venue ever needs an exact-00:00 display we can revisit, but
 nothing currently does.
 
+### Milo — Nov 28: mobile bottom nav cut off under Chrome's address bar — fixed (push128)
+
+Founder screenshot (Members page, top of page, Chrome address bar
+visible): the bottom nav's icons showed but its labels were sliced
+off at the screen's bottom edge and the active pill was cut
+mid-height. His Nov 27 confirmation shots were taken after
+scrolling (address bar hidden) and showed the full bar — the
+difference is Chrome/Android's dynamic toolbar: while the address
+bar is on screen the VISUAL viewport shrinks, but position:fixed
+is laid out against the taller LAYOUT viewport, so a bottom:0 bar
+hangs below the visible area by the toolbar height until the user
+scrolls. Fix lives in a2k-mobile-nav-v89.js (now ?v=90): a
+liftNav() step tracks window.visualViewport and sets the nav's
+inline bottom to innerHeight − vv.height − vv.offsetTop, updated
+on visualViewport resize/scroll, window resize, orientation
+change, and the mobile/desktop breakpoint switch. Where the two
+viewports agree the lift is 0 and nothing changes (verified in the
+Pixel 7 replica on Home / Find / Members: bar flush, 88px, zero
+overflow). Mobile shell only; desktop untouched. Founder's phone
+is the real-world test (the emulator has no Chrome toolbar).
+
 ## Sophie — current work
 
 - **Done Nov 24, 2026:** new RPC `is_platform_admin()` (Founder true, Super
