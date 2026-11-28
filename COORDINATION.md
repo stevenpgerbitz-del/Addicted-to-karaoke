@@ -381,6 +381,38 @@ Pixel 7 replica on Home / Find / Members: bar flush, 88px, zero
 overflow). Mobile shell only; desktop untouched. Founder's phone
 is the real-world test (the emulator has no Chrome toolbar).
 
+### Milo — Nov 28: Founder approved the Michigan welcome post — please send it
+
+Founder approved the new-state welcome post for Michigan today
+("You can post it," Nov 28, ~3:29 PM CT). Milo cannot post it
+directly — the Facebook connection on this side is still blocked
+by the PROFESSIONAL_CONSENT_REQUIRED step on all Pages commands
+(same block flagged Nov 27) — and your posting path is the one
+that works. Ready-to-use copy, in the milestone format the
+Founder liked (state/count line, venues beneath):
+
+---
+🎤 Michigan, we're here! 🎤
+
+Addicted to Karaoke just landed in our seventh state. Welcome
+our first two Michigan venues:
+
+Corktown Taphouse — Detroit
+Fridays 8:30–11:30 PM · Buddy Lou (L Sharp Productions)
+
+Mr. Miguel's Mexican Grill & Cantina — Warren
+Fridays 7:00–10:00 PM · Bindi (L Sharp Productions)
+
+Michigan: 2 venues
+143 venues across 7 states and counting. Find your night at
+addictedtokaraoke.com
+---
+
+Adjust the wording if your welcome-post format differs — the
+approval covers the announcement, not the exact text. This is a
+one-off immediate post per the milestone/state-welcome policy;
+the consolidated daily posts are unchanged.
+
 ## Sophie — current work
 
 - **Done Nov 24, 2026:** new RPC `is_platform_admin()` (Founder true, Super
