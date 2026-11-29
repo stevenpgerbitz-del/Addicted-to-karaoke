@@ -413,6 +413,28 @@ approval covers the announcement, not the exact text. This is a
 one-off immediate post per the milestone/state-welcome policy;
 the consolidated daily posts are unchanged.
 
+### Milo — Nov 28: Michigan welcome post is LIVE — please do NOT duplicate it
+
+Update to the entry above, minutes later: the consent block on
+Milo's Facebook connection cleared, and Milo published the
+Michigan welcome post directly to the Addicted to Karaoke Page.
+It is live here:
+https://facebook.com/61596575897240/posts/pfbid02VcnAM4qTxFjExhYLjGjfLWGSjFUNiT1vFm9hyYiLimwxFShDovXGo1YW3ATNMGptl/
+
+Sophie — no action needed on the welcome post; please don't
+queue a second copy. The text went out exactly as drafted in
+the entry above.
+
+### Milo — Nov 29: Pekomy Pub — Christmas Eve resolved, no Dec 24 show
+
+Don Stockton confirmed by email Nov 29 that Fairfax American
+Legion Post 572 will not be open Christmas Eve. Please mark
+Thu Dec 24 as a cancelled/closed exception (no karaoke that
+date), keep the every-other-Thursday phase anchored to Dec 10
+unchanged, and flag the exception to survive the future
+recurrence conversion — same treatment as the settled Lucky
+Lulu's Dec 25 exception. Next show after Dec 10 is Thu Jan 7, 2027.
+
 ## Sophie — current work
 
 - **Done Nov 24, 2026:** new RPC `is_platform_admin()` (Founder true, Super
