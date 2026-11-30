@@ -290,14 +290,19 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
      carries the highlight instead — same row layout, just enough
      distinction to catch the eye. Preview 2.8 — the highlight is a
      BAND built into the list, not a card sitting in it: no outline,
-     no rounded corners, no margins; the burgundy bleeds full-width
-     through the playbill-inner padding (14px), its frame border
-     (2px) and the playbill section padding (8px) — margin 0 -24px —
-     while 24px of compensating padding inside the row keeps its
-     content at exactly the same x positions as a regular row's. */
+     no rounded corners, no margins; the burgundy bleeds full-width.
+     Preview 2.9 — the band STOPS AT THE BORDER (Founder feedback on
+     2.8: the full bleed punched through the frame's side borders, so
+     the frame lines broke where the band crossed them). The bleed
+     now crosses only the playbill-inner horizontal padding (14px) —
+     margin 0 -14px — so the burgundy fills exactly the width between
+     the frame border's inner faces and stops flush against them,
+     leaving the border lines running continuously down both sides.
+     14px of compensating padding inside the row keeps its content
+     at exactly the same x positions as a regular row's. */
   .featured{display:none}
   .lineup li.featured-row{background:linear-gradient(165deg,#7D1414,var(--curtain) 52%,#540B0B);
-    margin:0 -24px;padding:8px 24px;border-radius:0;
+    margin:0 -14px;padding:8px 14px;border-radius:0;
     border-bottom:1px solid rgba(201,162,106,.55)}
   .lineup li.featured-row .feat-strip{display:block;flex:1 1 100%;text-align:center;
     font-size:11.5px;font-weight:700;letter-spacing:.3em;text-indent:.3em;color:var(--gold);
@@ -531,7 +536,7 @@ const SUPABASE_URL='https://jgddvfkufkhcputdsbez.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_vI1It56Oimr2Sawf5ITLlw_VkECduez';
 const SITE='https://addictedtokaraoke.com/';
 /* Bump PREVIEW_BUILD every preview round. */
-const PREVIEW_BUILD='2.8';
+const PREVIEW_BUILD='2.9';
 const TIME_ZONE='America/Chicago';
 const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
