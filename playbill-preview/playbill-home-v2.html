@@ -148,49 +148,44 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
 .pb-foot .suggest a{font-style:normal}
 .lineup-status{padding:28px 0 12px;text-align:center;font-style:italic;color:var(--ink-soft)}
 
-/* featured venue */
-.featured{display:flex;flex-wrap:wrap;background:var(--ink);
-  border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.feat-photo{flex:1 1 340px;min-height:280px;
-  background:radial-gradient(120% 95% at 50% 40%,rgba(240,217,168,.13),rgba(240,217,168,0) 58%),
-  linear-gradient(160deg,var(--velvet),var(--backstage));
-  border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;
-  padding:24px;position:relative}
-.feat-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-/* Designed monogram panel — shown when the venue has no cover photo
-   large enough for the big frame (see MIN_FEATURE_WIDTH in the script). */
-.feat-mono{width:100%;height:100%;min-height:232px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:16px;text-align:center;padding:12px}
-.feat-mono .medal{width:158px;height:158px;border-radius:50%;flex:0 0 auto;
-  border:2px solid var(--gold);
-  background:radial-gradient(circle at 50% 36%,#2C1810,var(--backstage) 78%);
-  box-shadow:0 0 0 5px var(--backstage),0 0 0 7px rgba(201,162,106,.55),
-  0 12px 32px rgba(0,0,0,.55),inset 0 0 26px rgba(0,0,0,.6);
-  display:flex;align-items:center;justify-content:center}
-.feat-mono .mono{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;
-  font-size:58px;color:var(--champagne);line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.65)}
-.feat-mono .mono-cap{color:var(--muted);font-size:14.5px;letter-spacing:.05em}
-.feat-mono .mono-cap strong{color:var(--cream);font-weight:700}
-.feat-copy{flex:1 1 380px;padding:36px 40px;display:flex;flex-direction:column;
-  gap:6px;justify-content:center}
-.feat-kicker{margin:0;letter-spacing:.24em;font-size:12px;font-weight:700;color:var(--champagne)}
-.ad-label{display:inline-block;margin-left:10px;padding:4px 10px;border:1px solid var(--champagne);
-  border-radius:4px;letter-spacing:.12em;font-size:11.5px;font-weight:800;
-  background:var(--champagne);color:#3A1A10;vertical-align:3px;white-space:nowrap}
-.feat-copy h2{margin:0;font-size:50px;line-height:1.1}
-.feat-city{margin:0;color:#D9C2A0}
-.feat-tag{margin:0;font-style:italic}
-.feat-rating{margin:6px 0 0;font-weight:700;display:flex;align-items:center;gap:10px}
+/* featured venue — Sophie's text-only marquee card (preview 2.4): the
+   venue's name is the centerpiece, like a headliner on a theater
+   marquee. No venue logos, cover photos, or promo graphics appear on
+   the homepage card; name, place, tagline, rating, and link are live. */
+.featured{background:linear-gradient(165deg,#7D1414,var(--curtain) 52%,#540B0B);
+  border:2px solid var(--gold);border-radius:20px;padding:8px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.feat-frame{border:1px solid rgba(201,162,106,.85);border-radius:14px;
+  padding:38px 48px 42px;display:flex;flex-direction:column;align-items:center;
+  text-align:center;gap:13px}
+.feat-ad{margin:0;font-size:13px;font-weight:800;letter-spacing:.34em;
+  text-indent:.34em;color:var(--champagne)}
+.feat-flourish{width:min(300px,82%);height:24px}
+.feat-flourish svg{display:block;width:100%;height:100%}
+.feat-kicker{margin:0;letter-spacing:.3em;text-indent:.3em;font-size:15px;
+  font-weight:700;color:var(--gold)}
+.feat-name{margin:0;font-family:'Playfair Display',serif;font-weight:800;
+  font-size:clamp(38px,5.6vw,64px);line-height:1.08;color:var(--cream-bright);
+  max-width:100%;overflow-wrap:break-word;text-wrap:balance}
+.feat-place{margin:0;letter-spacing:.18em;font-size:16.5px;font-weight:700;
+  color:var(--champagne)}
+.feat-divider{display:flex;align-items:center;gap:12px;width:100%;max-width:340px}
+.feat-divider .line{flex:1;border-top:1px solid rgba(201,162,106,.75)}
+.feat-divider .diamond{width:8px;height:8px;background:var(--gold);
+  transform:rotate(45deg);flex:0 0 auto}
+.feat-tag{margin:0;font-style:italic;font-size:17.5px;color:var(--cream)}
+.feat-rating{margin:2px 0 0;font-weight:700;display:flex;align-items:center;
+  justify-content:center;gap:10px}
 .mics{position:relative;display:inline-block;width:108px;height:24px;flex:0 0 auto}
 .mics-row{position:absolute;left:0;top:0;display:flex;gap:2px;white-space:nowrap}
 .mics-row svg{flex:0 0 auto}
 .mics-full{overflow:hidden}
 #feat-rating-text{font-size:17px}
-.feat-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.feat-actions a{min-height:46px;display:inline-flex;align-items:center;padding:0 22px;
-  border-radius:10px;text-decoration:none;font-weight:700}
-.feat-actions .view{background:var(--champagne);color:#3A1A10}
-.feat-actions .photo{border:1px solid #8A6A40;color:var(--champagne)}
+.feat-view{display:flex;width:100%;max-width:560px;min-height:56px;margin-top:8px;
+  align-items:center;justify-content:center;padding:0 24px;border-radius:10px;
+  background:var(--champagne);color:#3A1A10;text-decoration:none;
+  font-weight:800;font-size:17.5px}
+.feat-view:hover{background:var(--cream-bright);color:#3A1A10}
 
 /* community spotlight */
 .spotlight{display:flex;flex-direction:column;gap:16px}
@@ -269,12 +264,10 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   .show-main{flex:1 1 150px}
   .show-main strong{font-size:20px}
   .details{min-height:44px;padding:0 14px;font-size:14px;margin-left:auto}
-  .feat-copy{padding:24px 20px}
-  .feat-copy h2{font-size:38px}
-  .feat-photo{min-height:220px;border-right:0;border-bottom:1px solid var(--line)}
-  .feat-mono{min-height:196px;gap:12px}
-  .feat-mono .medal{width:128px;height:128px}
-  .feat-mono .mono{font-size:46px}
+  .feat-frame{padding:26px 18px 30px;gap:11px}
+  .feat-name{font-size:clamp(34px,11.5vw,52px)}
+  .feat-place{font-size:14.5px}
+  .feat-tag{font-size:16px}
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:var(--curtain);border-top:2px solid var(--gold);
     box-shadow:0 -4px 16px rgba(0,0,0,.28)}
@@ -395,24 +388,26 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
       </div>
     </section>
 
-    <!-- featured venue -->
+    <!-- featured venue — Sophie's text-only marquee card: no venue
+         logo/photo on the homepage card; the name is the centerpiece.
+         Name, place, tagline, rating, and link are wired live below. -->
     <section class="featured" aria-labelledby="pb-feat">
-      <div class="feat-photo" id="feat-photo">
-        <div class="feat-mono" id="feat-mono" role="img" aria-label="Time Out monogram">
-          <span class="medal"><span class="mono" id="feat-mono-initials">TO</span></span>
-          <span class="mono-cap"><strong id="feat-mono-name">Time Out</strong> · <span id="feat-mono-place">Ames, IA</span></span>
+      <div class="feat-frame">
+        <p class="feat-ad">ADVERTISEMENT</p>
+        <div class="feat-flourish" aria-hidden="true">
+          <svg viewBox="0 0 300 24" fill="none" stroke="#C9A26A" stroke-width="1.6" stroke-linecap="round">
+            <path d="M6 18 C 70 4, 108 4, 132 11"></path>
+            <path d="M168 11 C 192 4, 230 4, 294 18"></path>
+            <path transform="translate(138,1)" fill="#C9A26A" stroke="none" d="M12 1.6l3.1 7 7.5.7-5.6 5 1.6 7.4L12 18.1l-6.6 3.6L7 14.3l-5.6-5 7.5-.7z"></path>
+          </svg>
         </div>
-      </div>
-      <div class="feat-copy">
-        <p class="feat-kicker">★ FEATURED VENUE ★<span class="ad-label">ADVERTISEMENT</span></p>
-        <h2 id="pb-feat">Time Out</h2>
-        <p class="feat-city">Ames, IA</p>
+        <p class="feat-kicker">FEATURED VENUE</p>
+        <h2 class="feat-name" id="pb-feat">Time Out</h2>
+        <p class="feat-place" id="feat-place">★ AMES, IOWA ★</p>
+        <div class="feat-divider" aria-hidden="true"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
         <p class="feat-tag">Retro Arcade, Full Bar &amp; Karaoke</p>
         <p class="feat-rating" id="feat-rating"><span class="mics" id="feat-mics" role="img" aria-label="Venue rating in microphones"><span class="mics-row mics-empty" aria-hidden="true"></span><span class="mics-row mics-full" id="feat-mics-full" aria-hidden="true"></span></span> <span id="feat-rating-text">…</span></p>
-        <div class="feat-actions">
-          <a class="view" href="https://addictedtokaraoke.com/#venue/time-out-ames">View Venue</a>
-          <a class="photo" href="https://addictedtokaraoke.com/#venue/time-out-ames">Add a Photo</a>
-        </div>
+        <a class="feat-view" id="feat-view" href="https://addictedtokaraoke.com/#venue/time-out-ames">View Featured Venue</a>
       </div>
     </section>
 
@@ -685,32 +680,23 @@ function renderMics(avg){
 }
 
 /* ---------- Featured Venue: Time Out (Ames) ---------- */
-// Quality gate for the big featured frame: a cover photo only replaces
-// the designed monogram panel when its native width can fill the frame
-// without upscaling mush. Time Out's current cover is a 174×174 logo —
-// stretched full-width it reads as a blurry relic, so the monogram (a
-// deliberate design treatment, not an error state) stays instead.
-const MIN_FEATURE_WIDTH=600;
+// Preview 2.4 — Sophie's text-only marquee card. No venue logo or cover
+// photo is rendered on the homepage card: the venue's name is the
+// centerpiece, and name, place, tagline, rating, and link all come from
+// the live featured-venue row below. (Venue photos still live on the
+// venue's own page; nothing about them is touched here.)
+const STATE_NAMES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming'};
+function stateName(s){return STATE_NAMES[String(s||'').toUpperCase()]||s||''}
 async function loadFeatured(){
   try{
     const rows=await supabaseRead('venues?select=id,name,city,state,slug,tagline&published=eq.true&slug=eq.time-out-ames');
     const v=Array.isArray(rows)?rows[0]:null;
     if(!v)return;
     document.getElementById('pb-feat').textContent=v.name;
-    document.querySelector('.feat-city').textContent=[v.city,v.state].filter(Boolean).join(', ');
+    const place=[v.city,stateName(v.state)].filter(Boolean).join(', ');
+    document.getElementById('feat-place').textContent=place?('★ '+place.toUpperCase()+' ★'):'';
     if(v.tagline)document.querySelector('.feat-tag').textContent=v.tagline;
-    // Keep the monogram panel in sync with the venue actually featured —
-    // same initials rule as the lineup avatars.
-    const mono=document.getElementById('feat-mono');
-    if(mono){
-      document.getElementById('feat-mono-initials').textContent=initials(v.name);
-      document.getElementById('feat-mono-name').textContent=v.name;
-      document.getElementById('feat-mono-place').textContent=[v.city,v.state].filter(Boolean).join(', ');
-      mono.setAttribute('aria-label',v.name+' monogram');
-    }
-    const viewUrl=SITE+'#venue/'+encodeURIComponent(v.slug);
-    document.querySelector('.feat-actions .view').href=viewUrl;
-    document.querySelector('.feat-actions .photo').href=viewUrl;
+    document.getElementById('feat-view').href=SITE+'#venue/'+encodeURIComponent(v.slug);
     // Rating: mean of every category score on approved reviews — the
     // same averaging loadLiveVenues() uses on the live site.
     try{
@@ -722,41 +708,6 @@ async function loadFeatured(){
       if(n){const avg=sum/n;text.textContent=avg.toFixed(1)+' / 5';renderMics(avg);}
       else text.textContent='Not rated yet';
     }catch(e){document.getElementById('feat-rating-text').textContent='';}
-    // Cover photo: venue_photos cover row + a signed storage URL,
-    // exactly how venue-photos-v2.js serves public covers. The image is
-    // probed off-screen first: only a photo at least MIN_FEATURE_WIDTH
-    // wide is promoted into the frame (object-fit: cover, so it can
-    // never distort). Missing, failed, or too-small photos leave the
-    // designed monogram panel in place (never a broken/blurry image).
-    try{
-      const photos=await supabaseRead('venue_photos?select=storage_path&venue_id=eq.'+encodeURIComponent(v.id)+'&is_cover=eq.true&published=eq.true&moderation_status=eq.approved&limit=1');
-      const path=Array.isArray(photos)?photos[0]?.storage_path:null;
-      if(path){
-        const sign=await fetch(SUPABASE_URL+'/storage/v1/object/sign/venue-community-photos/'+path,{
-          method:'POST',
-          headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
-          body:JSON.stringify({expiresIn:86400})
-        });
-        if(sign.ok){
-          const body=await sign.json();
-          if(body?.signedURL){
-            const url=SUPABASE_URL+'/storage/v1'+body.signedURL;
-            const probe=new Image();
-            probe.onload=()=>{
-              if(probe.naturalWidth<MIN_FEATURE_WIDTH)return; // monogram stays
-              const host=document.getElementById('feat-photo');
-              const img=el('img');
-              img.src=url;
-              img.alt='Photo of '+v.name;
-              img.onerror=()=>img.remove();
-              host.append(img);
-            };
-            probe.onerror=()=>{}; // monogram stays
-            probe.src=url;
-          }
-        }
-      }
-    }catch(e){console.warn('Playbill: featured photo unavailable',e)}
   }catch(e){console.warn('Playbill: featured venue unavailable',e)}
 }
 
