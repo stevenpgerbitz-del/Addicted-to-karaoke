@@ -147,6 +147,10 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
    the whole-row tap target and the Details button steps aside. */
 .show-link{display:contents;color:inherit;text-decoration:none}
 .show-chev{display:none}
+/* featured-row strip (preview 2.6): the lineup loader tags one row as
+   the featured venue; the strip and all highlight styling exist only
+   in the ≤900px block below, so desktop renders the row untouched. */
+.feat-strip{display:none}
 .pb-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
   gap:12px;padding-top:16px}
 .pb-foot .suggest{font-style:italic;color:var(--ink-soft);font-size:15px}
@@ -280,6 +284,24 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
     min-height:48px;-webkit-tap-highlight-color:transparent}
   .show-chev{display:inline-flex;flex:0 0 auto;margin-left:auto;align-items:center;
     font-size:26px;line-height:1;font-weight:700;color:var(--curtain)}
+  /* preview 2.6 — Sophie's "featured row": on mobile the standalone
+     featured card steps aside and the featured venue's own lineup row
+     carries the highlight instead — a burgundy card inside the cream
+     list, same row layout, just enough distinction to catch the eye. */
+  .featured{display:none}
+  .lineup li.featured-row{background:linear-gradient(165deg,#7D1414,var(--curtain) 52%,#540B0B);
+    border:2px solid var(--gold);border-radius:14px;
+    margin:12px 0;padding:12px 12px 14px;gap:8px 10px;
+    box-shadow:0 10px 24px rgba(20,9,7,.35)}
+  .lineup li.featured-row .feat-strip{display:block;flex:1 1 100%;text-align:center;
+    font-size:11.5px;font-weight:700;letter-spacing:.3em;text-indent:.3em;color:var(--gold)}
+  .lineup li.featured-row .show-time{color:var(--champagne)}
+  .lineup li.featured-row .avatar,
+  .lineup li.featured-row .avatar.alt{background:var(--champagne);color:var(--curtain)}
+  .lineup li.featured-row .show-main strong{color:var(--cream-bright)}
+  .lineup li.featured-row .show-main .where{color:rgba(240,217,168,.88)}
+  .lineup li.featured-row .show-main .event-title{color:var(--gold)}
+  .lineup li.featured-row .show-chev{color:var(--gold)}
   .feat-frame{padding:26px 18px 30px;gap:11px}
   .feat-name{font-size:clamp(34px,11.5vw,52px)}
   .feat-place{font-size:14.5px}
@@ -648,9 +670,58 @@ async function loadTonight(){
     }
     const places=new Set(unique.map(s=>s.venue.id)).size;
     count.textContent=places+(places===1?' karaoke place':' karaoke places')+' tonight · sorted by start time';
+    /* Featured pick (preview 2.6 — Sophie's "featured row" concept;
+       selection per the Founder-confirmed rules): exactly one of
+       tonight's real shows is tagged for the mobile highlight — the
+       show whose venue has the most approved reviews. Ties go to the
+       earliest start, then venue name A–Z, which is the order
+       `unique` is already sorted in, so the first strict maximum
+       wins. No venue is hardcoded: the configured featured venue
+       (Time Out) wins only when it is playing tonight AND out-reviews
+       the field. If the review tally is unreadable, the earliest
+       show is picked. No row is inserted, moved, or hidden: the pick
+       IS one of tonight's listings, in its real chronological place. */
+    let featuredShow=null,featuredRule='none',featuredStats=null;
+    try{
+      const ids=[...new Set(unique.map(s=>s.venue.id))];
+      const revRows=await supabaseRead('reviews?select=id,venue_id,review_ratings(score)&status=eq.approved&venue_id=in.('+ids.map(encodeURIComponent).join(',')+')');
+      if(!Array.isArray(revRows))throw Error('No review rows');
+      // Per venue: the distinct approved reviews, plus every category
+      // score on them — the featured card's rating is the mean of
+      // those scores, and the featured row shows the same average.
+      const tally=new Map(ids.map(id=>[id,{count:0,sum:0,scores:0}]));
+      for(const r of revRows){
+        const t=tally.get(r.venue_id);
+        if(!t)continue;
+        t.count++;
+        for(const x of r.review_ratings||[])
+          if(typeof x.score==='number'){t.sum+=x.score;t.scores++;}
+      }
+      let best=-1;
+      for(const s of unique){
+        const c=tally.get(s.venue.id).count;
+        if(c>best){best=c;featuredShow=s;}
+      }
+      const win=tally.get(featuredShow.venue.id);
+      featuredStats={count:win.count,avg:win.scores?win.sum/win.scores:null};
+      featuredRule='most approved reviews ('+best+') among tonight\u2019s venues';
+      console.info('Playbill featured tallies:',[...tally.entries()].map(([id,t])=>{
+        const v=byId.get(id);return (v?v.name:id)+': '+t.count;
+      }).join(' \u00b7 '));
+    }catch(e){
+      console.warn('Playbill: featured review tally unavailable',e);
+      featuredShow=unique[0];
+      featuredRule='fallback \u2014 earliest start, then name (review tally unreadable)';
+    }
+    if(featuredShow)console.info('Playbill featured pick:',featuredShow.venue.name,'\u2014',featuredRule,
+      '| stats:',featuredStats?JSON.stringify(featuredStats):'none');
     unique.forEach((show,i)=>{
       const t=fmtTime(show.start);
       const li=el('li');
+      if(show===featuredShow){
+        li.classList.add('featured-row');
+        li.append(el('span','feat-strip','★ FEATURED VENUE ★'));
+      }
       const time=el('span','show-time');
       time.append(document.createTextNode(t.clock));
       const ampm=el('span','ampm',' '+t.ampm);
@@ -669,6 +740,12 @@ async function loadTonight(){
         show.endKind==='onwards'?'Karaoke Night · no set end':'Karaoke Night';
       where.append(el('em','',label));
       if(show.kind==='event'&&show.host)where.append(document.createTextNode(' · Hosted by '+show.host));
+      // Featured-row extra (organic placement, not an ad): when the
+      // picked venue has approved reviews, its real stats ride along
+      // on the where-line — same average the featured card computes.
+      if(show===featuredShow&&featuredStats&&featuredStats.count>=1&&featuredStats.avg!=null)
+        where.append(document.createTextNode(' · Rated '+featuredStats.avg.toFixed(1)+'/5 · '+
+          featuredStats.count+(featuredStats.count===1?' review':' reviews')));
       main.append(where);
       const venueHref=SITE+'#venue/'+encodeURIComponent(show.venue.slug||'');
       // One link wraps the whole row: on desktop it dissolves into the
@@ -677,7 +754,7 @@ async function loadTonight(){
       // single tap target, chevron and all.
       const rowLink=el('a','show-link');
       rowLink.href=venueHref;
-      rowLink.setAttribute('aria-label',show.venue.name+' — venue details');
+      rowLink.setAttribute('aria-label',show.venue.name+(show===featuredShow?' — featured venue':'')+' — venue details');
       const chev=el('span','show-chev','›');
       chev.setAttribute('aria-hidden','true');
       rowLink.append(time,avatar,main,chev);
