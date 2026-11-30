@@ -1,4 +1,4 @@
-/* A2K Find Karaoke — personal desktop venue layout, Build 237. */
+/* A2K Find Karaoke — personal desktop venue layout, Build 240. */
 (function(){
   'use strict';
   function init(){
@@ -39,9 +39,20 @@
     }
     count.before(row);
     row.append(count,choices);
-    // Keep submission available without using an oversized full-width banner.
+    // Batch 1 (Nov 30, 2026): Submit Karaoke is an invitation, not a view
+    // control, so it no longer shares this toolbar. It moves to a slot
+    // right after the results list and the empty-state message, making it
+    // the natural next step whether the list has results or is empty.
+    // The button keeps its id and its dialog wiring from special-events.js.
     const submit=document.getElementById('a2k-community-submit-entry');
-    if(submit)row.append(submit);
+    if(submit){
+      const slot=document.createElement('div');
+      slot.id='a2k-find-submit-slot';
+      slot.className='a2k-find-submit-slot';
+      const emptyState=document.getElementById('no-results');
+      (emptyState||results).insertAdjacentElement('afterend',slot);
+      slot.append(submit);
+    }
     const userKey=()=>{
       try{
         return (typeof authUser!=='undefined'&&authUser?.id)?authUser.id:'guest';

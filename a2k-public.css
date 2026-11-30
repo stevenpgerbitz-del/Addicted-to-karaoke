@@ -420,7 +420,8 @@ border:1px solid #ac8b61;border-radius:10px;background:#492119;color:#e8d5b3;fon
  border-radius:14px!important;
  background:radial-gradient(ellipse at 0 0,#391b1840,transparent 58%),
    linear-gradient(105deg,#1b1511,#0b0a09 55%,#15100d)!important;
- box-shadow:inset 0 0 0 2px #b88d5038,0 2px 1px #0008!important;
+ /* Batch 1: one gold border per card — the inset gold ring is removed. */
+ box-shadow:0 2px 1px #0008!important;
  color:#f5e4c4!important;
  text-align:left!important;
 }
@@ -435,10 +436,11 @@ border:1px solid #ac8b61;border-radius:10px;background:#492119;color:#e8d5b3;fon
  min-height:0!important;
  padding:3px!important;
  margin:0!important;
- border:1.5px solid #bfa16e!important;
+ /* Batch 1: the date tile keeps its gold fill but loses its gold frame. */
+ border:0!important;
  border-radius:9px!important;
  background:linear-gradient(145deg,#ecd4a5,#d9b27b)!important;
- box-shadow:inset 0 0 0 1.5px #f6e6c5!important;
+ box-shadow:none!important;
  color:#4f2419!important;
 }
 #find-screen.atk-vintage .a2k-event-date-tile strong{
@@ -1670,9 +1672,8 @@ body:has(#find-screen.atk-vintage:not([hidden])) #unified-pages {
  background:
    radial-gradient(ellipse at 0 0,#391b1840,transparent 58%),
    linear-gradient(105deg,#1b1511,#0b0a09 55%,#15100d)!important;
- box-shadow:
-   inset 0 0 0 2px #b88d5038,
-   0 2px 1px #0008!important;
+ /* Batch 1: one gold border per card — the inset gold ring is removed. */
+ box-shadow:0 2px 1px #0008!important;
 }
 #find-screen.atk-vintage .teaser-img {
  box-sizing:border-box!important;
@@ -1683,9 +1684,10 @@ body:has(#find-screen.atk-vintage:not([hidden])) #unified-pages {
  align-self:center!important;
  padding:2px!important;
  margin:0!important;
- border:1.5px solid #bfa16e!important;
+ /* Batch 1: the photo keeps its layout but loses its gold frame + ring. */
+ border:0!important;
  border-radius:9px!important;
- box-shadow:inset 0 0 0 1px #f4ddb5!important;
+ box-shadow:none!important;
  background:#100b09!important;
 }
 #find-screen.atk-vintage .teaser-img img {
@@ -2636,3 +2638,19 @@ html.a2k-desktop-live body #home-screen .a2k-b-build{
 #find-screen .a2k-find-date-text{color:#f1dbb9;font:700 clamp(12px,3vw,15px)/1.3 Georgia,serif}
 #find-screen .a2k-find-date-clear{margin-left:auto;padding:7px 12px;min-height:36px;border:1.5px solid #c7a271;border-radius:9px;background:transparent;color:#f1dbb9;font:700 clamp(11px,2.8vw,13px)/1.25 Georgia,serif;cursor:pointer}
 #find-screen .a2k-find-date-clear:focus-visible{outline:3px solid #efd4a1;outline-offset:2px}
+
+/* Batch 1 (Nov 30, 2026): weekday quick chips — Find's in-page date
+   control, driving the same dated view as the deep links above. */
+#find-screen .a2k-find-date-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#find-screen .a2k-find-date-chips button{min-height:38px;padding:8px 13px;border:1.5px solid #c7a271;border-radius:999px;background:linear-gradient(145deg,#361d17,#1d120f);color:#f1dbb9;font:700 13px/1.2 Georgia,serif;cursor:pointer}
+#find-screen .a2k-find-date-chips button[aria-pressed="true"]{background:linear-gradient(150deg,#f2dfb7,#dfbe88);color:#4a1b17;border-color:#f2dbae}
+#find-screen .a2k-find-date-chips button:focus-visible{outline:3px solid #efd4a1;outline-offset:2px}
+
+/* Batch 1 (Nov 30, 2026): Submit Karaoke invitation below the results.
+   a2k-find-layout.js moves the button into this slot, out of the layout
+   toolbar. Under Vintage, the full-width style for
+   #a2k-community-submit-entry above still applies in the slot; the rules
+   below cover the non-Vintage Find style. */
+#find-screen .a2k-find-submit-slot{margin:2px 0 14px}
+#find-screen:not(.atk-vintage) .a2k-find-submit-slot #a2k-community-submit-entry{box-sizing:border-box;display:block;width:100%;min-height:42px;padding:9px 15px;border:1.5px solid #d8ae75;border-radius:9px;background:linear-gradient(135deg,#7e2822,#571a17);color:#ffe9c8;font:700 14px/1.2 Georgia,serif;cursor:pointer}
+#find-screen:not(.atk-vintage) .a2k-find-submit-slot #a2k-community-submit-entry:focus-visible{outline:2px solid #ffe8b4;outline-offset:2px}

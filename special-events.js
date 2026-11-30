@@ -329,6 +329,35 @@
     };
     dateBar.append(dateClear);
     byId('results-count').insertAdjacentElement('beforebegin',dateBar);
+    // Batch 1 (Nov 30, 2026): weekday quick chips — Find's first in-page
+    // date control. They drive the same dated-view machinery as the
+    // #find/YYYY-MM-DD deep links (set findDate, keep the URL in sync via
+    // replaceState, let filterCombined apply the start-on-date rules).
+    const dateChips=node('div','a2k-find-date-chips');
+    dateChips.id='a2k-find-date-chips';
+    dateChips.setAttribute('role','group');
+    dateChips.setAttribute('aria-label','Show karaoke for a day');
+    const pickDate=(next,hash)=>{
+      findDate=next;
+      try{history.replaceState(null,'',hash)}catch(e){}
+      if(!discoveryStarted)discoveryStarted=true;
+      syncFindDateBar();
+      window.filterVenues?.();
+    };
+    for(const key of ['all','today','friday','saturday']){
+      const chip=node('button','',key==='all'?'All dates':key==='today'?'Today':'');
+      chip.type='button';chip.dataset.chip=key;
+      chip.setAttribute('aria-pressed','false');
+      chip.onclick=()=>{
+        if(key==='all')pickDate(null,'#find');
+        else if(key==='today')pickDate(chicagoDateKey(new Date()),'#find/today');
+        else if(key==='friday'){const d=nextWeekdayKey(5);pickDate(d,'#find/'+d);}
+        else{const d=nextWeekdayKey(6);pickDate(d,'#find/'+d);}
+      };
+      dateChips.append(chip);
+    }
+    dateBar.insertAdjacentElement('afterend',dateChips);
+    syncDateChips();
     installLocationFilters();enhanceFindFilters();installCompactSearchFilters();
     const originalVenueSubmit=document.querySelector('#find-screen .atk-suggest-venue-cta');
     if(originalVenueSubmit)originalVenueSubmit.classList.add('a2k-submit-source-hidden');
@@ -482,6 +511,30 @@
     if(findDate){
       const text=bar.querySelector('.a2k-find-date-text');
       if(text)text.textContent='\u{1F4C5} Karaoke for '+findDateTitle();
+    }
+    syncDateChips();
+  }
+  // Batch 1 (Nov 30, 2026): helpers for the weekday quick chips. A chip
+  // resolves to the next occurrence of its weekday, today included.
+  function nextWeekdayKey(targetDow){
+    const today=chicagoDateKey(new Date());
+    const dow=new Date(today+'T12:00:00Z').getUTCDay();
+    return addDays(today,(targetDow-dow+7)%7);
+  }
+  function chipDateLabel(dateKey){
+    return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})
+      .format(new Date(dateKey+'T12:00:00Z'));
+  }
+  function syncDateChips(){
+    const wrap=byId('a2k-find-date-chips');if(!wrap)return;
+    const today=chicagoDateKey(new Date());
+    const friday=nextWeekdayKey(5),saturday=nextWeekdayKey(6);
+    const active=!findDate?'all':findDate===today?'today':
+      findDate===friday?'friday':findDate===saturday?'saturday':'';
+    for(const chip of wrap.querySelectorAll('button[data-chip]')){
+      chip.setAttribute('aria-pressed',String(chip.dataset.chip===active));
+      if(chip.dataset.chip==='friday')chip.textContent=chipDateLabel(friday);
+      if(chip.dataset.chip==='saturday')chip.textContent=chipDateLabel(saturday);
     }
   }
   function whenLabel(session){
