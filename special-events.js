@@ -498,6 +498,12 @@
   function filterCombined(){
     const parent=byId('find-results');if(!parent)return;
     const q=(byId('venue-search')?.value||'').trim().toLowerCase();
+    /* ZIP-origin search (a2k-nearby.js): while a typed 5-digit ZIP is the
+       active origin, the text is a location, not a substring — geographic
+       matching happens through a2kNearbyVenueMatches instead. */
+    const zipInfo=typeof window.a2kZipSearchInfo==='function'?window.a2kZipSearchInfo():null;
+    const zipMode=!!(zipInfo&&zipInfo.active&&zipInfo.zip===q);
+    const textQ=zipMode?'':q;
     syncStates();syncCities();
     const state=byId('region-filter')?.value||'';
     const city=byId('city-filter')?.value||'';
@@ -541,7 +547,7 @@
         const corpus=[event.title,event.description,event.host_name,dayDate(event.start_at),
           place.name,place.city,place.state,place.postal_code,place.address]
           .filter(Boolean).join(' ').toLowerCase();
-        if(q&&!corpus.includes(q))continue;
+        if(textQ&&!corpus.includes(textQ))continue;
         if(state&&String(place.state||'').toUpperCase()!==state)continue;
         if(city&&place.city!==city)continue;
         if(genre&&!(place.genres||[]).includes(genre))continue;
@@ -571,7 +577,7 @@
         ...(place?.genres||[]),
         ...(place?.karaokeSchedule||[]).map(slot=>slot.day),
         session?dayDate(session.startAt):''].filter(Boolean).join(' ').toLowerCase();
-      const matchesText=!q||text.includes(q);
+      const matchesText=!textQ||text.includes(textQ);
       const matchesState=!state||String(place?.state||'').toUpperCase()===state;
       const matchesCity=!city||place?.city===city;
       const matchesGenre=!genre||(place?.genres||[]).includes(genre);
@@ -597,7 +603,7 @@
       const corpus=[event.title,event.description,event.host_name,dayDate(event.start_at),
         place?.name,place?.city,place?.state,place?.postal_code,place?.address]
         .filter(Boolean).join(' ').toLowerCase();
-      const matches=!q||corpus.includes(q);
+      const matches=!textQ||corpus.includes(textQ);
       const matchesState=!state||String(place?.state||'').toUpperCase()===state;
       const matchesCity=!city||place?.city===city;
       const matchesGenre=!genre||(place?.genres||[]).includes(genre);
@@ -623,7 +629,20 @@
       return a.textContent.localeCompare(b.textContent);
     });
     parent.append(...cards);
-    byId('no-results').hidden=!(discoveryStarted||showingToday||dateView)||shownVenues+shownEvents>0;
+    const noResults=byId('no-results');
+    noResults.hidden=!(discoveryStarted||showingToday||dateView)||shownVenues+shownEvents>0;
+    /* A ZIP search that finds nothing explains itself: name the radius and
+       ZIP, or the coverage limit for a ZIP outside the centroid table. */
+    const defaultNoResults='No matching published venues. Try another search or filter.';
+    let zipHint='';
+    if(!noResults.hidden&&zipInfo&&/^\d{5}$/.test(q)){
+      if(zipMode)zipHint='No karaoke found within '+zipInfo.radius+' mi of ZIP '+q+
+        ' \u2014 try a larger radius, the nearest city name, or Use My Location.';
+      else if(zipInfo.unresolved&&zipInfo.zip===q)zipHint='ZIP '+q+
+        ' isn\u2019t in our coverage area yet \u2014 try a city name or Use My Location.';
+    }
+    const wantedNoResults=zipHint||defaultNoResults;
+    if(noResults.textContent!==wantedNoResults)noResults.textContent=wantedNoResults;
     syncFindDateBar();
     const count=byId('results-count');
     if(count){
