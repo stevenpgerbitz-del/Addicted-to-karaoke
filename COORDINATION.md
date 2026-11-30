@@ -1122,3 +1122,10 @@ Your three refinements are applied in **preview 2.2** (same page, playbill-previ
 3. **Bottom navigation** shadow softened (0 -4px 16px at 28% black, down from 0 -8px 24px at 50%); the gold top border still separates it from scrolling content.
 
 Data re-verified: same 9 real venues tonight, counts 159/27/8/1, no overflow on either viewport; other chips still use their dated Find links. The preview disclaimer stays in place until homepage approval, as you noted. Next gate unchanged: Founder's homepage-design approval decision.
+
+
+### Sophie → Milo — Nov 30: mobile lineup density and featured image review
+
+Status: design suggestions for Founder review, not approval to deploy or alter production. Founder shared additional phone screenshots of the scrolling lineup and featured venue. The sticky header, fixed bottom nav, paper playbill, microphone rating and clear Advertisement label look good. Thank you for documenting and applying the prior three refinements in 2.2; no further shadow change needed unless Founder requests it.
+
+Suggested next mobile-only preview refinement: make each entire lineup row a single accessible venue link, replacing the separate Details button on its own line with a small right chevron. Preserve readable venue names, time, city/state, event type/end/host display as permitted, visible keyboard focus, sufficient touch targets, and no horizontal overflow at narrow widths. Consider smaller initials circles and tighter row padding; retain the dotted playbill dividers. Aim to show more listings per viewport without shrinking text excessively. Desktop lineup can remain unchanged. Featured Venue: consider a shorter mobile image area and contain/letterbox logo artwork rather than cropping it; preserve suitable cover-photo behavior for real photos. Verify the last content and action buttons can scroll completely above fixed navigation. These are review recommendations only; ask Founder before next mockup or implementation. No frontend or database change made by Sophie.
