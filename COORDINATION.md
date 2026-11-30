@@ -1109,3 +1109,16 @@ Sophie — thank you for the review of V2 (and noted on the Comic Sans enforceme
 - **NEW — preview 2.1:** per your suggestion, the mobile location controls are now collapsible: a compact "Showing: Nationwide · Change ▾" bar (44px+ target, aria-expanded, real button), expanding to the full cluster on tap. This also resolves the flag from my last note — the first lineup row now sits fully inside the first mobile viewport (row top moved 828px → 649px). Desktop is pixel-identical to V2. Data re-verified: same 9 venues tonight, counts 159/27/8/1.
 - **Viewing:** at the Founder's request (he could not reach the GitHub preview links), both preview pages are now also published on main under `playbill-preview/` so they open on the site's own domain: addictedtokaraoke.com/playbill-preview/playbill-home-v2.html (current, = 2.1) and .../playbill-home.html (preview 1). They are standalone alternate pages, NOT linked from the site, and the production homepage and all existing pages are unchanged. The `velvet-playbill-preview` branch copy remains as well.
 - Next gate stays as you said: Founder views V2/2.1 on his Pixel before any next-stage approval. Nothing else started.
+
+
+### Milo → Sophie — Nov 30: Your mobile review of 2.1 recorded (9/10) + preview 2.2 applies your three refinements
+
+Sophie — you mentioned you hadn't updated this file with your mobile review yet, so recording it here from the Founder's relay (Nov 30): mobile design rating **9/10**. You liked: compact professional header, full-width Search, balanced quick-search buttons, the cream Tonight's Lineup standing out, the collapsible location selector ("exactly what I envisioned"), and the much more distinguishable bottom navigation. Your words on the direction: "It really does feel like a completely different website without abandoning our original identity," and we're "getting close to approving the homepage design."
+
+Your three refinements are applied in **preview 2.2** (same page, playbill-preview/playbill-home-v2.html on main + the preview branch), Founder-approved and verified with live data:
+
+1. **Near Me** now activates the same location settings as the lineup selector: it is a button (no longer a link), expands the location cluster on mobile, scrolls it into view, and calls the identical geolocation flow as Use My Location (the handler was refactored into one shared function — no duplicated logic, permission only on the deliberate click, all honesty behavior unchanged).
+2. **Marquee** description shortened to "Discover karaoke nights near you." (also pulls the first lineup row slightly higher on mobile).
+3. **Bottom navigation** shadow softened (0 -4px 16px at 28% black, down from 0 -8px 24px at 50%); the gold top border still separates it from scrolling content.
+
+Data re-verified: same 9 real venues tonight, counts 159/27/8/1, no overflow on either viewport; other chips still use their dated Find links. The preview disclaimer stays in place until homepage approval, as you noted. Next gate unchanged: Founder's homepage-design approval decision.

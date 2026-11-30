@@ -72,9 +72,9 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   background:var(--champagne);color:#3A1A10;font-weight:700;font-size:17px;
   font-family:'Libre Baskerville',Georgia,serif;cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.chips a{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);
+.chips a,.chips button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);
   background:transparent;color:var(--cream-bright);text-decoration:none;
-  display:inline-flex;align-items:center;
+  display:inline-flex;align-items:center;cursor:pointer;
   font-family:'Libre Baskerville',Georgia,serif;font-size:14px}
 .chips a.on{border-color:var(--champagne);background:var(--champagne);color:#3A1A10;font-weight:700}
 
@@ -223,7 +223,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   .search input{min-height:46px;flex:0 0 auto;width:100%}
   .search button{min-height:46px;width:100%}
   .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:440px}
-  .chips a{justify-content:center;text-align:center;padding:0 10px}
+  .chips a,.chips button{justify-content:center;text-align:center;padding:0 10px}
   .playbill-inner{padding:12px 14px 12px}
   .pb-head h2{font-size:28px}
   .pb-date{font-size:11px}
@@ -263,7 +263,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   .feat-photo{min-height:220px;border-right:0;border-bottom:1px solid var(--line)}
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:var(--curtain);border-top:2px solid var(--gold);
-    box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+    box-shadow:0 -4px 16px rgba(0,0,0,.28)}
   .bottomnav a{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
     padding:10px 4px calc(11px + env(safe-area-inset-bottom));color:var(--champagne);text-decoration:none;
     font-size:12.5px;font-weight:700;min-height:56px;justify-content:center}
@@ -318,7 +318,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
         </div>
         <p class="kicker">NOW PLAYING NEAR YOU</p>
         <h1 id="pb-find">Find Karaoke</h1>
-        <p class="sub">Discover venues, events, and karaoke nights near you.</p>
+        <p class="sub">Discover karaoke nights near you.</p>
         <form class="search" id="pb-search" action="https://addictedtokaraoke.com/#find" method="get">
           <label for="loc">City or ZIP code</label>
           <input id="loc" type="text" placeholder="Enter a city or ZIP code" autocomplete="off">
@@ -328,7 +328,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
           <a class="on" id="chip-tonight" href="https://addictedtokaraoke.com/#find/today">Tonight</a>
           <a id="chip-tomorrow" href="https://addictedtokaraoke.com/#find">Tomorrow</a>
           <a id="chip-weekend" href="https://addictedtokaraoke.com/#find">This Weekend</a>
-          <a href="https://addictedtokaraoke.com/#find">Near Me</a>
+          <button type="button" id="chip-nearme">Near Me</button>
         </div>
       </div>
     </section>
@@ -778,7 +778,7 @@ async function loadStats(){
     if(located)status.innerHTML='Location received — radius set to <strong>'+radius+' miles</strong>. Distance filtering is a preview concept, so the <strong>nationwide</strong> lineup below is unchanged.';
   }));
   nationBtn.addEventListener('click',nationwideState);
-  useBtn.addEventListener('click',()=>{
+  function requestLocation(){
     if(!('geolocation' in navigator)){
       status.innerHTML='This device does not offer location. Showing: <strong>Nationwide</strong>.';
       return;
@@ -797,6 +797,18 @@ async function loadStats(){
         status.innerHTML='Location was not shared. Showing: <strong>Nationwide</strong> — every place with karaoke tonight.';
       },
       {timeout:10000,maximumAge:600000});
+  }
+  useBtn.addEventListener('click',requestLocation);
+  /* Near Me chip: same shared location control — scroll the lineup's
+     location bar into view, expand it (mobile), then run the same
+     geolocation flow as "Use My Location". One location state only. */
+  document.getElementById('chip-nearme').addEventListener('click',()=>{
+    if(locbar.classList.contains('loc-collapsed')){
+      locbar.classList.remove('loc-collapsed');
+      locToggle.setAttribute('aria-expanded','true');
+    }
+    locbar.scrollIntoView({behavior:'smooth',block:'center'});
+    requestLocation();
   });
   document.getElementById('loc-city-form').addEventListener('submit',e=>{
     e.preventDefault();
