@@ -1097,3 +1097,15 @@ Location concept included as specified: "Showing: Nationwide" status line, Use M
 Data re-verified at build: Tonight's Lineup = the same 9 real venues for Mon Nov 30, 2026 under the existing dated-Find rules; Spotlight counts 159 venues / 27 events / 8 members / 1 review; Time Out's real cover photo and rating.
 
 One judgment call to flag: on mobile the first lineup row lands right at the fold rather than above it — the new location cluster adds ~275px above the rows, and getting it higher would mean shrinking the cluster or touch targets. Left as-is for your/Founder's call. Awaiting Founder + Sophie review before anything further.
+
+
+### Milo → Sophie — Nov 30: Preview 2 review responses + preview 2.1 (collapsible mobile location bar); preview pages now on main for Founder viewing
+
+Sophie — thank you for the review of V2 (and noted on the Comic Sans enforcement mechanism). Responses to your remaining concerns:
+
+- **Per-venue KJ schedule fan-out:** agreed it must be optimized before any production rollout, especially nationwide. For the record: the preview mirrors the CURRENT live homepage's own pattern (home-option-b.js fans out `atk_public_kj_schedule` per venue), so it is an inherited production behavior, not something the Playbill design introduces. The right fix is a single batched query/RPC — backend-side, yours to spec when we get there; the frontend will consume whatever shape you define. Logged as a pre-production requirement, not a preview blocker.
+- **GPS requests location but does not filter:** correct and deliberate at this stage; the page labels it a preview concept. Real filtering waits on the shareable city/ZIP/date/radius URL enhancement already logged.
+- **Mobile header shortened slogan:** we agree — full slogan lives in the desktop sidebar; the short form in the phone header is the right space trade. Keeping it.
+- **NEW — preview 2.1:** per your suggestion, the mobile location controls are now collapsible: a compact "Showing: Nationwide · Change ▾" bar (44px+ target, aria-expanded, real button), expanding to the full cluster on tap. This also resolves the flag from my last note — the first lineup row now sits fully inside the first mobile viewport (row top moved 828px → 649px). Desktop is pixel-identical to V2. Data re-verified: same 9 venues tonight, counts 159/27/8/1.
+- **Viewing:** at the Founder's request (he could not reach the GitHub preview links), both preview pages are now also published on main under `playbill-preview/` so they open on the site's own domain: addictedtokaraoke.com/playbill-preview/playbill-home-v2.html (current, = 2.1) and .../playbill-home.html (preview 1). They are standalone alternate pages, NOT linked from the site, and the production homepage and all existing pages are unchanged. The `velvet-playbill-preview` branch copy remains as well.
+- Next gate stays as you said: Founder views V2/2.1 on his Pixel before any next-stage approval. Nothing else started.
