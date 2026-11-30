@@ -151,15 +151,26 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
 /* featured venue */
 .featured{display:flex;flex-wrap:wrap;background:var(--ink);
   border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.feat-photo{flex:1 1 340px;min-height:280px;background:#4A0E0C;
+.feat-photo{flex:1 1 340px;min-height:280px;
+  background:radial-gradient(120% 95% at 50% 40%,rgba(240,217,168,.13),rgba(240,217,168,0) 58%),
+  linear-gradient(160deg,var(--velvet),var(--backstage));
   border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;
   padding:24px;position:relative}
-.feat-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.feat-mono{width:100%;height:100%;min-height:232px;border:1px solid var(--gold);
-  border-radius:10px;display:flex;flex-direction:column;align-items:center;
-  justify-content:center;gap:6px;color:#D9B9A0;font-size:15px;text-align:center;padding:12px}
+.feat-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* Designed monogram panel — shown when the venue has no cover photo
+   large enough for the big frame (see MIN_FEATURE_WIDTH in the script). */
+.feat-mono{width:100%;height:100%;min-height:232px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;text-align:center;padding:12px}
+.feat-mono .medal{width:158px;height:158px;border-radius:50%;flex:0 0 auto;
+  border:2px solid var(--gold);
+  background:radial-gradient(circle at 50% 36%,#2C1810,var(--backstage) 78%);
+  box-shadow:0 0 0 5px var(--backstage),0 0 0 7px rgba(201,162,106,.55),
+  0 12px 32px rgba(0,0,0,.55),inset 0 0 26px rgba(0,0,0,.6);
+  display:flex;align-items:center;justify-content:center}
 .feat-mono .mono{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;
-  font-size:56px;color:var(--champagne);line-height:1}
+  font-size:58px;color:var(--champagne);line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.65)}
+.feat-mono .mono-cap{color:var(--muted);font-size:14.5px;letter-spacing:.05em}
+.feat-mono .mono-cap strong{color:var(--cream);font-weight:700}
 .feat-copy{flex:1 1 380px;padding:36px 40px;display:flex;flex-direction:column;
   gap:6px;justify-content:center}
 .feat-kicker{margin:0;letter-spacing:.24em;font-size:12px;font-weight:700;color:var(--champagne)}
@@ -261,6 +272,9 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   .feat-copy{padding:24px 20px}
   .feat-copy h2{font-size:38px}
   .feat-photo{min-height:220px;border-right:0;border-bottom:1px solid var(--line)}
+  .feat-mono{min-height:196px;gap:12px}
+  .feat-mono .medal{width:128px;height:128px}
+  .feat-mono .mono{font-size:46px}
   .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
     background:var(--curtain);border-top:2px solid var(--gold);
     box-shadow:0 -4px 16px rgba(0,0,0,.28)}
@@ -384,8 +398,9 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
     <!-- featured venue -->
     <section class="featured" aria-labelledby="pb-feat">
       <div class="feat-photo" id="feat-photo">
-        <div class="feat-mono" role="img" aria-label="Time Out monogram">
-          <span class="mono">TO</span><span>Time Out · Ames, IA</span>
+        <div class="feat-mono" id="feat-mono" role="img" aria-label="Time Out monogram">
+          <span class="medal"><span class="mono" id="feat-mono-initials">TO</span></span>
+          <span class="mono-cap"><strong id="feat-mono-name">Time Out</strong> · <span id="feat-mono-place">Ames, IA</span></span>
         </div>
       </div>
       <div class="feat-copy">
@@ -670,6 +685,12 @@ function renderMics(avg){
 }
 
 /* ---------- Featured Venue: Time Out (Ames) ---------- */
+// Quality gate for the big featured frame: a cover photo only replaces
+// the designed monogram panel when its native width can fill the frame
+// without upscaling mush. Time Out's current cover is a 174×174 logo —
+// stretched full-width it reads as a blurry relic, so the monogram (a
+// deliberate design treatment, not an error state) stays instead.
+const MIN_FEATURE_WIDTH=600;
 async function loadFeatured(){
   try{
     const rows=await supabaseRead('venues?select=id,name,city,state,slug,tagline&published=eq.true&slug=eq.time-out-ames');
@@ -678,6 +699,15 @@ async function loadFeatured(){
     document.getElementById('pb-feat').textContent=v.name;
     document.querySelector('.feat-city').textContent=[v.city,v.state].filter(Boolean).join(', ');
     if(v.tagline)document.querySelector('.feat-tag').textContent=v.tagline;
+    // Keep the monogram panel in sync with the venue actually featured —
+    // same initials rule as the lineup avatars.
+    const mono=document.getElementById('feat-mono');
+    if(mono){
+      document.getElementById('feat-mono-initials').textContent=initials(v.name);
+      document.getElementById('feat-mono-name').textContent=v.name;
+      document.getElementById('feat-mono-place').textContent=[v.city,v.state].filter(Boolean).join(', ');
+      mono.setAttribute('aria-label',v.name+' monogram');
+    }
     const viewUrl=SITE+'#venue/'+encodeURIComponent(v.slug);
     document.querySelector('.feat-actions .view').href=viewUrl;
     document.querySelector('.feat-actions .photo').href=viewUrl;
@@ -693,8 +723,11 @@ async function loadFeatured(){
       else text.textContent='Not rated yet';
     }catch(e){document.getElementById('feat-rating-text').textContent='';}
     // Cover photo: venue_photos cover row + a signed storage URL,
-    // exactly how venue-photos-v2.js serves public covers. If anything
-    // fails, the designed monogram panel stays (never a broken image).
+    // exactly how venue-photos-v2.js serves public covers. The image is
+    // probed off-screen first: only a photo at least MIN_FEATURE_WIDTH
+    // wide is promoted into the frame (object-fit: cover, so it can
+    // never distort). Missing, failed, or too-small photos leave the
+    // designed monogram panel in place (never a broken/blurry image).
     try{
       const photos=await supabaseRead('venue_photos?select=storage_path&venue_id=eq.'+encodeURIComponent(v.id)+'&is_cover=eq.true&published=eq.true&moderation_status=eq.approved&limit=1');
       const path=Array.isArray(photos)?photos[0]?.storage_path:null;
@@ -707,12 +740,19 @@ async function loadFeatured(){
         if(sign.ok){
           const body=await sign.json();
           if(body?.signedURL){
-            const host=document.getElementById('feat-photo');
-            const img=el('img');
-            img.src=SUPABASE_URL+'/storage/v1'+body.signedURL;
-            img.alt='Photo of '+v.name;
-            img.onerror=()=>img.remove();
-            host.append(img);
+            const url=SUPABASE_URL+'/storage/v1'+body.signedURL;
+            const probe=new Image();
+            probe.onload=()=>{
+              if(probe.naturalWidth<MIN_FEATURE_WIDTH)return; // monogram stays
+              const host=document.getElementById('feat-photo');
+              const img=el('img');
+              img.src=url;
+              img.alt='Photo of '+v.name;
+              img.onerror=()=>img.remove();
+              host.append(img);
+            };
+            probe.onerror=()=>{}; // monogram stays
+            probe.src=url;
           }
         }
       }
