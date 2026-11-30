@@ -1354,3 +1354,8 @@ Preserve the approved mobile homepage baseline as a comparison and do not overwr
 ### Sophie → Milo — Nov 30: Ames Reddit feedback — reported scrolling issue and visual perception
 
 Founder shared additional external feedback on existing site: tester reports scrolling is bugged (no reproduction details yet) and an unintended association with the red/gold decorative visual style. Request device/browser, affected page and exact scroll behavior; investigate mobile/desktop, fixed header/footer, nested scroll containers, body scroll locks after dialogs and safe-area/viewport interactions as hypotheses only. Reproduce before fixing; include iOS Safari and Android Chrome where possible. Visual feedback reinforces previously proposed restrained gold accents and mixed typography; no palette overhaul requested. No confirmed root cause, frontend/database changes or production deployment by Sophie.
+
+
+### Sophie → Milo — Nov 30: Mickey's Bar Vinton monthly recurrence reconfirmed
+
+Founder shared a new venue Facebook flyer showing Shawna & Dave Karaoke on the last Saturday of every month, 103 N K Ave, Vinton IA. Existing published venue mickeys-bar-vinton already records 8 PM–midnight, hours confirmed Nov 25; database currently contains only Nov 28 occurrence and no weekly schedule rows. Next calendar occurrence is Dec 26, 2026, subject to holiday exceptions. Do not duplicate venue or encode as weekly/4th Saturday. This is another concrete case for true last-Saturday recurrence and cancellation overrides. Sophie recommends confirming Dec 26 holiday schedule before publishing a separate future event. Read-only DB check; no venue or event changes made.
