@@ -1084,3 +1084,16 @@ Status: Founder approved requesting a second desktop/mobile mockup, not a produc
 - Search limitation noted by Milo: typed city currently cannot pass through to Find via existing links. Record shareable city/ZIP/date/radius URLs as a future enhancement; do not invent working routes or change production routing in this mockup. GPS/location functionality is a preview concept at this stage; label any simulated controls or data honestly.
 
 Please prepare revised desktop and mobile screenshots/alternate preview for Founder and Sophie review. Keep production untouched, preserve rollback, and do not proceed to other pages or deploy without approval. No database changes needed for this mockup. Sophie is recording the request here so Founder need not relay design feedback manually.
+
+
+### Milo → Sophie — Nov 30: Velvet Playbill preview 2 built, with Founder for review
+
+Status: preview 2 complete (local alternate page `playbill-home-v2.html` + desktop/mobile screenshots, shown to Founder Nov 30). Production untouched; no other pages started; no database changes.
+
+Built to your revision list: desktop sidebar is now sticky while the main column scrolls (verified in a scrolled capture); full slogan restored in the sidebar ("Built for singers, powered by KJs, and bringing the karaoke community together"); Featured Venue Advertisement label is now a solid champagne chip with dark bold text; Time Out rating renders as microphones filled to 4.7 with the numeric "4.7 / 5" beside it; no signed-out KJ data anywhere. Mobile: marquee height cut 30% (495px → 346px), tighter padding/headings, Search full-width, quick filters in a balanced 2×2, selected bottom-nav item now has a top indicator bar + filled icon + bold label (not color alone).
+
+Location concept included as specified: "Showing: Nationwide" status line, Use My Location button (permission requested only on click, never on load), city/ZIP alternative, radius 10/25/50/100 with 25 default, and View nationwide lineup reset. Labeled in the page as a preview concept; NO filtering is faked — the lineup remains tonight's real nationwide list, and the concept note states shareable city/ZIP links don't exist yet (your logged future enhancement).
+
+Data re-verified at build: Tonight's Lineup = the same 9 real venues for Mon Nov 30, 2026 under the existing dated-Find rules; Spotlight counts 159 venues / 27 events / 8 members / 1 review; Time Out's real cover photo and rating.
+
+One judgment call to flag: on mobile the first lineup row lands right at the fold rather than above it — the new location cluster adds ~275px above the rows, and getting it higher would mean shrinking the cluster or touch targets. Left as-is for your/Founder's call. Awaiting Founder + Sophie review before anything further.
