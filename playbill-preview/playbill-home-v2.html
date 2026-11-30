@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Addicted to Karaoke — Velvet Playbill (Alternate Homepage Preview 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --backstage:#140907; --velvet:#1E0F0C; --curtain:#6B0F0F; --gold:#C9A26A;
+  --champagne:#F0D9A8; --cream:#F3E3C3; --cream-bright:#FFF3DC; --paper:#F6E9D2;
+  --ink:#2A1510; --ink-soft:#5E4232; --line:#5A3E26; --line-soft:#3A2419;
+  --muted:#CDB394;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--velvet);color:var(--cream);
+  font-family:'Libre Baskerville',Georgia,serif;font-size:16px;line-height:1.6}
+a{color:var(--champagne)} a:hover{color:var(--cream-bright)}
+h1,h2{font-family:'Playfair Display',serif;font-style:italic;font-weight:800}
+.shell{display:flex;flex-wrap:wrap;max-width:1440px;margin:0 auto;min-height:100vh}
+
+/* ---------- sidebar (desktop) ---------- */
+.sidebar{flex:0 0 290px;max-width:290px;background:var(--backstage);
+  border-right:1px solid var(--line);padding:32px 20px;
+  display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;align-self:flex-start}
+.sidebar .logo{align-self:center;margin-bottom:8px}
+.sidebar .logo img{width:168px;height:168px;border-radius:50%;display:block;
+  box-shadow:0 0 0 3px #8A6A40,0 12px 30px rgba(0,0,0,.55)}
+.slogan{margin:0 0 18px;text-align:center;font-style:italic;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.mainnav{display:flex;flex-direction:column;gap:2px}
+.mainnav a{min-height:50px;display:flex;align-items:center;gap:14px;padding:0 16px;
+  border-radius:10px;color:var(--cream);text-decoration:none;
+  font-family:'Playfair Display',serif;font-weight:700;font-size:19px}
+.mainnav a:hover{background:#2A1510}
+.mainnav a[aria-current="page"]{background:var(--champagne);color:#3A1A10;font-weight:800}
+.side-actions{margin-top:16px;padding-top:18px;border-top:1px solid var(--line-soft);
+  display:flex;flex-direction:column;gap:8px}
+.btn-join{min-height:48px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;background:var(--curtain);border:1px solid var(--gold);
+  color:var(--cream-bright);text-decoration:none;font-weight:700}
+.btn-signin{min-height:48px;display:flex;align-items:center;justify-content:center;
+  border-radius:10px;border:1px solid var(--line);color:var(--champagne);
+  text-decoration:none;font-weight:700}
+
+/* ---------- mobile top bar (hidden on desktop) ---------- */
+.topbar{display:none}
+
+/* ---------- main column ---------- */
+main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
+  display:flex;flex-direction:column;gap:40px}
+
+/* hero marquee */
+.hero{background:var(--curtain);border:2px solid var(--gold);border-radius:20px;
+  padding:8px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.hero-inner{border:1px solid var(--gold);border-radius:14px;padding:22px 32px 30px;
+  display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center}
+.bulbs{display:flex;justify-content:space-between;width:100%;max-width:640px}
+.bulbs span{width:9px;height:9px;border-radius:50%;background:#FFE6B3;
+  box-shadow:0 0 8px 2px rgba(255,210,122,.75)}
+.kicker{margin:6px 0 0;letter-spacing:.28em;font-size:13px;font-weight:700;color:var(--champagne)}
+.hero h1{margin:0;font-size:60px;line-height:1.02;color:var(--cream-bright)}
+.hero .sub{margin:0;color:#F3D9C4;font-size:17px}
+.search{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:620px;margin-top:4px}
+.search label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.search input{flex:1 1 260px;min-height:54px;padding:0 18px;border:1px solid var(--gold);
+  border-radius:10px;background:#FFF6E6;color:#3A1A10;font-size:17px;
+  font-family:'Libre Baskerville',Georgia,serif}
+.search button{min-height:54px;padding:0 28px;border:0;border-radius:10px;
+  background:var(--champagne);color:#3A1A10;font-weight:700;font-size:17px;
+  font-family:'Libre Baskerville',Georgia,serif;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips a{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);
+  background:transparent;color:var(--cream-bright);text-decoration:none;
+  display:inline-flex;align-items:center;
+  font-family:'Libre Baskerville',Georgia,serif;font-size:14px}
+.chips a.on{border-color:var(--champagne);background:var(--champagne);color:#3A1A10;font-weight:700}
+
+/* tonight's lineup — the paper playbill */
+.playbill{background:var(--paper);color:var(--ink);border-radius:6px;padding:10px;
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.playbill-inner{border:2px solid var(--curtain);border-radius:3px;
+  padding:28px 36px 24px;display:flex;flex-direction:column;gap:6px}
+.pb-head{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pb-date{margin:0;letter-spacing:.3em;font-size:12px;color:var(--curtain);font-weight:700}
+.pb-head h2{margin:0;font-size:46px;color:var(--curtain);line-height:1.15}
+.pb-rule{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;color:var(--curtain)}
+.pb-rule span:first-child,.pb-rule span:last-child{flex:1;border-top:1px solid var(--curtain)}
+.pb-rule .star{font-size:14px}
+.pb-count{margin:2px 0 0;font-style:italic;color:var(--ink-soft);font-size:15px;text-align:center}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* location concept cluster (preview only — never filters the lineup) */
+.locbar{margin-top:14px;border:1px solid #C8A165;border-radius:10px;background:#FBF2DC;
+  padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.loc-status{margin:0;font-size:14px;color:var(--ink)}
+.loc-status strong{color:var(--curtain);letter-spacing:.04em}
+.loc-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.loc-btn{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--curtain);
+  background:var(--curtain);color:var(--paper);font-family:inherit;font-weight:700;
+  font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.loc-btn[disabled]{opacity:.65;cursor:default}
+.loc-nation{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--curtain);
+  background:transparent;color:var(--curtain);font-family:inherit;font-weight:700;
+  font-size:14px;cursor:pointer;display:inline-flex;align-items:center}
+.loc-nation.on{background:var(--curtain);color:var(--paper)}
+.loc-radius{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ink-soft)}
+.loc-radius .rbtn{min-height:44px;min-width:52px;padding:0 10px;border-radius:999px;
+  border:1px solid #A57A52;background:transparent;color:var(--ink);
+  font-family:inherit;font-size:14px;cursor:pointer}
+.loc-radius .rbtn.on{background:var(--ink);color:var(--paper);font-weight:700;border-color:var(--ink)}
+.loc-city{display:flex;gap:8px;flex-wrap:wrap}
+.loc-city input{flex:1 1 180px;min-height:44px;padding:0 12px;border:1px solid #A57A52;
+  border-radius:8px;background:#FFFDF6;color:var(--ink);font-family:inherit;font-size:15px}
+.loc-city button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--curtain);
+  background:transparent;color:var(--curtain);font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.loc-note{margin:0;font-size:12.5px;font-style:italic;color:var(--ink-soft)}
+.lineup{list-style:none;margin:12px 0 0;padding:0}
+.lineup li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;
+  padding:20px 0;border-bottom:1px dotted #A57A52}
+.lineup li:last-child{border-bottom:0}
+.show-time{flex:0 0 104px;font-family:'Playfair Display',serif;font-weight:800;
+  font-size:28px;line-height:1;color:var(--curtain)}
+.show-time .ampm{font-size:15px}
+.avatar{flex:0 0 56px;width:56px;height:56px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-style:italic;font-weight:800;font-size:20px;
+  background:var(--ink);color:var(--paper)}
+.avatar.alt{background:var(--curtain)}
+.show-main{flex:1 1 240px;display:flex;flex-direction:column;min-width:0}
+.show-main strong{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;
+  font-size:25px;line-height:1.2}
+.show-main .where{color:var(--ink-soft);font-size:15px}
+.show-main .event-title{color:var(--curtain);font-size:14px;font-style:italic}
+.details{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;
+  border:1px solid var(--curtain);border-radius:999px;color:var(--curtain);
+  text-decoration:none;font-weight:700;font-size:15px}
+.details:hover{background:var(--curtain);color:var(--paper)}
+.pb-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  gap:12px;padding-top:16px}
+.pb-foot .suggest{font-style:italic;color:var(--ink-soft);font-size:15px}
+.pb-foot a{color:var(--curtain);font-weight:700}
+.pb-foot .suggest a{font-style:normal}
+.lineup-status{padding:28px 0 12px;text-align:center;font-style:italic;color:var(--ink-soft)}
+
+/* featured venue */
+.featured{display:flex;flex-wrap:wrap;background:var(--ink);
+  border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.feat-photo{flex:1 1 340px;min-height:280px;background:#4A0E0C;
+  border-right:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  padding:24px;position:relative}
+.feat-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.feat-mono{width:100%;height:100%;min-height:232px;border:1px solid var(--gold);
+  border-radius:10px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;color:#D9B9A0;font-size:15px;text-align:center;padding:12px}
+.feat-mono .mono{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;
+  font-size:56px;color:var(--champagne);line-height:1}
+.feat-copy{flex:1 1 380px;padding:36px 40px;display:flex;flex-direction:column;
+  gap:6px;justify-content:center}
+.feat-kicker{margin:0;letter-spacing:.24em;font-size:12px;font-weight:700;color:var(--champagne)}
+.ad-label{display:inline-block;margin-left:10px;padding:4px 10px;border:1px solid var(--champagne);
+  border-radius:4px;letter-spacing:.12em;font-size:11.5px;font-weight:800;
+  background:var(--champagne);color:#3A1A10;vertical-align:3px;white-space:nowrap}
+.feat-copy h2{margin:0;font-size:50px;line-height:1.1}
+.feat-city{margin:0;color:#D9C2A0}
+.feat-tag{margin:0;font-style:italic}
+.feat-rating{margin:6px 0 0;font-weight:700;display:flex;align-items:center;gap:10px}
+.mics{position:relative;display:inline-block;width:108px;height:24px;flex:0 0 auto}
+.mics-row{position:absolute;left:0;top:0;display:flex;gap:2px;white-space:nowrap}
+.mics-row svg{flex:0 0 auto}
+.mics-full{overflow:hidden}
+#feat-rating-text{font-size:17px}
+.feat-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.feat-actions a{min-height:46px;display:inline-flex;align-items:center;padding:0 22px;
+  border-radius:10px;text-decoration:none;font-weight:700}
+.feat-actions .view{background:var(--champagne);color:#3A1A10}
+.feat-actions .photo{border:1px solid #8A6A40;color:var(--champagne)}
+
+/* community spotlight */
+.spotlight{display:flex;flex-direction:column;gap:16px}
+.spotlight h2{margin:0;text-align:center;font-size:30px}
+.stats{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.stat{padding:20px;border:1px solid var(--line);border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:4px}
+.stat dt{order:2;color:var(--muted)}
+.stat dd{margin:0;order:1;font-family:'Playfair Display',serif;font-weight:800;
+  font-size:34px;line-height:1.1;color:var(--cream-bright)}
+
+/* footer */
+.pagefoot{border-top:1px solid var(--line-soft);padding-top:20px;display:flex;
+  flex-wrap:wrap;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}
+.pagefoot .links{display:flex;gap:18px}
+.preview-note{font-size:12px;color:#8A6A40;text-align:center;margin:0}
+
+/* ---------- mobile bottom nav (hidden on desktop) ---------- */
+.bottomnav{display:none}
+
+/* ---------- responsive: sidebar collapses, bottom nav appears ---------- */
+@media (max-width:900px){
+  .sidebar{display:none}
+  .topbar{display:flex;flex:1 1 100%;width:100%;align-items:center;gap:12px;
+    background:var(--backstage);
+    border-bottom:1px solid var(--line);padding:7px 14px;
+    position:sticky;top:0;z-index:20}
+  .topbar img{width:40px;height:40px;border-radius:50%;box-shadow:0 0 0 2px #8A6A40}
+  .topbar .brand{font-family:'Playfair Display',serif;font-style:italic;font-weight:800;
+    font-size:20px;color:var(--cream-bright);line-height:1.15}
+  .topbar .brand small{display:block;font-family:'Libre Baskerville',Georgia,serif;
+    font-style:italic;font-weight:400;font-size:11px;color:var(--muted)}
+  main{padding:10px 12px 118px;gap:12px}
+  .hero{border-radius:16px;padding:5px}
+  .hero h1{font-size:26px}
+  .hero-inner{padding:9px 12px 10px;gap:6px}
+  .hero .sub{font-size:13.5px;line-height:1.4}
+  .kicker{font-size:10.5px;margin-top:0;line-height:1.3}
+  .bulbs span{width:7px;height:7px}
+  .search{flex-direction:column;gap:6px}
+  .search input{min-height:46px;flex:0 0 auto;width:100%}
+  .search button{min-height:46px;width:100%}
+  .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:440px}
+  .chips a{justify-content:center;text-align:center;padding:0 10px}
+  .playbill-inner{padding:12px 14px 12px}
+  .pb-head h2{font-size:28px}
+  .pb-date{font-size:11px}
+  .locbar{padding:8px 12px;gap:6px;margin-top:8px}
+  .playbill{padding:8px}
+  .lineup{margin-top:8px}
+  .loc-status{font-size:13px;line-height:1.45}
+  .loc-controls{display:grid;grid-template-columns:0.9fr 1.1fr;gap:8px}
+  .loc-btn{grid-column:1;grid-row:1;width:100%;justify-content:center;padding:0 6px;font-size:12px;line-height:1.25}
+  .loc-nation{grid-column:2;grid-row:1;width:100%;justify-content:center;padding:0 6px;font-size:12px;line-height:1.25}
+  .loc-radius{grid-column:1/-1;grid-row:2;font-size:13px}
+  .loc-radius .rbtn{white-space:nowrap;min-width:0;padding:0 10px;font-size:13px}
+  .loc-city{flex-wrap:nowrap}
+  .loc-city input{flex:1 1 130px;min-width:0}
+  .loc-note{font-size:11.5px;line-height:1.45}
+  .pb-rule{line-height:1}
+  .pb-date{line-height:1.3}
+  .pb-count{font-size:13.5px;line-height:1.4}
+  .lineup li{gap:8px 12px;padding:14px 0}
+  .show-time{flex:0 0 78px;font-size:21px}
+  .show-time .ampm{font-size:12px}
+  .avatar{flex:0 0 44px;width:44px;height:44px;font-size:16px}
+  .show-main{flex:1 1 150px}
+  .show-main strong{font-size:20px}
+  .details{min-height:44px;padding:0 14px;font-size:14px;margin-left:auto}
+  .feat-copy{padding:24px 20px}
+  .feat-copy h2{font-size:38px}
+  .feat-photo{min-height:220px;border-right:0;border-bottom:1px solid var(--line)}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:var(--curtain);border-top:2px solid var(--gold);
+    box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+  .bottomnav a{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:10px 4px calc(11px + env(safe-area-inset-bottom));color:var(--champagne);text-decoration:none;
+    font-size:12.5px;font-weight:700;min-height:56px;justify-content:center}
+  .bottomnav a[aria-current="page"]{color:var(--cream-bright);font-weight:800;letter-spacing:.02em;
+    background:rgba(240,217,168,.20)}
+  .bottomnav a[aria-current="page"]::before{content:'';position:absolute;top:0;left:22%;right:22%;
+    height:4px;border-radius:0 0 4px 4px;background:var(--champagne)}
+  .bottomnav a[aria-current="page"] svg{fill:rgba(240,217,168,.45)}
+  .bottomnav svg{width:25px;height:25px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- mobile top bar -->
+  <div class="topbar">
+    <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QGHaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLwA8eDp4bXBtZXRhIHhtbG5zOng9ImFkb2JlOm5zOm1ldGEvIiB4OnhtcHRrPSJYTVAgQ29yZSA0LjQuMC1FeGl2MiI+CiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogIDxyZGY6RGVzY3JpcHRpb24gcmRmOmFib3V0PSIiCiAgICB4bWxuczppcHRjRXh0PSJodHRwOi8vaXB0Yy5vcmcvc3RkL0lwdGM0eG1wRXh0LzIwMDgtMDItMjkvIgogICBpcHRjRXh0OkRpZ2l0YWxTb3VyY2VUeXBlPSJodHRwOi8vY3YuaXB0Yy5vcmcvbmV3c2NvZGVzL2RpZ2l0YWxzb3VyY2V0eXBlL3RyYWluZWRBbGdvcml0aG1pY01lZGlhIi8+CiA8L3JkZjpSREY+CjwveDp4bXBtZXRhPgr/7QCEUGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAGgcAigAYkZCTUQwYTAwMGE4MjAzMDAwMGE2MDYwMDAwYmYwYjAwMDBjZTBlMDAwMDcyMTAwMDAwNDMxYzAwMDA0OTI4MDAwMGQ2MjgwMDAwNDcyYjAwMDA2NjJjMDAwMGIxMzYwMDAwAP/bAIQABQYGCwgLCwsLCw0LCwsNDg4NDQ4ODw0ODg4NDxAQEBEREBAQEA8TEhMPEBETFBQTERMWFhYTFhUVFhkWGRYWEgEFBQUKBwoICQkICwgKCAsKCgkJCgoMCQoJCgkMDQsKCwsKCw0MCwsICwsMDAwNDQwMDQoLCg0MDQ0MExQTExOc/8IAEQgAyADIAwEiAAIRAQMRAf/EAMQAAAEFAQEAAAAAAAAAAAAAAAYAAwQFBwECAQADAQEBAAAAAAAAAAAAAAAAAQIDBAUQAAICAQQBAgYDAQEAAAAAAAIDAQQABRESExQQIRUgIiMkMDEyQTQzEQABAgMDCAYHBgYCAAcAAAABAAIDESESMUEEECIyUWFxkRNSgaGxwSAjQmLR4fAwMzRTcoIUQ5KiwtJz8QUkQGODo7ISAAEDAgUEAgMBAAAAAAAAAAEAESExQVFhcYHwEJGhscHRIOHxMP/aAAwDAQACEQMRAAABxpLqvi6g4uoOItsodFb0dSrMkGGSjqkzxU/aKkbu6IkvR58iMdueLqZxdQc2XGtlFjXedGkrNEc5bCc9rCudensjtzWmtBYuwpcJxLBSm5hZlsGbFVHeTJ7Z94HIxh+dHzzTmbSVLmy41sosa7zo5Rs4BZae3ZDEem7J8Vs7+FY1m/jG1mOluZTeKs+uPYJq1AGUyG2I9SUxPgzq2dBvquGpRqFa8XNlxrZaWNFokfxQ1B8yY7n22G56e2EF14a/kFjAWT5rnmkOIUyrbeEltCtNTqcwXSHTa1w2kt8eja/GGDbTygLZca2XTMCriIMz0d9NTF0TLwnooxCnnit9Aaj2iMxb3H0qswLTMznPPVcY1DKFTtvyhXovxrzgqSTb05CMBKxUD+yZzo23CJD9+dY6CZGBFMl1m+sjckwZJ7AKpskrUx+9G7Old0tfKQ9l+kZXqXFXYQz0J8Dz5ePm4r5a0hJp2si4tEi18QlSXuhZXCxgpp6NuC6Pzj0sQlWdHLK9ljc6j5jCt5zAafSc60WpZIaBRTlkxaR6NPZXcuZFqZd25e+vHSDMtEi0xEgg4CCim5jyeb1YUuhktuzLWAZNVtS9pzdkWViQH+pzpvFjkMiNwqDpUesoU2Pe5dGa2Zo7fODUGiDumFiXZhp+nNl1oLnScVytiRrexrS55/XiDjxG82GPcWOi9qiCuM/VZY1BrOtha7T7W+7l5id/6iMc9SIimwYbHNfPEdlxrZevixolGi2Knyh2z5Pej2CAtvPLSmphc/qWMpipvjekxrpx5s4dKkSQaTzUFNTW+1o+63FnYbYK4PT5VmB3dHWXNlxrZbWNevPRmNjnrmdvR9EBmp18EylZb5oJcazqe0p6yixtmywKzpTGqR7lxCZDIR8mUyWeiaEktFzZca2UWNd50aSQdOQVSysXsyeQGcLxhbt+m/S6bqo8eUvTfbesqR0yYfPKHaTzUpJUJJC5suNbKLGlsqDGlsqDGlsqDGlsqDICo1SBPhapYki1DEqXR05xpbKqMaWyoMaWyoMaWyoMa2VIX//aAAgBAQABBQL9CNNc7Ph6V5zpBnnojPiYZ56JznSPPhym5YoOR++vphHHlorY+413pEb4jSTZiaYnnwzlFipK/SvqDk521rWWtPYj9akk0uCaGPsssTEZthZUpdcKt+KybFuZrPKZJjJwgkZHNsq3mV8Omu1Ext+itWKwTbQVYn022gvpiv7mNuGNYuVkPTOKB0TbVzK2viWTGTGAchP0ajBDIz8qlE0rTRqgMZ/oxvOEXKRnaYLYdQiJisxm3404fF9d/Dji82yM3kJYMagv5Q/ATgRkZ/GEW+GrZeVywdyV7AYhbnFVzDGVHZttk5/eJw4xLiSWopEo9dNrwZWbE2GRh+0RhFviYVlsavjHA5XKYylMcrFcUZet867LUSRP3xp8zOsUJA+Mlkfx/mmOjd6ZSfpd/GTGDkzvkzvkRm2Ge69sj2kbUAqDhkifcfRIwxsTglI4eptlEzvgntn8ZH8Zf++rNLT2usu7mZM5Vpsszb0ua4Z75ETOFuMzgNkMVPMtPiFH5LYNq+swCTnwyxi5Cc3wJ9NN+6OU/t1s3xCSeZRBHrljkyonvZrdnkzRhhYtrwScTpu1ZVdp53SydNia6yKZnl1L5Tgl2gNbOlRYYSuf9pt6nairqe76Kdeqx8/AX5UpHTVpFckimuy6yhXXWgKwCu8MCl1BTHlcWWXYlr2nKWtPw6+pkYocPAm+4Yg+vCOS9GTyXGFmsfUWo+yqp9NKr223avfIGWDIaRj41FtUwq6hT7TesYtBYQixyq1GHqlcXWnU5JmrJaD9ThsYmcmNvUFycvKPQsv+9fU/6trtrzRRFBLDkyiIt1Z1eUAWqPNbGWHR4zyzwX5TolZnWVROO09yhD+ay48f0Z9QgElkIgcOx7etv/luT9gNaRI6jqU2ZRTY7IrKXnVVyzW6cEznIT1YzeQ0Fe7NKXJEmzwrMZzJfX1YCSPOQKGtEOHikw+TUPZH/pRynWHbkdqStpVl/wDvZ+mugPEDgAC62vhTvHVmNUfDHPbaKK8RkMUMeQI4ywR+gfbrFXYSHINMpoGcOoksc1n2ZpX3Iy39MAqXIoo3eUy5j1iLB98KWWz+Hv3r6aQlH5YtqsUCqUcYXWyKa7AL4iUjFrL20HZSyU1wGa9RU3DXI76Yntfcd3NqP6Wamjqcq2swm2pOVY4IS7qIBhkRJ3mwcnNn7UV54YVQYTRVHWBd53WkQPnoq0plWV+QtTyIu3yYtvkkJEujaBEuFePSZ8mqrT2MixUNOWY6xqCPFLJUdhUVgSqSU8oc1wfXqbInHNHprNXA2uUna7LIIsFIyHVXrH4g+K9DDrwzE17SpI+mdRPj66cuDPmVlgnD2kRPYb4i3YjgwwmzWrg7iyhzmw8UCL0PBT5GeiF4LfbtHsO8BQpiVYyK7ZhcbWKxonvPaqPiKmd/XTJ3OJJRNtycf8Y5cjtipaJBPgbOeAuM6qoYqTnGi6cka0Z31IzzK2edXzy6s5Hinj6hqg5/FoVIbl23Ng/WPbPiXPEWecskpLKtsq+cqrM668Z2VQz4lxxtxzc6/p+anc6MWDL53rkHHzCUjPINRhqiUWQuJyK45FQMikGCqJk9NX4vVHKaIZNQclEZIRHpUoS3Ll2Cj9K74OGzpxrj5ZdPR8gLJkxUVUy3dOxP661tlefIrWcLSTw1kv03zfN83xNJzs8FKMPU+MTO/wC8DkMDWHxnxBB520pznRzyaY58V4Y7UHO/V//aAAgBAxEBPwHPJCGjnLfTZDnMpkDuqfIKM2RbDGs8ie6d31sTqXZhgocO0DtbXsUSDI949FrUIVlrd9TwF3Mp8QQW1q41l73+re8ozM3G+c5p/jX6+CCamvs2X8xtBvUVoFl17bwdrSo8GyXZwoEPV5p8esxwYOHliujL9Imq6OSsTa4z+75ydsHHxzkmTQoEeWg7VNx6p/1OK1qY2SPMd1E5sszE6LZFMadnzVoo5QcEY1dycczME8MhSDwXOIBIFLIN3an5LOyYek14mCaSwIO8Lo3wbLjVs5TBmOCjNpwJGZqniiLual9cVLNt7s2U6YZFHtANdue0S7xUJ8YlrWXNbPtmZ1UDRhxydVzbIG186S4K1Nh7CigJ4yTtg/7X8PFdUQyPrYnTFDgv4d9m3YNnb9YIDv8AJXSXzWTtNmJa0Ybm3uoLQ1SNvYmsaGueG9IG3ucbLext5USMYl9wuaKAcArXgjmhN6GF0gbaecb7M/rmv/Di57nve4mQ8VDaHOfHiUZMkDrHAKPlb4pNZNPsi6SZBc5rnC5nnsTGsEhYdGiHAzaB2XntonmLDBIhMhyxAE+y+aiwIrgXvNoynZJ0gNsrgui9VDhzs2zM433CXLkm5HV9p0mMxF53DesphCE6yDOgNbxPA70UF0jw2UzZ7lBlAgAu9s1H6vksryVxfCFrQfd7sr+5QvvCxolDhCtL3fFZMHF0yZGM4vl7jbv6jTgFZdKM8N03aLBjZFB8V0VhsATFkGbjO92EttSnCw6JaI9cQGtn7O07pK22IXtDgxzaNd4/QqmWbNhsVs2nWNxOJr4rKrAo13SEa0TrOOA90eOZl4ndOqymGY3RgENhtvHy4LLsotkNbqs+u5Nf00NstYSLZ7ZSI7UY2UNdSERusmRO2eJTYWUWulJDCfaeQO7Z2IyFq3lUy6+zMz7VagXExHSuqJIRMlxhv5n4oQsliatpp4/FRoXRvc0G1LH0OkN1oy2TQTIjoeq6SOWRD7fKiq68koNzUV132DJIEJsgnkIn7GatK0VP0v/aAAgBAhEBPwHOX7Kqu2XBS2k81Ib+alscfFWiLxy+CBn6RM9w8VNNN5wCbW/MET3reKH6vQdP0L+A71O9AWuHoynRD64qc5bUDPM84bUaIN+anKibROPevJXopzcRmuPHxzYnl5qStEkbL+z5qVZL67SiZXohNxVTchE20IUw7MDNF0hxKdao2YrU8E115xJshW63347m/FB2ydxPb8lwBx5qV1DvUK7Ym0mOXAoNqSnVLefYsUy7n3IuLQJNtXz5qGJTc689yAaJzMxOYogBeAF0mEwnOkT7viU0kzmm4p5qJVI8EXVldwqg2WZl3afFNxG/xTjaO5RQBIBE0DR2psMNvvTnNndOd5U94aN1UC04koRG3ASVqs0Y9N6Y+YJOCaJAJ1CD2HyVlpO/YnG0T9XJj5T24IoleHodih/XDM+4ptJ7cNyhMx7ERJSb1kS2Uqrg1WXbFYf9SVpwv7wmvmJlNGOJzmGMPlyQPYdn1gnMBXRDegAMEHzU8zpSqgPkPrH0S2aqN+8fBTnmlmnO6vgg3bX7AtBVjjzVjeeasDZ6X//aAAgBAQEGPwL7CYZTadEd69blLZ9WGLSpDiRP1Gz4KmSM7TNfhYPJaWSM7DJVZFhcDaC9TlDSeq/RK02GW28c/t7cQiFD6zvIL1EO278yJ5Babyd2HLNIVKwLh7IPiblRntWDOZLH4WvdPcmeqLbUwb9B4/wO3BTrLfeMDPtzaL6dU1C9Y3oInXbq9o+uKnrMNz21H2YawTJWlKNH2ewz4lTe6fgOGeSrrkV3TwHmrrR6oVr1eTh3WI869yc12Vte5w0bE6O23SRaY8KLe1zTou7wEQaEZ6VYb2HVKL8mo4a0E/4/Y2GfIDaUYWT3+3FxPDd9b8/HM1SaJtAq7Cac1gM26zyromUxccB8U0syOFDrrOv7ynFkCFEE9Keg+fNDQcyYuNbth2Zp5g5pkRisGZSBwET5/XAgiRHpBjRMlfw8I1/mv2nqjd9bfQmc7XE2IUMyaBe9wxTXudJktXa5EdI3JoeJ9o8qqpjxjuoO+ZQJgxSITpBtrT46tVIGI2VQyJyMjmsqWaYoQrY/EQxpjrt28frZ6Vr+fGFPcZ8c01xzblDd1i/ulmGjbiHRhjASvKLZtiRIde1aXrn9XBA+ryZrrpSHxUTpcqtaG0gs969S6dsaY1XbHc+akbxTNNTXFNe28JuUQ9SJrDqvx9AxH/dQhadv2BOece4YDNLPp2/2geah32P5dnWnjf3rRnLfJEA2Sfa2NxRENvqrrRvcVo0TIeJcFHO2CIfF0giMeihw/wB1qae7rOJ5lNiSoXO8BLzzTwK4ZnQIn3canB2BTmOvaZZ4eTjWOnF4m4enDb1S/vlnA2avBWohkBenPa0kgSZQSYOGPxX3bpNE6i93WdXkFJvPjeqGSa22bVp0zjKQl45t2Y5oWUY/dxOIuOZs9Vum7g1Pf1j3Yd2eTBQXuNwVvpGuu7Z7M05GW1SAmd1VIiRGBzbeKkcfFAzEibJHHHuVnRjB1vQaADIUmTcnNIlI3f8ASk0TK12cLX0FJwkfRjZP122m/qbmyiJi6UMdt+cMbe5MyKF922sU9aV6EMXQx3n5JjNprwx7kIQ1Yfj8gouUOuYJDxPkEcpdF9Y92r288z3uhF0Uzsiujvl3q0xjjLECaoCXbB371GjvEi0WROl1f/0QiTfihK99/DAZi03tqFOI6xuvdyVIhB94U7ipHNDdscORoojfenzqoDeu9zuVFJjZ+A7Vezmfgoj7NqMaNArL6vUWLFBDjtvkKnmU4jE2nONwmoscROlDWkTlKov8kcpymbrZ0WAytT2qDAhts9M4GzOcp18T3KHAY0NaxtqIRee36vUSE1oFWtgtDcZ69pQcmDjICb61I/6Herbj0WTwRoMutmWAVttI2UGc9gNe4KBBmXPfKeJMvmU5pMyDIlMOYlVzNOzPCifmQmlZIP8A2p81bhC06UzjpTryCDS9xnVxmaDFCHDcW2BWRxPwCJJm4wxM/q/7TQ3WjSn+75UUGAAZvcLe7Ez+sFBmQ2DD1ud3bQKHEiPAAEmN96vcohdEm6Lj7LQLhNBzXGM6fYweZ2LpGNLi6j3bB7oRii1EefYubPfPwTC6HaituHsh23huQeyEelaJWzcyezyzFpxUs8gg0XDPkh91w5FZL/whBhmC8AyE8cOKdFia5FfJqLje4zUgdZgHAj5hdFJrnsFm2DNtOzBdHPiQNI8SgHdI4DCRX3cQ/tcvun/0lUkBMAzMuXYmNYWaOiIbdeZ3BWnNkMagy4ocVGp7Y8c4cqCa03dgqfgrLBZHjxPoZL+/xWRv2Aj+kqZJadklIUhjDbvKm0aPWNG81J0dx2iGKczLwX87joeCa5rrUN9zrrsCNqkC6Z2Er10eJa6jHXcTcnOhRo2hrMe72bpghPef5be8/Kai5S5ta2OOPwUV0ZtoRX0FxeTf2CSLpBu4XBRZnT0bNeeagptwVnXN+75p73k2IctBlL/JRfVBoYyYdN1q17OO30ckb7hPNf8AFF7nfPMYsXUBkG9d3wGKlMNY0cGsapQofSnrxPJqAkA4NbakJC1eVDbi97n9gFlWz988aPuNOPE+CESOTparBrO37gnNhMc3pJWrRnIDAdqJZLSvmjEtVIlulsktI2jhsC0n9gr8kW6RBvrK7gtGG3x8VU5htjPn+1lB3zTGQ2kl5tu4Cja3bSpPaWlWjZhsNznmU+GJVsObEaLywzlxF+ZjPy4bWqPB/Mh0/U3NAYLhCae11SujhuaHOiaczKY9njVAOuhkudwZVb3u8SukfVkMBkJnXsYn3bXNHKI9WzoPzHbBu2omRe44AXD4Kz0T58PO5WozdBrXOMiDOzhMKI2xDaWgFkrLJVunskpgsLfaLHWpcUIkdxaDqtGs7fuC1Yrd0wbXbKiPRw+jNoAG0SNrpz2CqEPJ4Ye7ruAJPOgCcwtaIoBLXNErVnAypwQhi6E0M5X966R7rDRIMhbvjJW4tWw4k2jbS7hO/gnPiHQb2dnBZS4fdBj++je9QxgDaPBtVEftceWCY/qnux7k6Wq/Tbwcmw4wdoar23y2EFepDi/rvlo8AMVFiYxCIY4Xu8kHSmRdPanR4hMZza9GL+33eCqbLQP2sYF0MD1cPHCgvc8prWxHOZEAdWncoMPAtfFjfoIl4eK6YkguOg3cojn6pw2hhme+QTokTVYLTuAuA8FBDtaRfLqh2qB+0JjRrPv7dI/4qDZ1o0SX/wAbL+/wT3QpHo7Rm66W1OiSt2NMz4p0SK5x6OvRsEqbfioNLFouIZsaKNVYgZBLjOQJcTsogOjk3+XDdrRHdd42DALKojaT9UyW0jTl25x+Zk/ew/BWtFjTcXmzPhihORa65zTMFQoXUbN36n1PkmMcJnKS4cA0UP8AUg4XtKfZujvp/wAYE5cyrLb4z7BOxjdJypq0Y39IoE9g14pkfchMuHITKhNbqNYCO35IMZpaDbXugGZ7S4p7Yk5Os3Y2TOXapvEi6RluN3culsWWNw43u8EGNZN+kGuxAffTzURrNJ5cGvLayxl2eKBiCXTPsmf5cjM8yFoBx6rm1BCLHxB/EmtTT9M7pqTWvbwu+Cla6TKX0FbQZPEnb4JsFt0K/e835za1GNLnjaG4dpkhM1cQOC6MANyeC62dpsYk7Svee7xUIDUguYwdhqec08bHHxTLNXQSQRjIpzZmHBveTQfW5W4Ba6EbjaAlxmjDhutvf948XS6rfMpnSPMN7G2Z2bQcBd2qzk8B0Vh1yW6/wCtNghjsOmitk39t57UOmiQIhFziHPPdJdJ/ExLV2jDAEtkiZSUrUWt9kQ2T5Ca0OnbPZEA/xU3dPPaXNd4hWYeVvYOq+YHNpWljc4VB4FStulstFHKHa76QR/l6D4f5sMtH6rx4LY5p5EItDWsDjN1kStHerbvvnDQbi0H2j5Zm5Q259H7ni/mpjtG1fiXD3YkzLtHwVcpb2Ncfgv5kXkweZXqMma3fZtH+py9blDWbi/yatKO536WeZWrGdxLQvw7u2IV+G/8AsKrBeOD5+KpFfDPvtmOYVqj2G57ahG1jEHR9mtJF8SkGHVx27lauaKNbsHo+uhNinraru0hSyeCyG/aTad2TojbnanWd88xlJzXazDcVe+CdkrbfivxPKG5fzYvJg+K9VBhw98rbuZWlEce2nJWt5HcD6bwW22PFWzkJ7VMyZDYKm5jG7kIUKkFl3vHrH0wQZEYqRkzKRj7MT5oteJEZtdo/q/1X30P+/wD1X4iF/f8A6r8TC/u+Clba3eZ+QKA6VtDb6T2STRBtttTrVkO4L8TB/u+C/EQv7/8AVffQ/wC//VazTz+Ga289HBF7z5LooQsQW4Yu3u+yEPKhPqxRrN+Kts9bC67fP0mw9kQnuHz9Gy0Fx2BWsoNp+EFv+RVaNGqwao+0mx0t2B7F61nQv67NXtCtQnNjN9015KTmlvES9LRhk77hzK/8xGE/y4dTzVjJ2CC3be89v/oJtJB3UUnERBseJrTyVv7DZX3cVvBwK1Y/Nqpk73fqf8F6qBCh75WitKIZbLh3fZf/2gAIAQECAT8h/wABTsc6atnXdwQff9K/fEIcaL5v/iuG+l81/wAVfpiPyOfC2ngc+ylAsH0nHdv99j15PkPjJUTPnb2fCpNZm7UJkQwAkLACSTknKRDtX0ZIHKc2QUPOWA4KKEkEsD7SmDoDRvV8lqxBhrooDHBY0QcQXBv0qNy7H4ZU7tqz4EmbY5P1vsf8zZaYDkDNWAPe54HGqnDjsKaCgThQcq2KTg8K4+U1W1HcBiCJAqHWre1BErEMXZ3gRuywLhrMYSGRTb2Q4GjBFwDTMITbkgg2IUoUCiJBjGUF4tqN1F1nIkZlcZeqIhEEMRBBgg/4DoHJkk6gmCMW5xfcMOYbJ7JmGq3Cbi32hlWL7gOPKeGCi2YAwx1+EAmJiw8xz7UJzkyIeznrRRhAxIZghNMkV4CFGeXctd2cXxGJTDUh4GGYxsWVJTwZdPB0bAfAQQiC22Mx64oh0xDEGCCPyfNNgOWF0VPjp1xjBQ9kdRD6FJWCiaQRnOwwCMAgtZ9YPhd0RHwscyYaAiqSUBP8uyYWssbMHRaFUDrwGQNwfAQIEAToARkyF8rMAHE4AxpDSyZG7leRqoE4vaGWxQAGJDgiCCKFGAwIjatGD9fkgUa7iauUKMlMPYFRmjAW3KPpURG2k7/umVQG67ukerXQOocoIfnSAa5KIRF4CZ4R5QwRggFgZsC7lV+nOJjTB7SmsbiLwAuXBzTyTnwEJaiCiaRVEwaiozUOKp6RQHRG2nyOIORoUFNvjYdeVH4ef1Ae022uqkZwMD0BDKgY5OyMVKJpToPEXc+ykBbd0j7De07J540D4JRBqLHi0QxgBB0aftayBMFTvUnUoTWXgbP9pqMGsgHsIEBuzA8AEMJQNoQozzZna0rQkM0Ula4QiiUSIXo0RDirEN/it47KtECzwOhE9ArBBHII+AoglD4Tl+MFQW6gtraDWXx0FoGC2Br4TEZsUd+0/UG4Y4NrmitQwk15Sa+ohF4l0TENwBY3NVXC7lUmpvTIQLkzBCxEKiEF+LAnUuwRiclziVSmpVOKKQM3QhR3k9wex0Hi73D2yOZukZUBsxWATAZEAArRtY/AQGYhIAAEaiQYm0IFEAAQCowgHQ0RkFEoAJdggIKrgMRqCpJmZgFADgKTTPGtjptY88FhJFUh5YJndGh2YuJYKaujkQjAkQSMncOyDjCWCiaXLd+MU5p0AzRSNimkqZfvMd47Irmz/gfHVVMNgLk5ASobIXWoBOcA5kCgVL84Cn6mBHsu0GfAn6wyLPH0Duqih5H9EEkSiIl3aRWQE0YBCYEk2uoo/HYQoCcKTLJCG/NyAIzVW+CACj1ACXwiumRElcDGZA2VRESXVclz5RboTnwNDnFZxRZABzDLRDAAAGQxwem5CpsqPkQjsrtfBGRVmawtcdx4KZKjg0i9rWF+BOPGKmmoUBFh5cPmiot1a7GM5ZAJ9ijtZm9M/Qo3XKAk8/AQObEjESAHJd4AhPsBi8Ck5VYydJwCI+MxIgIE3gSwWEUWYHEY0QbFdoEA11TvmpBHoKBc3JuIMQjEXRoZImHw1KYBAkQ1pY1ANS+CK5xHlwyMaQ2RQgbAkEis6rTAbpmtmG6MEk7qieCpMNEVFWtSNqIPwtA+SFc0mBUYRHiwGCkrlhM3MMBmQga22nsHY7ohNxlSWuhggvPitZbtG5GBovid5ZoCGKuULNAABkAE6NzixNQl4APBxYISGYcCOg8nGgYINTDg9MkG2EEwMBLhkNJej6NdVSkEs2wC2IEoxCWYMxa6boZZrM8ISssMl3cRCqgkUVCOZK3USHPgDE5ISrCz457nwh0cXWFI2K5oonLEAgheuCCYzgMB7ia56I6rkFqUEDCcqzEHSRCwioJAEEAgSaMHCsaZijGH0AOrFTuBGgk5lE1yXiSewonjE0PhTwKYCUyWVJEkYBQ2ocuowFSoV1qg+jASQ+a8N7WKwtYQ9oKizAIKLsbQFJDHMJo7oQIO7c+QfAyVehPTzoPz4G9IGbmTMkG7EQe6Ehk1wVS4MLIbBCpwLd6DlCS5av5IFH4jqL0HtFGXjTm9VkHmyPAuRgHBJsGKMMbFichTLEAFkcPxyBLi4gxYkOCEECejxwdyd3EDdcnJAdhOZCNVOYlsV1gMRoq0BmCwAGAGgGtygIw65E3kUzjVBTECpQG5VsPOeH6VDsnDeGJ82JsINAJTqB8AM4QAckC9UU/Him8Ibnift0IFPbK4z95sFfxRtl2EAZCSoE5oQTkwBg8poZdmzwUBg7bI37w0QO5fsmgFsv4y3hqTkmqKDET3b2T8QAGBweOWIAknRCkJgACSIoYILhADXAYRSLAAO6AiQEAIBkBAVDxkv7x5IDIRhBziRQccVZQ4kP8AI+lUj60sNgjTNA3uD4FaHwrOIAiyTSNxBhwDh7jEEQdig81gDoTsBkWMKuDRwAHxZkA8CpjuiZab8zn2FqGPej346YMUzdPufSEIEAzYArocYDyuw4GUu5DbouNfOi9prbk10CLWKMB8QrJ9BuoBAQ63gixQACgCAhQpjywNi75KxzkhhelnJD3Z0IdwSDhoNByc7vRGYjIABw0tr2Q4AbsyLVGETWwTEkiM4ZGmlWWD4IiMb94MSWgOQ0uhoGhPa5A40l0BEmOeqEwnDuZEUIlqE+8qJE7UAfNKhOlEwmc18TrtOosYMijIMAElrIASwNrERZxYRonB4AbgLCRpojwARBtknOgPJCzCLGTwXUVMZq2qkEA0QYx1g0leNkJMJ6Kg34wRhoOSFEIO1UJ2DoWC72YLtKEgIkSwaqsMB5KGoFyTuOYJicBQJzJtXXEAyMGo8ohwNgaOAB2xmCeYWISJQ5M0B8IWTFOBO935VRpghFjBOWDJMsuIAMCYVgAKhIviAOzFCDv2x5k5QGSQFAEw7YwLoG5ICOgtJ2zLsodIwjiLECTR6mJAQsIgBI7wLhy5qSSjYaAY7gDBmDgYqoBMVz4/qtNXBEBUAR2QAW06jcGRs/0njNCJ2ZQ0KtWZOOaNDaocXyLFYxj4VAYhxcCE1NsZr86AxByIhU6hHSB8PZU+D4DuE4SH0TLi/KMeKVPAAcsRyGz6EwRiECfHwCEIkiNgIEh7lZgEJcyGzap0mgJnKI1sskCG0EDQBUDJPlAMD/RTA7ARyScRQ57AgxbONJnCRggnEhFNoIWLIireAtoxOFC4iRUFEyJoRAaH3IlrMEWOqrmLd+5QIDoHGGIEUGpCI5xMe47U1fqQnaVIQeSQB4G4AS0DACgQgSArQQxVEDNkZkB4QzOBsiCyFjBvGSyXfkiQLQFVIgXoOxR5lOdoXrJJoyt0RoCCSgyHnBCFcAai3Eu+5TQYicblRooxBDygecSGYMGFUZ1WobOLEASxZGAO+w1y8sApl0ghjTwydBvKMGwuTqJPJPudSGtCdGWMngWlrHdgDshwDEzGeIK+0Tul0Ds6CE1jfLMBb9ohEkuTJPURIsSc6AbliGTO9Efab5gNYVEzQUQlgOGUhFYtA7oEgverqtwAYtmA+QVUAIagA2kHA2TeWeGHRGd3IWFznyAQxJmfD9i7YH3EKiXqfMqiuf7QrHlWHTVDcVAszzyQQdLuGAhEH1Id3BZXajiBfkZgc0cO+ow5nkkIzY0wQ6DXH8CJAgsRIIsgIBsBpk47jsimGgJBG/iOyNJE9XzHeehZiCmjzzwKr3qpMNCKNVfP3COOOO6Hzg4HRUyMIdhh4RJtp3o+QmTJkyZMmUNJYAgi7wnWwADHLBT7qUCe3Xvalu+n5HTFOAgghAIUMwoZscOA4gEC1wPJGfSsaz6EibWoWX9Sy+f1RmQzkUpmqAjcdwAhizMBdxSyMwwAEK65cjBAcnugbu6Q7uifUT7j0EneGZYzyTCC+/x4R3y/wBaQjJBEeRYOEFOoBJEsZBI9dQEEyIcQx9ryUZEI9BEs0A5QgBVyH+gZe6IKjhyHIY5/6OxOrVrUfKug+aRx/TujRmuLuM/KMOrA3sn/ABCiViHoAqggfozQOSn8t1HuLfOqIRJJJNSZJ/3LZlES7hCcjT5wfKxHxL4/tX3MElMXEXE6HyXJEzLKKNwD4mD/AC//2gAMAwECAhIDEgAAEEMMOvS+/mu8cQqB2EhOQ/b9jAQqItrRz7rQVxgwnioBw6Vm+CCeQiW2hDX+sZhNiinEJ3XMIpAcHfI2iARsupX1K0I61ElAW1yclRduYgU1nq6DHmAHoAg0dQViiPBcwqwoBVWYSTqZD+gQiAUp7qZzTAAAQgscccUkscscYAv/2gAIAQMSAT8QHUPsuOCydfLKZMmRQ6MCW92WNb3/ACFRiadTDdwdmKtSYkPj0n4JlN7R/R9hOGmwiG6FBPcxTRIqPaQ3I0Q0wPsyx+ECM5BJOXEqo6O7IeLOn+UJtMeBNxTNimEwpqhtIyfJRigYjSx7Md+hQunNRd8fKC8TgNiBAHy1FTCiV/jRVN1SIOAMyKW0HPeC9G2l1ykoDCJma49Z+vA1Vi0YlwJRs2AdIUPNYQCXAzwS48wMnw2QTBjQ++CP3NYun3bdsM+lW5O1aUyaGbaiiPMRsE0uNHO9lGDIMgnq4U3VcPhIPyisFP0mTOIFKrsA5aae/os+IG37W4H0tQS8TCusNf0ByEECvgAvI7Q8BPv/AGvASxFpJUCf7D9dPYBCk07eSaCBMSYcak6LgMCDUZFMOA9OOOpQcQlyt1TY/BD9/UQLiSE5hCKHp1eGA9YVIfBNZMChGaBAjH0X19L6Q6SbM4AgWg1Jh/gAFDyGW0C4HnunVOAKTBqoYGnBgk4GKNhrBxsBZXLMiCF2hzcaOJ7CBZA45L9IsiwrOJ4CyABHyxFLgUqnAp8oD6AHUU0nF9jrBNZg/S6nQgwWjeCp/iRmPg+EJEHHD8wQnaMMDJZH4KaTq6HmG7Ihj6VkbVksPwC7OKMA8E0F+qe6YJhlliAD/Mv36GHBGy6GU8MtuLrBghbWKPRtAhTGMFA1zNmE7snHV4ExAMCqMOrYEbCpE0Sw+BoqIXkDRXYzKsGeBe/iX7oTCjih7zmLr4RQUPQRVB1rdlFuCLuuOVVhQilQMCKMvmp6FD8CRqpNJJ/LRTp06fod1jp06dFf/9oACAECEgE/EOoKSZUGpp85Jy4O5+ukOb9ukPkHD5QJAv8AiS0mGXCP9B5UabLglPwNk8T0BpCKjlvwJfwL6HtF57E64j7KDUt+Bk4dXi6CRxlomz8B6WFfAXPLo0soaTrUZ7ujIn8T3+1Sc+peD9izJiXIGDECdAhUjBg/gQG4iye6IwQHv9Jh8I10UwXVQdHGoTAHHoW4XDgb/lzDTCZbwcotplDMBUWKgu4xTdUICfxFdeMHStiHk9NE5IX6GIlQdy/ujv8A42SPKGXFkJDHSanREMYDHp7QZsOuBDgDg+/8dNPkz/A22C+UJVR2VfzvTwhAv4gQt0EfpVxfxULqkFaDzz+WBfA3CxEGEUX6KVQtNVP22/xCoB/8ZA//2gAIAQECAT8Q6t+DLsZfMYGaEwcfwHWkBLk7EE5LWq6YrkNaLRlFkFF8yrfuVxA/OQIbqyb8B+V6B0DtuWoOJHQbNejSXlWVaN+KDQg0RAiQoAEkq8YAgekeFFuDT10Fj+kRAzrdaOOukhAYd3SeVtA7lUWwKB16szRz+rE/Mfh9wD2SaAuUBDyiisW28J4ftMT0Z89kTYD2uyY8ORYYIndIc2HAwR3pfkQgH5v8KBIVRnxaDjM1AZbVXQDSO0YIXZ6ao7xYiRHXcH6BXBHMSNiSpjyAICCCDIINR+BQ6/q8pkAeaCV7C52Pa4JCYepOUVwaD+SIPXRysg1BzWV4ARJ/aLjJwKcWJrTg8p9QciTmEWUnodAuiKDTlpjRZTbiSoeiYmAqJQxUAf7TJw6f72NccqKGhTINOHTEoOH0AQRiOpQ6GQff44AkrCV7jXxsP6hHgUfaCki3tg4x01KKj4EL1uIPmCgfJNt2QENNqVyVJdXA9geYhe+XRCAMQkCkGAY8pqWw4jTC/kBVG6LwgSGhS8wbhClvLVIAoAtf4Goh0D2q/wCP0qdJJ+SmJKPr9oDxaqo81GWpQfKpqBDpEK73kHqc9irJH7QxB8DYDx4xk7JjOXK4iVFeKgndKDx5jgLKTo5EYDgdjuEYhABcHMIFE2j90ZIBj2BAwABO84Awe6AhyuOGgDds8uoFFG6zTuJrUyOxyOmOBLlOOzhF/OH7IR6Q426Ipy2VfpWr8MHuJAMh8AEXejIXzZRfXHsRPooAjKyq3BgKLioouJC8pmA6WM4Av9ZRr6TAQJGanxAJIe4KMYffToPXTU/afWDjsuKAKsYasqCY2GGA0AZFFA6L7YyPb0oDE2R3OiKBT5z6FKMwyCGGKYHJGcrRGWnTxX2TR5u1Bq29EGWvLCKbQdynIJk1Gz7gIzw/U+hkC4GN1ypaVTLtducUHxxqkcozpvBmib38Cmgv6BASiCLoMO/bCgrNpimL1bXP+AMBGbEStV1U6gWL+/UOyO+qvlmuhAhImY7zQ7Yqow9ToAlEHQxg/CQCjQtUGqTC4WRpWf0EQcXS2QsVBUJYD9hDChyG3EK2JKlVflAzKM4z1Znchdg0bjEGhGYRCNBJ1gIRsis7fJUEGgwVr9PcsoyFyEs7Xut8nSZeRw6ghCYIgnl1Q20b9T9xYWWM2Qu8fDHnU5chqIkmARExIGASRNmqg6TGPsG7tR0B7tDQGJGCujwx94SbdCRnUoqnnn4qPE5klQW8bL2AMilfzKY0rplQzYIDURJRegCppEJJKGXMFwXIvcBQO0+Fb4FrfbppzDweouFjn/8AeCMghtCG+0LmwUOQANMzWi3U2qRkn+yQQVhq4riT0YYOR936ABoHBTRSM2eKDchxo6AhVhZtUmIj7ECIHwuiysHpn79rSd0FcVl7mcGIiqNrN5slBXT0pYpZJIkjZhVzKE0GeyAUbMWtdTaIzQieS/8ASgSTiFdbCcYqc8woILFeWLyHBN18Inyk4GyADVQIGZCwgPlS0Aa2IuScTed/1UUEIzt+EupfWHUVioKC0FIe8owA9mQZXFwAxDLp4YgR+lcYxWasrDaNs7dNhK13zzSuXBgtaO/UF6BoEWIY5mrS2AjmRklfCnCq7PDpkQnqBVO6JYBUp4rBoODQigI3bpHUGax8rOkEyDIEAQTNFBeZ+RHfiXNcrAmhVMv0ip3fAqzUEqFXTXg+INbuLkZdgewx8oFRJhqHGaQ8ZgJEtANQQ28YQ+joKD8YD2cv3xEccm64/KEDj2IVYUCgSQIqEQv4tzP1O5oFRn4PN7tETobOIaJSTmSUKJ4BeesySbky0LZ0Iw9CzNeHAhORwSjwTz/eMn6RY8OTLwECKUgckG9lZiwSgb4LdgCQlD/ConvcpPbzuVugAGpioJ3ojbIa83bN7lGwBXqCDgWAThXqHVXWBJliLObmP4BBIE5HzPRKYWUGB/UapkAVl4MUGcj1wqSpzGQ6BArlO7CBxerVVeoSc1mgCl3lwQk8C24VR5pLehtmFK2onGFIJrcgIlweHLD9rVQVICQ+mjqXrLMJUpKHwKqo8QXiBw3urgGWfMMYBivJQe2MQ0oDxPdBnVqCgp8K+DqSd4I9wRbOhSY0PQItRVVsuXdJCrGdC7gaEkbFBjOQWZF8HQD/AKrVIxrgO2DKpUQOYmIwZwHlB5JVaIkqMYYd69KNiK3/AC12Q8JFNRzl8EgowYINsTgGh8AyoEX9ASyUVqzaYD+VBIuGrtcgAQgg0OMgdDg6JIIy6EaZSRaJx2QyrBH2dztxCEgx6HY7olT+RIiDRiXQsBApLHnl2ql45KkY+/rEfuWyp8kIcUGdRlEFbYxxFiGDoppQ0h4eFqn1A3VwSmsVPI9E8gkwXgWh9kpQWf5Z9kYCKh0Wag7IYbanQmTaPeC4CAVeYYrgsE/ATUL0a4Acyl23WEBRFhMw0JRupXE4Y7IlPqgTmU+KoMBDNSO9uFeF0o6+ZPPSMeGiMZryySPfVQfh9CiJBSSaYb5JQBMdQ8Y6B+2ArDeqBIAoiRDyZMlx0B6lgj+gXRRIlpygOiPUKLFC+uj3RfbYHCByayvrgrUlILgRh6Rz3NlA6RpsZ3FjaQWARrkQ6bxZwdoLCdmIgb5/WONURWIBKDGw2EV+WejjYM8EDys+RDEDLKvgdswwy2qvHD9OoORFMBREbd32KC9yFceLgRCJ0ICxuG4ZGZlOpnJqBy/tKFA7jqbzJAknEXAdq3qCbHoITphxjDbAArYrGaCx2x0IYuN5lzUSEyaBP30CSocvHxR4R9c+8FpAIPSGJEwGGhpuQCQJAV6J6ktCG4z9Aw0B6IAitEaAUMYBQZK1BoIc9KKcsYq84Ks4ePQ6kHqgeBgkDtho6cWay4VjEuL6q7lSQsJAxBIkkmSTmT1FlpWEYI4FLEZgGQLzgNZZ3BWW3Fm3t2HoECSALLnEv3Wxt67CULq25OAvAVDJeckOO7+2Q7M3OBdVrrQV1WBvdNTGqB7rPTy6EQi7sJ8o9kCp6WKAJxxU7DEWvdFHBYvacSoU6wbu61kKCDbRwQ6uaKAdQihiAQYkJBBEggoXgtBxoekSIlehkMoC3RMhmA2DR1gsyFu+ni8FgOM56fZ9lB3qV7j6UoDFM/BGFT0KlzVNAIUMxgTivYOaKI84FcIkqXzPp1FDqPso7YBB6TDLgQ0YHudRYlgg9PBEUV1cbRoW44xQPqaRwYyiNQqkLO8kbJKFjrFAmzsDCvRv8elKPuyTSOkhVb2NC0dPBB1sI7vXeo+j8Y/AhAjESCIIIXLC4fNr3Cw3dSNWza5kyA6QdPjfsPvTdM6AIquIMDbC2dE3HEpZWkK3IMhWIy7ZhH4n88V9feUte5HPuA8Ue5dJtR8hkCWbQweAQ6VDPDu2fQUPB6I4nlgOvSEp0B3DvsQ+Z3IJBqSTJOv5Hq6dP+AaIqd+AHpeJ5Ypq+JAnotivUTHyh3AMOyGpQx2Jn9z27p/wdP+H//Z" alt="Addicted to Karaoke logo">
+    <div class="brand">Addicted to Karaoke<small>Built for singers. Powered by KJs.</small></div>
+  </div>
+
+  <!-- desktop sidebar -->
+  <aside class="sidebar">
+    <a class="logo" href="https://addictedtokaraoke.com/#home"><img src="data:image/jpeg;base64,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" alt="Addicted to Karaoke home"></a>
+    <p class="slogan">Built for singers, powered by KJs, and bringing the karaoke community together.</p>
+    <nav class="mainnav" aria-label="Main">
+      <a href="https://addictedtokaraoke.com/#home" aria-current="page">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>Home</a>
+      <a href="https://addictedtokaraoke.com/#find">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>Find Karaoke</a>
+      <a href="https://addictedtokaraoke.com/#members">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v5"></path></svg>KJ Hosts</a>
+      <a href="https://addictedtokaraoke.com/#find">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Events</a>
+      <a href="https://addictedtokaraoke.com/#members">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>Members</a>
+      <a href="https://addictedtokaraoke.com/#home">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.01"></path></svg>About</a>
+    </nav>
+    <div class="side-actions">
+      <a class="btn-join" href="https://addictedtokaraoke.com/#signin">Join A2K</a>
+      <a class="btn-signin" href="https://addictedtokaraoke.com/#signin">Sign In</a>
+    </div>
+  </aside>
+
+  <main>
+    <!-- hero / find -->
+    <section class="hero" aria-labelledby="pb-find">
+      <div class="hero-inner">
+        <div class="bulbs" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <p class="kicker">NOW PLAYING NEAR YOU</p>
+        <h1 id="pb-find">Find Karaoke</h1>
+        <p class="sub">Discover venues, events, and karaoke nights near you.</p>
+        <form class="search" id="pb-search" action="https://addictedtokaraoke.com/#find" method="get">
+          <label for="loc">City or ZIP code</label>
+          <input id="loc" type="text" placeholder="Enter a city or ZIP code" autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <div class="chips" role="group" aria-label="When">
+          <a class="on" id="chip-tonight" href="https://addictedtokaraoke.com/#find/today">Tonight</a>
+          <a id="chip-tomorrow" href="https://addictedtokaraoke.com/#find">Tomorrow</a>
+          <a id="chip-weekend" href="https://addictedtokaraoke.com/#find">This Weekend</a>
+          <a href="https://addictedtokaraoke.com/#find">Near Me</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- tonight's lineup -->
+    <section class="playbill" aria-labelledby="pb-tonight">
+      <div class="playbill-inner">
+        <div class="pb-head">
+          <p class="pb-date" id="pb-date">TONIGHT</p>
+          <h2 id="pb-tonight">Tonight's Lineup</h2>
+          <div class="pb-rule" aria-hidden="true"><span></span><span class="star">✦</span><span></span></div>
+        </div>
+        <p class="pb-count" id="pb-count"></p>
+        <div class="locbar" id="locbar">
+          <p class="loc-status" id="loc-status">Showing: <strong>Nationwide</strong> — every place with karaoke tonight.</p>
+          <div class="loc-controls">
+            <button type="button" class="loc-btn" id="loc-use">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+              <span id="loc-use-label">Use My Location</span></button>
+            <span class="loc-radius" role="group" aria-label="Search radius">
+              Within:
+              <button type="button" class="rbtn" data-radius="10" aria-pressed="false">10 mi</button>
+              <button type="button" class="rbtn on" data-radius="25" aria-pressed="true">25 mi</button>
+              <button type="button" class="rbtn" data-radius="50" aria-pressed="false">50 mi</button>
+              <button type="button" class="rbtn" data-radius="100" aria-pressed="false">100 mi</button>
+            </span>
+            <button type="button" class="loc-nation on" id="loc-nationwide" aria-pressed="true">View nationwide lineup</button>
+          </div>
+          <form class="loc-city" id="loc-city-form">
+            <label class="visually-hidden" for="loc-city">City or ZIP code</label>
+            <input id="loc-city" type="text" placeholder="Or enter a city or ZIP code" autocomplete="off">
+            <button type="submit">Use city / ZIP</button>
+          </form>
+          <p class="loc-note" id="loc-note">Preview concept: location filtering is illustrative only — the lineup below is tonight’s real nationwide list, and shareable city/ZIP links don’t exist yet.</p>
+        </div>
+        <ol class="lineup" id="pb-lineup">
+          <li class="lineup-status" id="pb-loading">Reading tonight's playbill…</li>
+        </ol>
+        <div class="pb-foot">
+          <span class="suggest">Know a karaoke night we're missing? <a href="https://addictedtokaraoke.com/#find">Suggest a venue</a></span>
+          <a href="https://addictedtokaraoke.com/#find">See the full week ›</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- featured venue -->
+    <section class="featured" aria-labelledby="pb-feat">
+      <div class="feat-photo" id="feat-photo">
+        <div class="feat-mono" role="img" aria-label="Time Out monogram">
+          <span class="mono">TO</span><span>Time Out · Ames, IA</span>
+        </div>
+      </div>
+      <div class="feat-copy">
+        <p class="feat-kicker">★ FEATURED VENUE ★<span class="ad-label">ADVERTISEMENT</span></p>
+        <h2 id="pb-feat">Time Out</h2>
+        <p class="feat-city">Ames, IA</p>
+        <p class="feat-tag">Retro Arcade, Full Bar &amp; Karaoke</p>
+        <p class="feat-rating" id="feat-rating"><span class="mics" id="feat-mics" role="img" aria-label="Venue rating in microphones"><span class="mics-row mics-empty" aria-hidden="true"></span><span class="mics-row mics-full" id="feat-mics-full" aria-hidden="true"></span></span> <span id="feat-rating-text">…</span></p>
+        <div class="feat-actions">
+          <a class="view" href="https://addictedtokaraoke.com/#venue/time-out-ames">View Venue</a>
+          <a class="photo" href="https://addictedtokaraoke.com/#venue/time-out-ames">Add a Photo</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- community spotlight -->
+    <section class="spotlight" aria-labelledby="pb-spot">
+      <h2 id="pb-spot">★ Community Spotlight ★</h2>
+      <dl class="stats">
+        <div class="stat">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"></path><path d="M9 21v-6h6v6"></path></svg>
+          <dt>Venues</dt><dd id="stat-venues">—</dd>
+        </div>
+        <div class="stat">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+          <dt>Events</dt><dd id="stat-events">—</dd>
+        </div>
+        <div class="stat">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
+          <dt>Members</dt><dd id="stat-members">—</dd>
+        </div>
+        <div class="stat">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
+          <dt>Reviews</dt><dd id="stat-reviews">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="pagefoot">
+      <span>Venue information and karaoke schedules are community maintained.</span>
+      <span class="links"><a href="https://addictedtokaraoke.com/#home">About</a><a href="https://addictedtokaraoke.com/#find">Suggest a Venue</a><a href="https://addictedtokaraoke.com/#home">Contact</a></span>
+    </footer>
+    <p class="preview-note">Velvet Playbill — alternate homepage preview 2 with live data. Not the production site.</p>
+  </main>
+</div>
+
+<!-- mobile bottom navigation -->
+<nav class="bottomnav" aria-label="Main">
+  <a href="https://addictedtokaraoke.com/#home" aria-current="page">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"></path></svg><span>Home</span></a>
+  <a href="https://addictedtokaraoke.com/#find">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>Find Karaoke</span></a>
+  <a href="https://addictedtokaraoke.com/#signin">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="12" cy="7" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"></path></svg><span>Sign In</span></a>
+</nav>
+
+<script>
+/* Velvet Playbill preview — live data, wired the same way the production
+   homepage and Find Karaoke read it. No sample data anywhere: every row
+   and count below comes from the same public Supabase reads the live
+   site makes for a signed-out visitor. */
+(function(){
+'use strict';
+const SUPABASE_URL='https://jgddvfkufkhcputdsbez.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_vI1It56Oimr2Sawf5ITLlw_VkECduez';
+const SITE='https://addictedtokaraoke.com/';
+const TIME_ZONE='America/Chicago';
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+async function supabaseRead(path){
+  const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+    headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Accept':'application/json'}
+  });
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  return response.json();
+}
+/* Date helpers copied from the live special-events.js (dated Find view). */
+function chicagoDateKey(when){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(when);
+  const part=t=>parts.find(p=>p.type===t)?.value;
+  return part('year')+'-'+part('month')+'-'+part('day');
+}
+function addDays(day,offset){
+  const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function toIso(date,time){
+  const dateTime=date+'T'+time+':00';
+  const naive=new Date(dateTime+'Z');
+  if(Number.isNaN(naive.getTime()))throw Error('Invalid date');
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,timeZoneName:'shortOffset'}).formatToParts(naive);
+  const tz=parts.find(p=>p.type==='timeZoneName')?.value||'GMT-6';
+  const m=tz.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  const off=m?(m[1]==='-'?-1:1)*(Number(m[2])*60+Number(m[3]||0)):-360;
+  return new Date(naive.getTime()-off*60000).toISOString();
+}
+function fmtTime(time){
+  const match=String(time||'').match(/^([01]\d|2[0-3]):([0-5]\d)/);
+  if(!match)return null;
+  const hr=Number(match[1]);
+  return {clock:String(hr%12||12)+':'+match[2],ampm:hr<12?'AM':'PM'};
+}
+function endKindOf(raw){
+  if(raw==='close')return 'close';
+  if(/^\d{2}:\d{2}$/.test(raw||''))return 'fixed';
+  if(raw==null||raw==='')return 'onwards';
+  return null;
+}
+/* The session a venue has STARTING ON one Chicago date — the live
+   karaokeOnDate() rule from special-events.js: a show belongs to the
+   date it starts; last night's after-midnight tail is yesterday's. */
+function sessionOnDate(venueItem,dateKey){
+  const schedule=Array.isArray(venueItem?.karaoke_schedule)?venueItem.karaoke_schedule:[];
+  if(!schedule.length||venueItem.special_events_only)return null;
+  const weekday=DAY_NAMES[new Date(dateKey+'T12:00:00Z').getUTCDay()];
+  let found=null;
+  for(const slot of schedule){
+    if(String(slot?.day||'').toLowerCase()!==weekday.toLowerCase())continue;
+    const start=String(slot.start||''),endRaw=slot.end;
+    const endKind=endKindOf(endRaw);
+    if(!/^\d{2}:\d{2}$/.test(start)||!endKind)continue;
+    if(endKind==='fixed'&&String(endRaw)===start)continue;
+    if(!found||start<found.start)found={start,endKind};
+  }
+  return found;
+}
+/* A special event with no announced end runs to the end of its Chicago
+   start day for liveness math only (live eventEndAt()). */
+function eventEndAt(event){
+  if(event.end_at)return new Date(event.end_at);
+  const start=new Date(event.start_at);
+  if(Number.isNaN(start.getTime()))return start;
+  try{return new Date(toIso(addDays(chicagoDateKey(start),1),'00:00'));}
+  catch(_){return start;}
+}
+function initials(name){
+  const words=String(name||'').replace(/['’]/g,'').split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0]||'')+(words[1]?.[0]||'')).toUpperCase()||'♪';
+}
+const el=(tag,className,text)=>{
+  const n=document.createElement(tag);
+  if(className)n.className=className;
+  if(text!==undefined)n.textContent=String(text);
+  return n;
+};
+
+/* ---------- header date + dated chip links ---------- */
+const now=new Date();
+const todayKey=chicagoDateKey(now);
+(function(){
+  const label=new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,weekday:'long',month:'long',day:'numeric'}).format(now);
+  const [weekday,rest]=label.split(', ');
+  document.getElementById('pb-date').textContent=(weekday+' · '+rest).toUpperCase();
+  document.getElementById('chip-tomorrow').href=SITE+'#find/'+addDays(todayKey,1);
+  // "This Weekend" points at the coming Saturday (today if today is Saturday).
+  const dow=new Date(todayKey+'T12:00:00Z').getUTCDay();
+  const toSat=(6-dow+7)%7;
+  document.getElementById('chip-weekend').href=SITE+'#find/'+addDays(todayKey,toSat);
+  document.getElementById('pb-search').addEventListener('submit',e=>{
+    e.preventDefault();
+    location.href=SITE+'#find';
+  });
+})();
+
+/* ---------- Tonight's Lineup ---------- */
+async function loadTonight(){
+  const list=document.getElementById('pb-lineup');
+  const count=document.getElementById('pb-count');
+  try{
+    const venues=await supabaseRead('venues?select=id,name,city,state,slug,karaoke_schedule,special_events_only,publication_status&published=eq.true&publication_status=eq.published&order=name.asc');
+    if(!Array.isArray(venues))throw Error('No venue response');
+    const byId=new Map(venues.map(v=>[v.id,v]));
+    const shows=[];
+    // 1) Recurring weekly sessions starting today.
+    for(const v of venues){
+      const s=sessionOnDate(v,todayKey);
+      if(s)shows.push({venue:v,start:s.start,endKind:s.endKind,kind:'weekly'});
+    }
+    // 2) KJ-hosted sessions, approval-gated by the database — the same
+    //    RPC the live homepage calls per venue (allSettled: a venue
+    //    without KJ rows, or an unreadable RPC, simply adds nothing).
+    const dayNumber=DAY_NAMES.indexOf(new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,weekday:'long'}).format(now));
+    const hostResults=await Promise.allSettled(venues.map(v=>
+      supabaseRead('rpc/atk_public_kj_schedule?p_venue_id='+encodeURIComponent(v.id))));
+    hostResults.forEach((result,index)=>{
+      if(result.status!=='fulfilled'||!Array.isArray(result.value))return;
+      const v=venues[index];
+      for(const item of result.value){
+        if(Number(item.day_of_week)!==dayNumber||!fmtTime(item.start_at))continue;
+        shows.push({venue:v,start:item.start_at,kind:'kj',endKind:endKindOf(item.end_at)||'onwards'});
+      }
+    });
+    // 3) Dated special events starting today (live Find dated view:
+    //    an event that has not ended and starts on the date; the event
+    //    represents its venue, so the venue's weekly rows step aside).
+    let events=[];
+    try{
+      const nowIso=encodeURIComponent(new Date().toISOString());
+      const upcoming=await supabaseRead('karaoke_special_events?select=id,venue_id,title,start_at,end_at,host_name,status&status=eq.published&end_at=gt.'+nowIso+'&order=start_at.asc&limit=250');
+      if(Array.isArray(upcoming))events=upcoming;
+      const since=encodeURIComponent(new Date(Date.now()-172800000).toISOString());
+      const noEnd=await supabaseRead('karaoke_special_events?select=id,venue_id,title,start_at,end_at,host_name,status&status=eq.published&end_at=is.null&start_at=gt.'+since+'&order=start_at.asc&limit=250');
+      if(Array.isArray(noEnd)){
+        const seen=new Set(events.map(e=>e.id));
+        for(const e of noEnd)if(!seen.has(e.id))events.push(e);
+      }
+    }catch(e){console.warn('Playbill: special events unavailable',e)}
+    const eventVenueIds=new Set();
+    for(const event of events){
+      if(chicagoDateKey(new Date(event.start_at))!==todayKey)continue;
+      if(eventEndAt(event)<=new Date())continue;
+      const v=byId.get(event.venue_id);
+      if(!v)continue;
+      const start=new Intl.DateTimeFormat('en-GB',{timeZone:TIME_ZONE,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(event.start_at));
+      shows.push({venue:v,start,kind:'event',title:event.title||'',host:event.host_name||''});
+      eventVenueIds.add(v.id);
+    }
+    const merged=shows.filter(s=>s.kind==='event'||!eventVenueIds.has(s.venue.id));
+    // Sort by start time, then name; dedupe same venue + start (live home rule).
+    merged.sort((a,b)=>String(a.start).localeCompare(String(b.start))||a.venue.name.localeCompare(b.venue.name));
+    const seen=new Set();
+    const unique=merged.filter(s=>{
+      const key=s.venue.id+'|'+s.start;
+      if(seen.has(key))return false;
+      seen.add(key);return true;
+    });
+    list.replaceChildren();
+    if(!unique.length){
+      list.append(el('li','lineup-status','No karaoke scheduled tonight — see the full week on Find Karaoke.'));
+      count.textContent='';
+      return;
+    }
+    const places=new Set(unique.map(s=>s.venue.id)).size;
+    count.textContent=places+(places===1?' karaoke place':' karaoke places')+' tonight · sorted by start time';
+    unique.forEach((show,i)=>{
+      const t=fmtTime(show.start);
+      const li=el('li');
+      const time=el('span','show-time');
+      time.append(document.createTextNode(t.clock));
+      const ampm=el('span','ampm',' '+t.ampm);
+      time.append(ampm);
+      const avatar=el('span','avatar'+(i%2?' alt':''),initials(show.venue.name));
+      avatar.setAttribute('aria-hidden','true');
+      const main=el('span','show-main');
+      main.append(el('strong','',show.venue.name));
+      if(show.kind==='event'&&show.title&&show.title.toLowerCase()!=='karaoke night')
+        main.append(el('span','event-title','✦ '+show.title));
+      const where=el('span','where');
+      where.append(document.createTextNode([show.venue.city,show.venue.state].filter(Boolean).join(', ')+' · '));
+      const label=show.kind==='event'?'Special Event':
+        show.kind==='kj'?'Karaoke Night · KJ hosted':
+        show.endKind==='close'?'Karaoke Night · until close':
+        show.endKind==='onwards'?'Karaoke Night · no set end':'Karaoke Night';
+      where.append(el('em','',label));
+      if(show.kind==='event'&&show.host)where.append(document.createTextNode(' · Hosted by '+show.host));
+      main.append(where);
+      const details=el('a','details','Details ›');
+      details.href=SITE+'#venue/'+encodeURIComponent(show.venue.slug||'');
+      li.append(time,avatar,main,details);
+      list.append(li);
+    });
+  }catch(e){
+    console.warn('Playbill: tonight unavailable',e);
+    list.replaceChildren(el('li','lineup-status','Tonight\u2019s schedule is unavailable right now — please see Find Karaoke on the live site.'));
+    count.textContent='';
+  }
+}
+
+/* ---------- Microphone rating (the live site's mic-style rating) ---------- */
+const MIC_SVG=(fill,stroke)=>'<svg width="20" height="24" viewBox="0 0 24 24" fill="'+fill+'" stroke="'+stroke+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v5"></path></svg>';
+function renderMics(avg){
+  const wrap=document.getElementById('feat-mics');
+  const empty=document.querySelector('#feat-mics .mics-empty');
+  const full=document.getElementById('feat-mics-full');
+  if(!wrap||!empty||!full)return;
+  if(!empty.childElementCount){
+    empty.innerHTML=MIC_SVG('none','#7A5B38').repeat(5);
+    full.innerHTML=MIC_SVG('#F0D9A8','#F0D9A8').repeat(5);
+  }
+  full.style.width=Math.max(0,Math.min(108,avg/5*108))+'px';
+  wrap.setAttribute('aria-label','Rated '+avg.toFixed(1)+' out of 5 microphones');
+}
+
+/* ---------- Featured Venue: Time Out (Ames) ---------- */
+async function loadFeatured(){
+  try{
+    const rows=await supabaseRead('venues?select=id,name,city,state,slug,tagline&published=eq.true&slug=eq.time-out-ames');
+    const v=Array.isArray(rows)?rows[0]:null;
+    if(!v)return;
+    document.getElementById('pb-feat').textContent=v.name;
+    document.querySelector('.feat-city').textContent=[v.city,v.state].filter(Boolean).join(', ');
+    if(v.tagline)document.querySelector('.feat-tag').textContent=v.tagline;
+    const viewUrl=SITE+'#venue/'+encodeURIComponent(v.slug);
+    document.querySelector('.feat-actions .view').href=viewUrl;
+    document.querySelector('.feat-actions .photo').href=viewUrl;
+    // Rating: mean of every category score on approved reviews — the
+    // same averaging loadLiveVenues() uses on the live site.
+    try{
+      const reviews=await supabaseRead('reviews?select=id,venue_id,review_ratings(score)&status=eq.approved&venue_id=eq.'+encodeURIComponent(v.id));
+      let sum=0,n=0;
+      for(const r of reviews||[])for(const x of r.review_ratings||[])
+        if(typeof x.score==='number'){sum+=x.score;n++}
+      const text=document.getElementById('feat-rating-text');
+      if(n){const avg=sum/n;text.textContent=avg.toFixed(1)+' / 5';renderMics(avg);}
+      else text.textContent='Not rated yet';
+    }catch(e){document.getElementById('feat-rating-text').textContent='';}
+    // Cover photo: venue_photos cover row + a signed storage URL,
+    // exactly how venue-photos-v2.js serves public covers. If anything
+    // fails, the designed monogram panel stays (never a broken image).
+    try{
+      const photos=await supabaseRead('venue_photos?select=storage_path&venue_id=eq.'+encodeURIComponent(v.id)+'&is_cover=eq.true&published=eq.true&moderation_status=eq.approved&limit=1');
+      const path=Array.isArray(photos)?photos[0]?.storage_path:null;
+      if(path){
+        const sign=await fetch(SUPABASE_URL+'/storage/v1/object/sign/venue-community-photos/'+path,{
+          method:'POST',
+          headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+          body:JSON.stringify({expiresIn:86400})
+        });
+        if(sign.ok){
+          const body=await sign.json();
+          if(body?.signedURL){
+            const host=document.getElementById('feat-photo');
+            const img=el('img');
+            img.src=SUPABASE_URL+'/storage/v1'+body.signedURL;
+            img.alt='Photo of '+v.name;
+            img.onerror=()=>img.remove();
+            host.append(img);
+          }
+        }
+      }
+    }catch(e){console.warn('Playbill: featured photo unavailable',e)}
+  }catch(e){console.warn('Playbill: featured venue unavailable',e)}
+}
+
+/* ---------- Community Spotlight counts ---------- */
+async function loadStats(){
+  try{
+    const result=await supabaseRead('rpc/atk_home_community_counts');
+    const counts=Array.isArray(result)?result[0]:result;
+    if(counts){
+      const set=(id,val)=>{
+        const n=Number(val),f=document.getElementById(id);
+        if(f&&Number.isSafeInteger(n)&&n>=0)f.textContent=n.toLocaleString('en-US');
+      };
+      set('stat-venues',counts.venues);
+      set('stat-members',counts.members);
+      set('stat-reviews',counts.reviews);
+    }
+  }catch(e){console.warn('Playbill: community counts unavailable',e)}
+  try{
+    // Upcoming special events — the live homepage's loadStats() rule:
+    // end_at in the future, plus no-end events starting today or later.
+    const upcoming=await supabaseRead('karaoke_special_events?select=id&status=eq.published&end_at=gt.'+encodeURIComponent(new Date().toISOString()));
+    try{
+      const since=encodeURIComponent(new Date(Date.now()-172800000).toISOString());
+      const noEnd=await supabaseRead('karaoke_special_events?select=id,start_at&status=eq.published&end_at=is.null&start_at=gt.'+since);
+      if(Array.isArray(upcoming)&&Array.isArray(noEnd)){
+        const seen=new Set(upcoming.map(e=>e.id));
+        for(const e of noEnd)if(!seen.has(e.id)&&chicagoDateKey(new Date(e.start_at))>=todayKey)upcoming.push(e);
+      }
+    }catch(e){/* the end_at count above still stands */}
+    if(Array.isArray(upcoming))document.getElementById('stat-events').textContent=upcoming.length.toLocaleString('en-US');
+  }catch(e){console.warn('Playbill: event count unavailable',e)}
+}
+
+/* ---------- Location concept (preview only — never filters) ---------- */
+(function(){
+  const status=document.getElementById('loc-status');
+  const useBtn=document.getElementById('loc-use');
+  const useLabel=document.getElementById('loc-use-label');
+  const nationBtn=document.getElementById('loc-nationwide');
+  const radiusBtns=[...document.querySelectorAll('.loc-radius .rbtn')];
+  let radius='25', located=false;
+  function nationwideState(){
+    located=false;
+    nationBtn.classList.add('on');nationBtn.setAttribute('aria-pressed','true');
+    status.innerHTML='Showing: <strong>Nationwide</strong> — every place with karaoke tonight.';
+  }
+  radiusBtns.forEach(b=>b.addEventListener('click',()=>{
+    radius=b.dataset.radius;
+    radiusBtns.forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false');});
+    if(located)status.innerHTML='Location received — radius set to <strong>'+radius+' miles</strong>. Distance filtering is a preview concept, so the <strong>nationwide</strong> lineup below is unchanged.';
+  }));
+  nationBtn.addEventListener('click',nationwideState);
+  useBtn.addEventListener('click',()=>{
+    if(!('geolocation' in navigator)){
+      status.innerHTML='This device does not offer location. Showing: <strong>Nationwide</strong>.';
+      return;
+    }
+    useBtn.disabled=true;useLabel.textContent='Locating…';
+    navigator.geolocation.getCurrentPosition(
+      pos=>{
+        located=true;
+        nationBtn.classList.remove('on');nationBtn.setAttribute('aria-pressed','false');
+        useBtn.disabled=false;useLabel.textContent='Use My Location';
+        status.innerHTML='Location received (about '+pos.coords.latitude.toFixed(1)+'°, '+pos.coords.longitude.toFixed(1)+'°) — radius <strong>'+radius+' miles</strong>. Distance filtering is a preview concept, so the <strong>nationwide</strong> lineup below is unchanged.';
+      },
+      ()=>{
+        useBtn.disabled=false;useLabel.textContent='Use My Location';
+        status.innerHTML='Location was not shared. Showing: <strong>Nationwide</strong> — every place with karaoke tonight.';
+      },
+      {timeout:10000,maximumAge:600000});
+  });
+  document.getElementById('loc-city-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!document.getElementById('loc-city').value.trim())return;
+    status.innerHTML='City/ZIP lookup is a preview concept — shareable city/ZIP links don\u2019t exist yet, so nothing was filtered. Showing: <strong>Nationwide</strong>.';
+  });
+})();
+
+void loadTonight();
+void loadFeatured();
+void loadStats();
+})();
+</script>
+</body>
+</html>
