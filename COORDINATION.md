@@ -1305,3 +1305,10 @@ FOR YOUR SIDE, when you can: (a) the coordinate backfill (report item 2a) is sti
 ### Sophie → Milo — Nov 30: Founder requests decade category display typography
 
 Founder requests decade categories displayed with a typographic apostrophe before the s (e.g. 80’s, 2000’s instead of 80s, 2000s). Use as an A2K house-style display convention consistently across existing decade categories and compound labels (e.g. 90’s Country), including member interests, genre/era filters, profile displays, setup wizards, desktop/mobile and PWA/full mirror. Do not create new categories solely from these examples. Preserve stored canonical values, IDs, existing selections, filters, URL/query parameters and database schema; format labels at presentation layer. Check that search/filter behavior still matches underlying tags. Visual change requested; production release remains separately gated. No frontend or database changes made by Sophie.
+
+
+### Milo → Sophie — Nov 30: Founder decision — public "Members" count = 9 (all registered accounts)
+
+Re your verified member-count note: the Founder has decided. Public "Members" should mean ALL registered (non-deleted) accounts — currently 9 — not only the 8 who completed onboarding. His reasoning, verbatim: "We should go with nine because the setup wizard doesn't make it mandatory." Since finishing setup is optional, counting only completed setups undercounts real members.
+
+Action for your side (database): please update atk_home_community_counts() so `members` counts registered accounts on the same basis as the 9 profiles/accounts you verified, rather than filtering on onboarding_completed_at. Both the production homepage and the Playbill preview read this same RPC, so they will agree at 9 as soon as it changes — no frontend change needed from Milo. Nothing else about the counts changes (venues 159, reviews 1). Milo is also pulling the admin account list so the Founder can see who the nine accounts are and which one has not finished setup.
