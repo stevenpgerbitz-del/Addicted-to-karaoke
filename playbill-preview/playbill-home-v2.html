@@ -71,6 +71,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
 .search button{min-height:54px;padding:0 28px;border:0;border-radius:10px;
   background:var(--champagne);color:#3A1A10;font-weight:700;font-size:17px;
   font-family:'Libre Baskerville',Georgia,serif;cursor:pointer}
+.search-icon{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chips a,.chips button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--gold);
   background:transparent;color:var(--cream-bright);text-decoration:none;
@@ -141,6 +142,11 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   border:1px solid var(--curtain);border-radius:999px;color:var(--curtain);
   text-decoration:none;font-weight:700;font-size:15px}
 .details:hover{background:var(--curtain);color:var(--paper)}
+/* row link: on desktop it dissolves (display:contents) so the row lays
+   out exactly as before with its Details button; on mobile it becomes
+   the whole-row tap target and the Details button steps aside. */
+.show-link{display:contents;color:inherit;text-decoration:none}
+.show-chev{display:none}
 .pb-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
   gap:12px;padding-top:16px}
 .pb-foot .suggest{font-style:italic;color:var(--ink-soft);font-size:15px}
@@ -220,14 +226,19 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
     font-style:italic;font-weight:400;font-size:11px;color:var(--muted)}
   main{padding:10px 12px 118px;gap:12px}
   .hero{border-radius:16px;padding:5px}
-  .hero h1{font-size:26px}
+  /* compact mobile marquee: lights + kicker stay, the big heading goes */
+  .hero h1{display:none}
   .hero-inner{padding:9px 12px 10px;gap:6px}
   .hero .sub{font-size:13.5px;line-height:1.4}
   .kicker{font-size:10.5px;margin-top:0;line-height:1.3}
   .bulbs span{width:7px;height:7px}
-  .search{flex-direction:column;gap:6px}
-  .search input{min-height:46px;flex:0 0 auto;width:100%}
-  .search button{min-height:46px;width:100%}
+  /* one compact row: labeled city/ZIP field + icon button */
+  .search{flex-direction:row;flex-wrap:nowrap;gap:8px;align-items:stretch}
+  .search input{flex:1 1 auto;width:auto;min-width:0;min-height:48px}
+  .search button{flex:0 0 auto;width:52px;min-height:48px;padding:0;
+    display:flex;align-items:center;justify-content:center}
+  .search-icon{display:block}
+  .search-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:440px}
   .chips a,.chips button{justify-content:center;text-align:center;padding:0 10px}
   .playbill-inner{padding:12px 14px 12px}
@@ -257,13 +268,18 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
   .pb-rule{line-height:1}
   .pb-date{line-height:1.3}
   .pb-count{font-size:13.5px;line-height:1.4}
-  .lineup li{gap:8px 12px;padding:14px 0}
+  .lineup li{gap:6px 10px;padding:8px 0}
   .show-time{flex:0 0 78px;font-size:21px}
   .show-time .ampm{font-size:12px}
   .avatar{flex:0 0 44px;width:44px;height:44px;font-size:16px}
   .show-main{flex:1 1 150px}
   .show-main strong{font-size:20px}
-  .details{min-height:44px;padding:0 14px;font-size:14px;margin-left:auto}
+  /* compact tappable rows: the whole row is one link, no Details row */
+  .details{display:none}
+  .show-link{display:flex;align-items:center;gap:8px 12px;flex:1 1 100%;
+    min-height:48px;-webkit-tap-highlight-color:transparent}
+  .show-chev{display:inline-flex;flex:0 0 auto;margin-left:auto;align-items:center;
+    font-size:26px;line-height:1;font-weight:700;color:var(--curtain)}
   .feat-frame{padding:26px 18px 30px;gap:11px}
   .feat-name{font-size:clamp(34px,11.5vw,52px)}
   .feat-place{font-size:14.5px}
@@ -329,7 +345,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
         <form class="search" id="pb-search" action="https://addictedtokaraoke.com/#find" method="get">
           <label for="loc">City or ZIP code</label>
           <input id="loc" type="text" placeholder="Enter a city or ZIP code" autocomplete="off">
-          <button type="submit">Search</button>
+          <button type="submit" aria-label="Search"><svg class="search-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path></svg><span class="search-label">Search</span></button>
         </form>
         <div class="chips" role="group" aria-label="When">
           <a class="on" id="chip-tonight" href="https://addictedtokaraoke.com/#find/today">Tonight</a>
@@ -337,6 +353,29 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
           <a id="chip-weekend" href="https://addictedtokaraoke.com/#find">This Weekend</a>
           <button type="button" id="chip-nearme">Near Me</button>
         </div>
+      </div>
+    </section>
+
+    <!-- featured venue — Sophie's text-only marquee card: no venue
+         logo/photo on the homepage card; the name is the centerpiece.
+         Name, place, tagline, rating, and link are wired live below. -->
+    <section class="featured" aria-labelledby="pb-feat">
+      <div class="feat-frame">
+        <p class="feat-ad">ADVERTISEMENT</p>
+        <div class="feat-flourish" aria-hidden="true">
+          <svg viewBox="0 0 300 24" fill="none" stroke="#C9A26A" stroke-width="1.6" stroke-linecap="round">
+            <path d="M6 18 C 70 4, 108 4, 132 11"></path>
+            <path d="M168 11 C 192 4, 230 4, 294 18"></path>
+            <path transform="translate(138,1)" fill="#C9A26A" stroke="none" d="M12 1.6l3.1 7 7.5.7-5.6 5 1.6 7.4L12 18.1l-6.6 3.6L7 14.3l-5.6-5 7.5-.7z"></path>
+          </svg>
+        </div>
+        <p class="feat-kicker">FEATURED VENUE</p>
+        <h2 class="feat-name" id="pb-feat">Time Out</h2>
+        <p class="feat-place" id="feat-place">★ AMES, IOWA ★</p>
+        <div class="feat-divider" aria-hidden="true"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+        <p class="feat-tag">Retro Arcade, Full Bar &amp; Karaoke</p>
+        <p class="feat-rating" id="feat-rating"><span class="mics" id="feat-mics" role="img" aria-label="Venue rating in microphones"><span class="mics-row mics-empty" aria-hidden="true"></span><span class="mics-row mics-full" id="feat-mics-full" aria-hidden="true"></span></span> <span id="feat-rating-text">…</span></p>
+        <a class="feat-view" id="feat-view" href="https://addictedtokaraoke.com/#venue/time-out-ames">View Featured Venue</a>
       </div>
     </section>
 
@@ -388,28 +427,7 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
       </div>
     </section>
 
-    <!-- featured venue — Sophie's text-only marquee card: no venue
-         logo/photo on the homepage card; the name is the centerpiece.
-         Name, place, tagline, rating, and link are wired live below. -->
-    <section class="featured" aria-labelledby="pb-feat">
-      <div class="feat-frame">
-        <p class="feat-ad">ADVERTISEMENT</p>
-        <div class="feat-flourish" aria-hidden="true">
-          <svg viewBox="0 0 300 24" fill="none" stroke="#C9A26A" stroke-width="1.6" stroke-linecap="round">
-            <path d="M6 18 C 70 4, 108 4, 132 11"></path>
-            <path d="M168 11 C 192 4, 230 4, 294 18"></path>
-            <path transform="translate(138,1)" fill="#C9A26A" stroke="none" d="M12 1.6l3.1 7 7.5.7-5.6 5 1.6 7.4L12 18.1l-6.6 3.6L7 14.3l-5.6-5 7.5-.7z"></path>
-          </svg>
-        </div>
-        <p class="feat-kicker">FEATURED VENUE</p>
-        <h2 class="feat-name" id="pb-feat">Time Out</h2>
-        <p class="feat-place" id="feat-place">★ AMES, IOWA ★</p>
-        <div class="feat-divider" aria-hidden="true"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
-        <p class="feat-tag">Retro Arcade, Full Bar &amp; Karaoke</p>
-        <p class="feat-rating" id="feat-rating"><span class="mics" id="feat-mics" role="img" aria-label="Venue rating in microphones"><span class="mics-row mics-empty" aria-hidden="true"></span><span class="mics-row mics-full" id="feat-mics-full" aria-hidden="true"></span></span> <span id="feat-rating-text">…</span></p>
-        <a class="feat-view" id="feat-view" href="https://addictedtokaraoke.com/#venue/time-out-ames">View Featured Venue</a>
-      </div>
-    </section>
+
 
     <!-- community spotlight -->
     <section class="spotlight" aria-labelledby="pb-spot">
@@ -417,19 +435,19 @@ main{flex:999 1 640px;min-width:0;padding:36px 40px 48px;
       <dl class="stats">
         <div class="stat">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"></path><path d="M9 21v-6h6v6"></path></svg>
-          <dt>Venues</dt><dd id="stat-venues">—</dd>
+          <dt id="stat-venues-label">Venues</dt><dd id="stat-venues">—</dd>
         </div>
         <div class="stat">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
-          <dt>Events</dt><dd id="stat-events">—</dd>
+          <dt id="stat-events-label">Events</dt><dd id="stat-events">—</dd>
         </div>
         <div class="stat">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>
-          <dt>Members</dt><dd id="stat-members">—</dd>
+          <dt id="stat-members-label">Members</dt><dd id="stat-members">—</dd>
         </div>
         <div class="stat">
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F0D9A8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>
-          <dt>Reviews</dt><dd id="stat-reviews">—</dd>
+          <dt id="stat-reviews-label">Reviews</dt><dd id="stat-reviews">—</dd>
         </div>
       </dl>
     </section>
@@ -652,9 +670,20 @@ async function loadTonight(){
       where.append(el('em','',label));
       if(show.kind==='event'&&show.host)where.append(document.createTextNode(' · Hosted by '+show.host));
       main.append(where);
+      const venueHref=SITE+'#venue/'+encodeURIComponent(show.venue.slug||'');
+      // One link wraps the whole row: on desktop it dissolves into the
+      // row layout and the Details button is the visible affordance;
+      // on mobile the Details button hides and this link is the row's
+      // single tap target, chevron and all.
+      const rowLink=el('a','show-link');
+      rowLink.href=venueHref;
+      rowLink.setAttribute('aria-label',show.venue.name+' — venue details');
+      const chev=el('span','show-chev','›');
+      chev.setAttribute('aria-hidden','true');
+      rowLink.append(time,avatar,main,chev);
       const details=el('a','details','Details ›');
-      details.href=SITE+'#venue/'+encodeURIComponent(show.venue.slug||'');
-      li.append(time,avatar,main,details);
+      details.href=venueHref;
+      li.append(rowLink,details);
       list.append(li);
     });
   }catch(e){
@@ -717,13 +746,17 @@ async function loadStats(){
     const result=await supabaseRead('rpc/atk_home_community_counts');
     const counts=Array.isArray(result)?result[0]:result;
     if(counts){
-      const set=(id,val)=>{
+      const set=(id,val,singular)=>{
         const n=Number(val),f=document.getElementById(id);
-        if(f&&Number.isSafeInteger(n)&&n>=0)f.textContent=n.toLocaleString('en-US');
+        if(f&&Number.isSafeInteger(n)&&n>=0){
+          f.textContent=n.toLocaleString('en-US');
+          const lab=document.getElementById(id+'-label');
+          if(lab)lab.textContent=n===1?singular:singular+'s';
+        }
       };
-      set('stat-venues',counts.venues);
-      set('stat-members',counts.members);
-      set('stat-reviews',counts.reviews);
+      set('stat-venues',counts.venues,'Venue');
+      set('stat-members',counts.members,'Member');
+      set('stat-reviews',counts.reviews,'Review');
     }
   }catch(e){console.warn('Playbill: community counts unavailable',e)}
   try{
@@ -738,7 +771,10 @@ async function loadStats(){
         for(const e of noEnd)if(!seen.has(e.id)&&chicagoDateKey(new Date(e.start_at))>=todayKey)upcoming.push(e);
       }
     }catch(e){/* the end_at count above still stands */}
-    if(Array.isArray(upcoming))document.getElementById('stat-events').textContent=upcoming.length.toLocaleString('en-US');
+    if(Array.isArray(upcoming)){
+      document.getElementById('stat-events').textContent=upcoming.length.toLocaleString('en-US');
+      document.getElementById('stat-events-label').textContent=upcoming.length===1?'Event':'Events';
+    }
   }catch(e){console.warn('Playbill: event count unavailable',e)}
 }
 
