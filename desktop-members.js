@@ -11,6 +11,9 @@
    return el;
  };
  let request=0,lastSource='members';
+ // House style (Founder, Nov 30, 2026): decade labels display with a
+ // typographic apostrophe (80’s, 90’s Country). Stored values stay canonical.
+ const decadeLabel=value=>String(value).replace(/(\d)0s\b/g,(m,d)=>d+'0\u2019s');
  const client=()=>typeof authClient!=='undefined'?authClient:null;
  const signed=()=>typeof authUser!=='undefined'&&!!authUser?.id;
  let directoryState={role:'all',search:'',order:'newest',verifiedOnly:false};
@@ -589,7 +592,7 @@
        interests.append(elem('h2','','Karaoke Interests'));
        if(genres.length){
          const tiles=elem('div','a2k-d-profile-interest-tiles');
-         for(const genre of genres)tiles.append(elem('span','a2k-d-profile-interest-tile',genre));
+         for(const genre of genres)tiles.append(elem('span','a2k-d-profile-interest-tile',decadeLabel(genre)));
          interests.append(tiles);
        }else interests.append(elem('p','a2k-d-profile-muted',isSelf
          ?'Choose favorite music genres under Profile → Settings.'

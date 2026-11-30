@@ -4,6 +4,9 @@
 (function(){
  'use strict';
  const ROOT_ID='a2k-d-directory';
+ // House style (Founder, Nov 30, 2026): decade labels display with a
+ // typographic apostrophe (80’s). Sample data values stay canonical.
+ const decadeLabel=value=>String(value).replace(/(\d)0s\b/g,(m,d)=>d+'0\u2019s');
  // A special opt-in preview URL can show fictional records without creating
  // accounts or requiring access to the real Founder management privileges.
  const demoLink=['members1000','members100','members50','members20'].includes(new URLSearchParams(location.search).get('a2k_demo'));
@@ -419,7 +422,7 @@
   const details=create('section','a2k-d-demo-profile-section');
   details.append(create('h2','','Karaoke Profile'));
   details.append(create('p','','Member interests: '+m.roles.map(r=>LABELS[r]).join(', ')));
-  details.append(create('p','','Favorite music: '+m.music));
+  details.append(create('p','','Favorite music: '+decadeLabel(m.music)));
   details.append(create('p','','Joined: '+new Date(m.joined+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})));
   const activity=create('section','a2k-d-demo-profile-section');
   activity.append(create('h2','','Community Activity'),create('p','','Illustrative section only — no songs, venue reviews, or schedules are stored for this fictional member.'));

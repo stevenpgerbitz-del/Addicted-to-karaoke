@@ -20,6 +20,10 @@
   ]}
  ];
  const options=groups.flatMap(group=>group.values);
+ // House style (Founder, Nov 30, 2026): decade labels display with a
+ // typographic apostrophe (80’s, 90’s Country, 2000’s). Stored values stay
+ // canonical ('80s'); only visible label text passes through this formatter.
+ const decadeLabel=value=>String(value).replace(/(\d)0s\b/g,(m,d)=>d+'0\u2019s');
  let saving=false;
  const el=(tag,cls,label)=>{
   const node=document.createElement(tag);
@@ -80,7 +84,7 @@
     grid.setAttribute('role','group');
     grid.setAttribute('aria-label',group.label);
     for(const value of group.values){
-     const tile=el('button','a2k-member-genre-choice',value);
+     const tile=el('button','a2k-member-genre-choice',decadeLabel(value));
      tile.type='button';tile.dataset.genre=value;
      tile.setAttribute('aria-pressed',String(selected.has(value)));
      tile.addEventListener('click',()=>{
@@ -131,7 +135,7 @@
   const genres=Array.isArray(profile()?.favorite_genres)?profile().favorite_genres.filter(x=>options.includes(x)):[];
   saved.replaceChildren();
   if(genres.length){
-   for(const name of genres)saved.append(el('span','a2k-member-genre-chip',name));
+   for(const name of genres)saved.append(el('span','a2k-member-genre-chip',decadeLabel(name)));
   }else saved.append(el('span','a2k-member-genres-empty','No favorite genres selected yet.'));
   block.hidden=!(profile()&&user()&&profile().user_id===user().id);
  }

@@ -52,6 +52,10 @@
  let installed=false,browseAll=false,dashboardSerial=0,contactSerial=0,overlayBusy=false;
  let overlay,overlayBody,overlayHeading,overlayFeedback,overlaySave,overlayCancel,overlaySaveHandler,contactCache=[];
  const defaultGenres=['All Genres','Pop','Rock','Country','R&B','Hip-Hop','Classic Rock','80s & 90s','Indie','Jazz','Blues','Latin','Today’s Hits','50s','Motown','Disco','K-Pop','Classical','Bluegrass','Americana','Ska','Grunge','Swing','Doo-Wop','World Music','Afrobeats','Disney','Christmas'];
+ // House style (Founder, Nov 30, 2026): decade labels display with a
+ // typographic apostrophe (80’s & 90’s). Stored values stay canonical;
+ // tiles carry the canonical value in dataset.value and saves read that.
+ const decadeLabel=value=>String(value).replace(/(\d)0s\b/g,(m,d)=>d+'0\u2019s');
  const statusLabels={submitted:'Submitted',under_review:'Under Review',published:'Published',archived:'Archived'};
  const statusLabel=x=>statusLabels[x]||'Submitted';
  function setText(id,t){const node=get(id);if(node)node.textContent=t??''}
@@ -118,19 +122,20 @@
   const grid=mk('div','mv2-choice-grid');const selected=new Set(values||[]);
   const options=[...new Set([...choices,...selected])];
   for(const choice of options){
-   const tile=btn(choice,()=>{
+   const tile=btn(decadeLabel(choice),()=>{
     if(allSpecial&&choice==='All Genres'){
      const pressed=tile.getAttribute('aria-pressed')!=='true';
      [...grid.children].forEach(x=>x.setAttribute('aria-pressed','false'));
      tile.setAttribute('aria-pressed',String(pressed));return;
     }
-    if(allSpecial){const all=[...grid.children].find(x=>x.textContent==='All Genres');if(all)all.setAttribute('aria-pressed','false')}
+    if(allSpecial){const all=[...grid.children].find(x=>x.dataset.value==='All Genres');if(all)all.setAttribute('aria-pressed','false')}
     tile.setAttribute('aria-pressed',String(tile.getAttribute('aria-pressed')!=='true'));
    },'mv2-choice');
+   tile.dataset.value=choice;
    tile.setAttribute('aria-pressed',String(selected.has(choice)));grid.append(tile);
   }
   section.append(grid);overlayBody.append(section);
-  return ()=>[...grid.children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.textContent);
+  return ()=>[...grid.children].filter(x=>x.getAttribute('aria-pressed')==='true').map(x=>x.dataset.value);
  }
  async function updateVenue(payload){
   const venue=managementSelectedVenue;
@@ -269,7 +274,7 @@
   const contact=get('mv2-values-contact');contact.replaceChildren(
    row('Phone',v.phone),row('Website',v.website));
   const profile=get('mv2-values-profile');
-  const genres=(v.genres||[]).join(' · ');
+  const genres=(v.genres||[]).map(decadeLabel).join(' · ');
   const amenities=(v.amenities||[]).join(' · ');
   profile.replaceChildren(row('Genres',genres),
    row('About This Venue',v.description),row('Amenities',amenities));
