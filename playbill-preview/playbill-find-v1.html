@@ -1,0 +1,919 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Find Karaoke — Velvet Playbill Preview · Addicted to Karaoke</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"><style>
+:root{--cream:#f6e9d2;--gold:#e2c18b;--muted:#c8af95;--red:#6b0f0f;--ink:#2a1510;--display:'Playfair Display',Georgia,serif;--body:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;color:var(--cream);font-family:var(--body);background:#1e0f0c;line-height:1.45}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c9a26a;outline-offset:3px}button,input,select{font:inherit}button,a{cursor:pointer}button{border:0}.shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh;max-width:1600px;margin:auto}.sidebar{background:#140907;padding:27px 19px;border-right:1px solid #5a3e2655;display:flex;flex-direction:column;align-items:stretch}.logo{width:158px;height:158px;border-radius:50%;align-self:center;box-shadow:0 0 0 1px #8a6a40,0 9px 26px #0006}.slogan{font:italic 13px/1.65 Georgia,serif;text-align:center;color:var(--muted);margin:16px 5px 24px}.nav{display:flex;align-items:center;gap:13px;min-height:44px;padding:0 13px;border-radius:6px;font-family:var(--display);font-size:18px;font-weight:700}.nav svg{width:20px;height:20px;flex:none}.nav.active{color:#32170e;background:#ecd3a1}.nav:hover:not(.active){background:#ffffff0a}.join{margin-top:23px;background:#6b0f0f;border-radius:6px;padding:12px;text-align:center;font-weight:bold;color:#fff3dc}.signin{text-align:center;padding:13px;color:var(--gold);font-size:14px}.side-bottom{margin-top:auto;font-size:11px;color:#9c806a;padding:18px 7px 0}.main{min-width:0;padding:26px 32px 18px;background:radial-gradient(ellipse at 40% 0,#4d211b 0%,#281510 32%,#1e0f0c 68%)}.marquee{position:relative;background:linear-gradient(110deg,#771715,#4c1010);border-radius:9px;padding:10px 22px 16px;box-shadow:0 8px 22px #0003}.lights{display:flex;justify-content:space-between;margin:0 0 11px}.lights i{width:6px;height:6px;border-radius:50%;background:#ffe6b3;box-shadow:0 0 7px 2px #e9ac6466}.search{display:flex;gap:7px;flex:1 1 250px;min-width:0}.search input{min-width:0;flex:1;background:#fff6e6;color:var(--ink);border:1px solid #e9cba6;border-radius:5px;padding:10px 12px;min-height:43px}.search button{background:#efd8a6;color:#3a1a10;border-radius:5px;font-weight:bold;padding:0 15px}.footer{border-top:1px solid #9b735337;margin-top:25px;padding:14px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:#ba9e85;font-size:11px}.footer a{margin-left:15px}.preview{font-size:11px;color:#bca38d;text-align:center;margin-top:8px}.mobile-nav{display:none}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.paper{background-color:var(--cream);background-image:repeating-linear-gradient(123deg,#6b421405 0px,#6b421405 1px,transparent 1px,transparent 5px);color:var(--ink);border-radius:4px;overflow:hidden;box-shadow:0 12px 30px #0003;margin-top:24px}.paperhead{padding:22px 26px 6px;text-align:center}.eyebrow{font-size:11px;letter-spacing:2.6px;color:#76211a;font-weight:bold}.paper h1{font:italic 800 38px/1.15 var(--display);margin:5px 0 9px;color:var(--red)}.ornament{display:flex;align-items:center;gap:10px;max-width:290px;margin:auto;color:#963b2d;font-size:12px}.ornament:before,.ornament:after{content:'';height:1px;flex:1;background:#ab7659}
+/* ===== F1.0 Find preview additions ===== */
+.locrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.loc-btn{background:transparent;color:#fff3dc;border:1px solid #d7b37b88;border-radius:999px;padding:9px 14px;font-size:13px;min-height:40px}
+.loc-btn[aria-pressed="true"]{background:#efd8a6;color:#3a1a10;border-color:#efd8a6;font-weight:bold}
+.loc-btn[disabled]{opacity:.65;cursor:default}
+.loc-radius{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#fff3dc}
+.loc-radius select{background:#fff6e6;color:var(--ink);border:1px solid #e9cba6;border-radius:5px;padding:8px 10px;min-height:40px}
+.loc-status{flex-basis:100%;margin:2px 0 0;font-size:13px;color:#f2d3a0;min-height:1.2em}
+.controls{padding:14px 25px 4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{background:transparent;color:#5b221c;border:1px solid #a57a52;border-radius:999px;padding:9px 14px;font-size:13px;min-height:40px}
+.tabs button[aria-pressed="true"]{background:#6b0f0f;color:#f6e9d2;border-color:#6b0f0f;font-weight:bold}
+.datechips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.datechips button{background:transparent;color:#5b221c;border:1px solid #a57a52;border-radius:999px;padding:8px 13px;font-size:13px;min-height:38px}
+.datechips button[aria-pressed="true"]{background:#2a1510;color:#f6e9d2;border-color:#2a1510;font-weight:bold}
+.filterbox{border:1px solid #c8a165;border-radius:10px;background:#fbf2dc;margin:8px 0 4px}
+.filterbox summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:11px 14px}
+.filterbox summary::-webkit-details-marker{display:none}
+.filterbox summary strong{color:#5b221c;font-size:14px}
+.filterbox summary span{font-size:12px;color:#74513d;text-align:right}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:2px 14px 14px}
+.filter-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:bold;color:#5b221c;letter-spacing:.04em}
+.filter-grid select{background:#fffdf6;color:var(--ink);border:1px solid #c8a165;border-radius:6px;padding:9px 10px;min-height:42px;font-size:14px}
+.datebar[hidden]{display:none}.datebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 2px;padding:10px 14px;border-radius:10px;background:#6b0f0f;color:#f6e9d2;font-size:14px}
+.datebar button{background:transparent;color:#f2d3a0;font-weight:bold;font-size:13px;padding:4px 6px}
+.countline{padding:8px 25px 2px;font-size:14px;color:#5b221c;font-weight:bold;min-height:1.4em}
+.results{padding:12px 25px 6px}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{display:flex;gap:14px;background:#fffaf0;border:1px solid #c8a473;border-radius:10px;padding:15px 16px;color:var(--ink)}
+.card:hover{background:#fdf3dd}
+.card .initial{width:52px;height:52px;flex:none;background:#392017;color:#f6e9d2;display:grid;place-items:center;border-radius:50%;font:italic 700 19px var(--display)}
+.card .photo{width:52px;height:52px;flex:none;border-radius:50%;object-fit:cover}
+.card-main{min-width:0;flex:1}
+.card h3{font:italic 700 21px/1.25 var(--display);margin:0 0 3px;color:#2a1510}
+.card .where{font-size:13px;color:#70513e}
+.card .rating{font-size:13px;color:#8a5a17;margin-top:5px}
+.card .when{font-size:13.5px;color:#5b221c;font-weight:bold;margin-top:6px}
+.card .genres{font-size:12px;color:#74513d;margin-top:5px}
+.card .arrow{font-size:24px;color:#7b201a;align-self:center}
+.event-card{align-items:flex-start}
+.date-tile{flex:none;width:64px;text-align:center;background:linear-gradient(160deg,#e8cd97,#d9b878);border-radius:8px;padding:8px 2px 7px;color:#4a2410}
+.date-tile strong{display:block;font-size:11px;letter-spacing:1.6px}
+.date-tile b{display:block;font:800 27px/1.1 var(--display)}
+.date-tile small{display:block;font-size:11px}
+.event-tag{font-size:10px;letter-spacing:1.8px;color:#8a5a17;font-weight:bold}
+.daylabel{display:inline-block;margin-top:6px;font-size:11px;font-weight:bold;letter-spacing:.06em;color:#6b0f0f;background:#f3e3c0;border-radius:999px;padding:2px 9px}
+.loading,.empty{padding:26px 25px;text-align:center;color:#74513d}
+.loading{font-style:italic}
+.empty h2{font:italic 700 26px var(--display);color:#6b0f0f;margin:0 0 8px}
+.empty p{margin:6px auto;max-width:520px;font-size:14px}
+.submitband{margin:14px 25px 22px;padding:18px 20px;border-radius:10px;background:linear-gradient(100deg,#6b0f0f,#851d19);color:#fff2dc;text-align:center}
+.submitband h2{font:italic 700 23px var(--display);margin:0 0 6px;color:#f6e9d2}
+.submitband p{margin:0 0 12px;font-size:13.5px;color:#f2d3a0}
+.submitband a{display:inline-block;background:#efd8a6;color:#3a1a10;border-radius:6px;font-weight:bold;padding:11px 18px}
+@media(max-width:1050px){.shell{grid-template-columns:205px minmax(0,1fr)}.main{padding:22px}}
+@media(max-width:780px){.shell{display:block}.sidebar{display:none}.main{padding:14px 14px 80px}.paper h1{font-size:31px}.controls,.results{padding-left:16px;padding-right:16px}.countline{padding-left:16px}.submitband{margin-left:16px;margin-right:16px}.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:14px;background:#621615;color:#f6e9d2;z-index:1}}
+</style></head><body><div class="shell"><aside class="sidebar"><img class="logo" src="data:image/jpeg;base64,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" alt="Addicted to Karaoke"><p class="slogan">Built for singers, powered by KJs, and bringing the karaoke community together.</p><nav aria-label="Main"><a class="nav" href="playbill-desktop-v1.html"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path><path d="M10 20v-6h4v6"></path></svg>Home</a><a class="nav active" href="playbill-find-v1.html" aria-current="page"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>Find Karaoke</a><a class="nav" href="https://addictedtokaraoke.com/#members"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><rect height="12" rx="3" width="6" x="9" y="2"></rect><path d="M5 10a7 7 0 0 0 14 0"></path><path d="M12 17v5"></path></svg>KJ Hosts</a><a class="nav" href="https://addictedtokaraoke.com/#find"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Events</a><a class="nav" href="https://addictedtokaraoke.com/#members"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"></path></svg>Members</a><a class="nav" href="https://addictedtokaraoke.com/#home"><svg aria-hidden="true" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24" width="22"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v6M12 7.5v.01"></path></svg>About</a></nav><a class="join" href="https://addictedtokaraoke.com/#signin">Join A2K</a><a class="signin" href="https://addictedtokaraoke.com/#signin">Sign In</a><div class="side-bottom">Made for the karaoke community.</div></aside><main class="main"><h1 class="sr-only">Find Karaoke</h1><section class="marquee" aria-label="Search karaoke"><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><form class="search" id="pb-search"><input id="venue-search" type="search" aria-label="Search karaoke venues and events" placeholder="Search venues, cities, ZIP codes, events or KJs"><button type="submit">Search</button></form><div class="locrow" id="loc-cluster"><button class="loc-btn" id="nearby-button" type="button" aria-pressed="false">⌖ Use My Location</button><label class="loc-radius">Within <select id="nearby-radius" aria-label="Nearby search radius"><option value="10">10 miles</option><option value="25" selected>25 miles</option><option value="50">50 miles</option><option value="100">100 miles</option><option value="200">200 miles</option></select></label><p class="loc-status" id="nearby-status" role="status" aria-live="polite"></p></div></section><section class="paper" aria-label="Find Karaoke results"><header class="paperhead"><div class="eyebrow">FIND KARAOKE</div><h1 id="view-title">Tonight’s Karaoke</h1><div class="ornament">✦</div></header><div class="controls"><div class="tabs" id="mode-tabs" role="group" aria-label="Show karaoke venues or special events"><button type="button" data-mode="all" aria-pressed="true">All Karaoke</button><button type="button" data-mode="venues" aria-pressed="false">Venues</button><button type="button" data-mode="events" aria-pressed="false">Special Events</button></div><div class="datechips" id="date-chips" role="group" aria-label="Show karaoke for a day"><button type="button" data-chip="all" aria-pressed="false">All dates</button><button type="button" data-chip="today" aria-pressed="false">Today</button><button type="button" data-chip="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" data-chip="weekend" aria-pressed="false">Weekend</button><button type="button" data-chip="friday" aria-pressed="false">Fri</button><button type="button" data-chip="saturday" aria-pressed="false">Sat</button></div><details class="filterbox" id="filter-box"><summary><strong>Filter results</strong><span id="filter-caption">All States · All Cities</span></summary><div class="filter-grid"><label>State<select id="region-filter"></select></label><label>City<select id="city-filter"></select></label><label>Genre<select id="genre-filter"><option value="">All Genres</option><option value="80s Country">80’s Country</option><option value="90s Country">90’s Country</option><option value="2000s Country">2000’s Country</option><option value="50s">50’s</option><option value="60s">60’s</option><option value="70s">70’s</option><option value="80s">80’s</option><option value="90s">90’s</option><option value="80s &amp; 90s">80’s &amp; 90s</option><option value="2000s">2000’s</option><option value="2010s">2010’s</option><option value="2020s">2020’s</option></select></label><label>Reviews<select id="review-filter"><option value="0">Any Rating</option><option value="4">4.0+ ★</option><option value="4.5">4.5+ ★</option><option value="4.8">4.8+ ★</option></select></label></div></details><div class="datebar" id="date-bar" hidden><span id="date-bar-text"></span><button type="button" id="date-clear">✕ Show all dates</button></div></div><p class="countline" id="results-count" aria-live="polite">Loading karaoke places…</p><div class="results" id="find-results"><div class="loading" id="loading-note">Loading tonight’s lineup and the full karaoke list…</div><div class="results-grid" id="results-grid"></div><div class="empty" id="no-results" hidden><h2>No karaoke matched — yet</h2><p id="no-results-text">No matching published venues. Try another search or filter.</p><p>New karaoke nights turn up every week. If you know a place we’re missing, tell us below and we’ll get it listed.</p></div></div><div class="submitband"><h2>Know a karaoke night we’re missing?</h2><p>Submissions open on the live Addicted to Karaoke site — anyone can suggest a venue or a one-time event, and every suggestion is reviewed before it appears.</p><a href="https://addictedtokaraoke.com/#find">Submit Karaoke on the live site ›</a></div></section><footer class="footer"><span>Venue information and karaoke schedules are community maintained.</span><span><a href="https://addictedtokaraoke.com/#home">About</a><a href="https://addictedtokaraoke.com/#home">Contact</a><a href="https://addictedtokaraoke.com/#signin">Privacy</a></span><span>© <span id="foot-year">2026</span> Addicted to Karaoke</span></footer><div class="preview" id="preview-note"></div></main></div><nav class="mobile-nav" aria-label="Mobile navigation"><a href="playbill-desktop-v1.html">Home</a><a href="playbill-find-v1.html">Find Karaoke</a><a href="https://addictedtokaraoke.com/#signin">Sign In</a></nav>
+<script>
+/* Velvet Playbill FIND KARAOKE preview — a working Find experience in the
+   Playbill style. Search, date, radius and counting semantics are ported
+   from the tested production machinery (special-events.js v247 +
+   a2k-nearby.js v240) rather than reinvented: same substring corpus,
+   same start-on-date occurrence rules, same ZIP-origin mode against the
+   production Census centroid file, same distinct-place count lines. */
+(function(){
+'use strict';
+const SUPABASE_URL='https://jgddvfkufkhcputdsbez.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_vI1It56Oimr2Sawf5ITLlw_VkECduez';
+const SITE='https://addictedtokaraoke.com/';
+/* Bump PREVIEW_BUILD every preview round. Find rounds use F-numbering. */
+const PREVIEW_BUILD='F1.0';
+const TIME_ZONE='America/Chicago';
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const ZIP_TABLE_URL=SITE+'a2k-zip-centroids.js?v=1';
+const byId=id=>document.getElementById(id);
+const el=(tag,className,text)=>{
+  const n=document.createElement(tag);
+  if(className)n.className=className;
+  if(text!==undefined)n.textContent=String(text);
+  return n;
+};
+async function supabaseRead(path){
+  let lastError=null;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+        headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,'Accept':'application/json'}
+      });
+      if(!response.ok)throw new Error('HTTP '+response.status);
+      return await response.json();
+    }catch(error){lastError=error;if(attempt<2)await new Promise(done=>setTimeout(done,attempt===0?450:1200));}
+  }
+  throw lastError;
+}
+/* ---- date helpers, copied from production special-events.js ---- */
+function chicagoDateKey(when){
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(when);
+  const part=t=>parts.find(p=>p.type===t)?.value;
+  return part('year')+'-'+part('month')+'-'+part('day');
+}
+function addDays(day,offset){
+  const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function toIso(date,time){
+  const dateTime=date+'T'+time+':00';
+  const naive=new Date(dateTime+'Z');
+  if(Number.isNaN(naive.getTime()))throw Error('Invalid date');
+  const parts=new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,timeZoneName:'shortOffset'}).formatToParts(naive);
+  const tz=parts.find(p=>p.type==='timeZoneName')?.value||'GMT-6';
+  const m=tz.match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+  const offset=m?(m[1]==='-'?-1:1)*(Number(m[2])*60+Number(m[3]||0)):-360;
+  return new Date(naive.getTime()-offset*60000).toISOString();
+}
+const fmt=(value,opts)=>new Intl.DateTimeFormat('en-US',Object.assign({timeZone:TIME_ZONE},opts)).format(new Date(value));
+const dayDate=value=>fmt(value,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const timeFmt=value=>fmt(value,{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00 ',' ');
+function eventEndAt(event){
+  if(event.end_at)return new Date(event.end_at);
+  const start=new Date(event.start_at);
+  if(Number.isNaN(start.getTime()))return start;
+  try{return new Date(toIso(addDays(chicagoDateKey(start),1),'00:00'));}
+  catch(_){return start;}
+}
+function displayEventTitle(title){
+  const raw=String(title||'').trim();
+  if(!raw||raw!==raw.toLocaleUpperCase('en-US'))return raw;
+  return raw.toLocaleLowerCase('en-US')
+    .replace(/(^|[\s-])([a-z])/g,(_m,sep,letter)=>sep+letter.toLocaleUpperCase('en-US'))
+    .replace(/\b(Kj|Dj|Usa|A2k)\b/g,word=>word.toLocaleUpperCase('en-US'));
+}
+function initials(name){
+  const words=String(name||'').replace(/['’]/g,'').split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0]||'')+(words[1]?.[0]||'')).toUpperCase()||'♪';
+}
+function venueRegion(row){
+  if(String(row.state||'').toUpperCase()!=='IA')return '';
+  const city=String(row.city||'').trim().toLowerCase();
+  if(['boone','ames','des moines','ankeny','west des moines','urbandale','johnston','altoona'].includes(city))return 'Central Iowa';
+  if(['cedar rapids','iowa city','dubuque','waterloo','bettendorf','davenport','coralville'].includes(city))return 'Eastern Iowa';
+  if(['mason city','fort dodge','decorah','spencer'].includes(city))return 'Northern Iowa';
+  if(['council bluffs','sioux city','carroll'].includes(city))return 'Western Iowa';
+  return '';
+}
+/* ---- occurrence engine, ported from production nextKaraoke/karaokeOnDate ---- */
+const nextCache={minute:-1,byId:new Map()};
+function nextKaraoke(place,now){
+  const schedule=Array.isArray(place?.karaokeSchedule)?place.karaokeSchedule:[];
+  if(!schedule.length||place.specialEventsOnly)return null;
+  const currentMinute=Math.floor(now.getTime()/60000);
+  if(nextCache.minute!==currentMinute){nextCache.minute=currentMinute;nextCache.byId.clear();}
+  if(nextCache.byId.has(place.databaseId))return nextCache.byId.get(place.databaseId);
+  const today=chicagoDateKey(now);
+  let next=null;
+  for(let offset=-1;offset<=7;offset++){
+    const date=addDays(today,offset);
+    const weekday=DAY_NAMES[new Date(date+'T12:00:00Z').getUTCDay()];
+    for(const slot of schedule){
+      if(String(slot?.day||'').toLowerCase()!==weekday.toLowerCase())continue;
+      const start=String(slot.start||''),endRaw=slot.end;
+      const endKind=endRaw==='close'?'close':(/^\d{2}:\d{2}$/.test(endRaw||'')?'fixed':(endRaw==null||endRaw===''?'onwards':null));
+      if(!/^\d{2}:\d{2}$/.test(start)||!endKind)continue;
+      const end=endKind==='fixed'?String(endRaw):null;
+      if(end&&start===end)continue;
+      let startAt,endAt;
+      try{
+        startAt=new Date(toIso(date,start));
+        endAt=endKind==='fixed'
+          ?new Date(toIso(end<=start?addDays(date,1):date,end))
+          :new Date(toIso(addDays(date,1),'00:00'));
+      }catch(_){continue}
+      if(endAt<=now||endAt<=startAt)continue;
+      if(!next||startAt<next.startAt)next={startAt,endAt,ongoing:startAt<=now,endKind};
+    }
+  }
+  nextCache.byId.set(place.databaseId,next);
+  return next;
+}
+const onDateCache=new Map();
+function karaokeOnDate(place,dateKey){
+  const schedule=Array.isArray(place?.karaokeSchedule)?place.karaokeSchedule:[];
+  if(!schedule.length||place.specialEventsOnly)return null;
+  const cacheKey=place.databaseId+'|'+dateKey;
+  if(onDateCache.has(cacheKey))return onDateCache.get(cacheKey);
+  const now=new Date();
+  const dayStart=new Date(toIso(dateKey,'00:00'));
+  const dayEnd=new Date(toIso(addDays(dateKey,1),'00:00'));
+  let found=null;
+  const weekday=DAY_NAMES[new Date(dateKey+'T12:00:00Z').getUTCDay()];
+  for(const slot of schedule){
+    if(String(slot?.day||'').toLowerCase()!==weekday.toLowerCase())continue;
+    const start=String(slot.start||''),endRaw=slot.end;
+    const endKind=endRaw==='close'?'close':(/^\d{2}:\d{2}$/.test(endRaw||'')?'fixed':(endRaw==null||endRaw===''?'onwards':null));
+    if(!/^\d{2}:\d{2}$/.test(start)||!endKind)continue;
+    const end=endKind==='fixed'?String(endRaw):null;
+    if(end&&start===end)continue;
+    let startAt,endAt;
+    try{
+      startAt=new Date(toIso(dateKey,start));
+      endAt=endKind==='fixed'
+        ?new Date(toIso(end<=start?addDays(dateKey,1):dateKey,end))
+        :new Date(toIso(addDays(dateKey,1),'00:00'));
+    }catch(_){continue}
+    if(startAt>=dayEnd||endAt<=dayStart)continue;
+    if(!found||startAt<found.startAt)
+      found={startAt,endAt,ongoing:startAt<=now&&endAt>now,endKind};
+  }
+  onDateCache.set(cacheKey,found);
+  return found;
+}
+function whenLabel(session){
+  if(!session)return 'Karaoke times not confirmed';
+  const day=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
+  const prefix=session.ongoing?'🎤 Happening now · ':'🎤 Next: ';
+  if(session.endKind==='onwards')return prefix+day(session.startAt)+' · '+timeFmt(session.startAt)+' onwards';
+  if(session.endKind==='close')return prefix+day(session.startAt)+' · '+timeFmt(session.startAt)+' until close';
+  const endsNextDay=chicagoDateKey(session.startAt)!==chicagoDateKey(session.endAt);
+  return prefix+day(session.startAt)+' · '+timeFmt(session.startAt)+'–'+(endsNextDay?'next day ':'')+timeFmt(session.endAt);
+}
+/* ---- nearby / ZIP-origin engine, ported from production a2k-nearby.js ----
+   The centroid table is the PRODUCTION file, referenced live so the
+   preview can never drift from production data. */
+const cityCenters={
+  'ia|des moines':[41.5868,-93.6250],'ia|altoona':[41.6442,-93.4647],
+  'ia|johnston':[41.6709,-93.6972],'ia|windsor heights':[41.5978,-93.7083],
+  'ia|ames':[42.0347,-93.6200],'ia|kelley':[41.9511,-93.6652],
+  'ia|urbandale':[41.6267,-93.7122],'ia|west des moines':[41.5772,-93.7113],
+  'ia|clive':[41.6036,-93.7241],'ia|ankeny':[41.7297,-93.6058],
+  'ia|waukee':[41.6117,-93.8852],'ia|grimes':[41.6883,-93.7911],
+  'ia|boone':[42.0597,-93.8802],'ia|polk city':[41.7708,-93.7147],
+  'ia|granger':[41.7605,-93.8247],'ia|nevada':[42.0228,-93.4528],
+  'ia|bondurant':[41.7005,-93.4627],'ia|pleasant hill':[41.5844,-93.5199]
+};
+let gpsLocation=null,gpsActive=false,gpsPending=false,radius=25;
+let zipTable=null,zipTablePromise=null,zipOrigin=null,zipUnresolved='',zipCheckSeq=0;
+function ensureZipTable(){
+  if(zipTable)return Promise.resolve(zipTable);
+  if(zipTablePromise)return zipTablePromise;
+  zipTablePromise=new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.src=ZIP_TABLE_URL;
+    script.onload=()=>{zipTable=window.a2kZipCentroids||{};resolve(zipTable);};
+    script.onerror=()=>{zipTable={};resolve(zipTable);};
+    document.head.append(script);
+  });
+  return zipTablePromise;
+}
+function zipPoint(zip){
+  if(!zipTable)return null;
+  const center=zipTable[String(zip||'').trim().slice(0,5)];
+  return center?{lat:center[0],lon:center[1]}:null;
+}
+const rad=x=>x*Math.PI/180;
+function milesBetween(lat1,lon1,lat2,lon2){
+  const dlat=rad(lat2-lat1),dlon=rad(lon2-lon1);
+  const a=Math.sin(dlat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dlon/2)**2;
+  return 3958.8*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function placePoint(place){
+  if(!place)return null;
+  const latitude=place.latitude,longitude=place.longitude;
+  if(latitude!==null&&latitude!==undefined&&longitude!==null&&longitude!==undefined){
+    const lat=Number(latitude),lon=Number(longitude);
+    if(Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180)
+      return {lat,lon,estimated:false};
+  }
+  const zip=String(place.postal_code||'').trim();
+  if(/^\d{5}/.test(zip)){
+    const point=zipPoint(zip);
+    if(point)return{lat:point.lat,lon:point.lon,estimated:true};
+  }
+  const key=String(place.state||'IA').trim().toLowerCase()+'|'+String(place.city||'').trim().toLowerCase();
+  const center=cityCenters[key];
+  return center?{lat:center[0],lon:center[1],estimated:true}:null;
+}
+function nearbyMatches(place){
+  if(gpsActive&&gpsLocation){
+    const p=placePoint(place);
+    return !!p&&milesBetween(gpsLocation.lat,gpsLocation.lon,p.lat,p.lon)<=radius;
+  }
+  if(zipOrigin){
+    const p=placePoint(place);
+    return !!p&&milesBetween(zipOrigin.lat,zipOrigin.lon,p.lat,p.lon)<=radius;
+  }
+  return true;
+}
+function zipSearchInfo(){
+  return {active:!!zipOrigin,zip:zipOrigin?zipOrigin.zip:zipUnresolved,
+    unresolved:!zipOrigin&&!!zipUnresolved,radius};
+}
+
+/* ---- page state (mirrors production's Find state names) ---- */
+let places=[],eventRows=[],dataReady=false;
+let mode='all',discoveryStarted=false,todayOnly=true;
+let findDate=null;           // 'YYYY-MM-DD' while a single date is pinned
+let weekendMode=false;       // Weekend = upcoming Friday + Saturday union
+const US_STATES=[
+  ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],
+  ['CA','California'],['CO','Colorado'],['CT','Connecticut'],['DE','Delaware'],
+  ['FL','Florida'],['GA','Georgia'],['HI','Hawaii'],['ID','Idaho'],
+  ['IL','Illinois'],['IN','Indiana'],['IA','Iowa'],['KS','Kansas'],
+  ['KY','Kentucky'],['LA','Louisiana'],['ME','Maine'],['MD','Maryland'],
+  ['MA','Massachusetts'],['MI','Michigan'],['MN','Minnesota'],['MS','Mississippi'],
+  ['MO','Missouri'],['MT','Montana'],['NE','Nebraska'],['NV','Nevada'],
+  ['NH','New Hampshire'],['NJ','New Jersey'],['NM','New Mexico'],['NY','New York'],
+  ['NC','North Carolina'],['ND','North Dakota'],['OH','Ohio'],['OK','Oklahoma'],
+  ['OR','Oregon'],['PA','Pennsylvania'],['RI','Rhode Island'],['SC','South Carolina'],
+  ['SD','South Dakota'],['TN','Tennessee'],['TX','Texas'],['UT','Utah'],
+  ['VT','Vermont'],['VA','Virginia'],['WA','Washington'],['WV','West Virginia'],
+  ['WI','Wisconsin'],['WY','Wyoming'],['DC','District of Columbia']
+];
+function syncStates(){
+  const state=byId('region-filter');if(!state)return;
+  const present=new Set(places.map(v=>String(v.state||'').trim().toUpperCase()).filter(Boolean));
+  const available=US_STATES.filter(([code])=>present.has(code));
+  const signature=available.map(([code])=>code).join('|');
+  if(state.dataset.signature===signature)return;
+  const previous=state.value;
+  state.replaceChildren();
+  if(available.length!==1){
+    const all=el('option','',available.length?'All States':'No States Available');
+    all.value='';state.append(all);
+  }
+  for(const [code,name] of available){const opt=el('option','',name);opt.value=code;state.append(opt);}
+  state.value=available.length===1?available[0][0]:
+    available.some(([code])=>code===previous)?previous:'';
+  state.dataset.signature=signature;
+  if(previous!==state.value){
+    const city=byId('city-filter');
+    if(city){city.value='';city.dataset.signature='';}
+  }
+}
+function syncCities(){
+  const city=byId('city-filter'),state=byId('region-filter')?.value||'';
+  if(!city)return;
+  const cities=[...new Set(places.filter(v=>!state||String(v.state||'').toUpperCase()===state)
+    .map(v=>String(v.city||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b));
+  const signature=state+'|'+cities.join('|');
+  if(city.dataset.signature===signature)return;
+  const selected=city.value;
+  city.replaceChildren(el('option','','All Cities'));
+  city.options[0].value='';
+  for(const name of cities){const option=el('option','',name);option.value=name;city.append(option);}
+  city.value=cities.includes(selected)?selected:'';
+  city.dataset.signature=signature;
+}
+function nextWeekdayKey(targetDow){
+  const today=chicagoDateKey(new Date());
+  const dow=new Date(today+'T12:00:00Z').getUTCDay();
+  return addDays(today,(targetDow-dow+7)%7);
+}
+function chipDateLabel(dateKey){
+  return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})
+    .format(new Date(dateKey+'T12:00:00Z'));
+}
+function findDateTitle(dateKey){
+  return new Intl.DateTimeFormat('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric',year:'numeric'})
+    .format(new Date(dateKey+'T12:00:00Z'));
+}
+function weekendKeys(){
+  const sat=nextWeekdayKey(6);
+  return {fri:addDays(sat,-1),sat};
+}
+/* ---- the filter pass: production filterCombined(), returning cards ---- */
+function computeResults(){
+  const q=(byId('venue-search')?.value||'').trim().toLowerCase();
+  const zipInfo=zipSearchInfo();
+  const zipMode=!!(zipInfo.active&&zipInfo.zip===q);
+  const textQ=zipMode?'':q;
+  syncStates();syncCities();
+  const state=byId('region-filter')?.value||'';
+  const city=byId('city-filter')?.value||'';
+  const genre=byId('genre-filter')?.value||'';
+  const rating=Number(byId('review-filter')?.value||0);
+  const now=new Date();
+  const todayKey=chicagoDateKey(now);
+  const overlapsToday=(s,e)=>chicagoDateKey(s)<=todayKey&&chicagoDateKey(e)>=todayKey;
+  const showingToday=todayOnly&&!discoveryStarted&&!findDate&&!weekendMode;
+  const dateView=!!findDate;
+  const startsOnFindDate=s=>chicagoDateKey(s)===findDate;
+  let effectiveToday=showingToday;
+  if(effectiveToday){
+    const anyVenue=places.some(place=>{
+      if(!place||place.specialEventsOnly)return false;
+      const next=nextKaraoke(place,now);
+      return !!next&&overlapsToday(next.startAt,next.endAt);
+    });
+    const anyEvent=eventRows.some(event=>
+      eventEndAt(event)>now&&overlapsToday(new Date(event.start_at),eventEndAt(event)));
+    effectiveToday=anyVenue||anyEvent;
+  }
+  const items=[]; // {kind:'venue'|'event', place, session?, event?, dateKey?, sortTime, sortText}
+  let shownVenues=0,shownEvents=0,unscheduled=0;
+  const placeByDbId=new Map(places.map(p=>[String(p.databaseId),p]));
+  const eventCorpus=(event,place)=>[event.title,event.description,event.host_name,dayDate(event.start_at),
+    place?.name,place?.city,place?.state,place?.postal_code,place?.address]
+    .filter(Boolean).join(' ').toLowerCase();
+  const eventPasses=(event,place)=>{
+    if(!place)return false;
+    if(textQ&&!eventCorpus(event,place).includes(textQ))return false;
+    if(state&&String(place.state||'').toUpperCase()!==state)return false;
+    if(city&&place.city!==city)return false;
+    if(genre&&!(place.genres||[]).includes(genre))return false;
+    if(rating!==0&&!(Number.isFinite(place.rating)&&place.rating>=rating))return false;
+    if(!nearbyMatches(place))return false;
+    return true;
+  };
+  /* Date view: venues represented by a shown event step aside (production
+     dedup pre-pass, distinct-venue counts). */
+  const shownEventVenueIds=new Set();
+  if(dateView&&mode!=='venues'){
+    for(const event of eventRows){
+      const place=placeByDbId.get(String(event.venue_id));
+      if(!place)continue;
+      if(eventEndAt(event)<=now)continue;
+      if(!startsOnFindDate(new Date(event.start_at)))continue;
+      if(!eventPasses(event,place))continue;
+      shownEventVenueIds.add(String(place.databaseId));
+    }
+  }
+  const venuePasses=(place,session)=>{
+    const text=[place?.name,place?.city,place?.state,place?.postal_code,place?.address,place?.region,
+      ...(place?.genres||[]),
+      ...(place?.karaokeSchedule||[]).map(slot=>slot.day),
+      session?dayDate(session.startAt):''].filter(Boolean).join(' ').toLowerCase();
+    if(textQ&&!text.includes(textQ))return false;
+    if(state&&String(place?.state||'').toUpperCase()!==state)return false;
+    if(city&&place?.city!==city)return false;
+    if(genre&&!(place?.genres||[]).includes(genre))return false;
+    if(rating!==0&&!(Number.isFinite(place?.rating)&&place.rating>=rating))return false;
+    if(!nearbyMatches(place))return false;
+    return true;
+  };
+  if(weekendMode){
+    /* Weekend = the union of the upcoming Friday's and Saturday's dated
+       views (production start-on-date rules for each day). A venue with
+       an occurrence on both days appears once per day, labeled. */
+    const {fri,sat}=weekendKeys();
+    for(const dateKey of [fri,sat]){
+      const dayEventVenueIds=new Set();
+      if(mode!=='venues'){
+        for(const event of eventRows){
+          const place=placeByDbId.get(String(event.venue_id));
+          if(!place)continue;
+          if(eventEndAt(event)<=now)continue;
+          if(chicagoDateKey(new Date(event.start_at))!==dateKey)continue;
+          if(!eventPasses(event,place))continue;
+          dayEventVenueIds.add(String(place.databaseId));
+        }
+      }
+      if(mode!=='events'){
+        for(const place of places){
+          if(!place||place.specialEventsOnly)continue;
+          const session=karaokeOnDate(place,dateKey);
+          if(!session)continue;
+          if(dayEventVenueIds.has(String(place.databaseId)))continue;
+          if(!venuePasses(place,session))continue;
+          items.push({kind:'venue',place,session,dateKey,
+            sortTime:session.startAt.getTime(),
+            sortText:(place.name+' '+place.city+' '+whenLabel(session)).toLowerCase()});
+          shownVenues++;
+        }
+      }
+      if(mode!=='venues'){
+        for(const event of eventRows){
+          const place=placeByDbId.get(String(event.venue_id));
+          if(!place)continue;
+          if(eventEndAt(event)<=now)continue;
+          if(chicagoDateKey(new Date(event.start_at))!==dateKey)continue;
+          if(!eventPasses(event,place))continue;
+          items.push({kind:'event',place,event,dateKey,
+            sortTime:new Date(event.start_at).getTime(),
+            sortText:(displayEventTitle(event.title)+' '+(place?.name||'')).toLowerCase()});
+          shownEvents++;
+        }
+      }
+    }
+  }else{
+    if(mode!=='events'){
+      for(const place of places){
+        if(!place||place.specialEventsOnly)continue;
+        const next=nextKaraoke(place,now);
+        const session=dateView?karaokeOnDate(place,findDate):next;
+        if(dateView&&!session)continue;
+        if(dateView&&shownEventVenueIds.has(String(place.databaseId)))continue;
+        if(!dateView&&effectiveToday&&!(next&&overlapsToday(next.startAt,next.endAt)))continue;
+        if(!venuePasses(place,session))continue;
+        items.push({kind:'venue',place,session,
+          sortTime:session?session.startAt.getTime():Infinity,
+          sortText:(place.name+' '+place.city+' '+(session?whenLabel(session):'')).toLowerCase()});
+        shownVenues++;
+        if(!next)unscheduled++;
+      }
+    }
+    if(mode!=='venues'){
+      for(const event of eventRows){
+        const place=placeByDbId.get(String(event.venue_id));
+        if(!place)continue;
+        if(eventEndAt(event)<=now)continue;
+        if(dateView){if(!startsOnFindDate(new Date(event.start_at)))continue;}
+        else if(effectiveToday&&!overlapsToday(new Date(event.start_at),eventEndAt(event)))continue;
+        if(!eventPasses(event,place))continue;
+        items.push({kind:'event',place,event,
+          sortTime:new Date(event.start_at).getTime(),
+          sortText:(displayEventTitle(event.title)+' '+(place?.name||'')).toLowerCase()});
+        shownEvents++;
+      }
+    }
+  }
+  items.sort((a,b)=>{
+    if(a.sortTime!==b.sortTime)return a.sortTime-b.sortTime;
+    return a.sortText.localeCompare(b.sortText);
+  });
+  return {items,shownVenues,shownEvents,unscheduled,
+    view:weekendMode?'weekend':dateView?'date':showingToday?'today':'all',
+    effectiveToday,q,zipInfo,zipMode};
+}
+function countText(r){
+  const total=r.shownVenues+r.shownEvents;
+  if(r.view==='weekend'){
+    const {fri,sat}=weekendKeys();
+    return total?
+      'Weekend karaoke · '+chipDateLabel(fri)+' – '+chipDateLabel(sat)+': '+total+(total===1?' place':' places'):
+      'No karaoke scheduled for the weekend of '+chipDateLabel(fri);
+  }
+  if(r.view==='date'){
+    return total?
+      'Karaoke on '+findDateTitle(findDate)+': '+total+(total===1?' place':' places'):
+      'No karaoke scheduled for '+findDateTitle(findDate);
+  }
+  if(r.view==='today'){
+    return r.effectiveToday?
+      'Karaoke today: '+total+(total===1?' place':' places'):
+      'No karaoke scheduled today · Coming up: '+(r.shownVenues-r.unscheduled+r.shownEvents)+
+        ' scheduled nights'+(r.unscheduled?' · '+r.unscheduled+' more venues':'');
+  }
+  if(!discoveryStarted&&!r.view){
+    return 'Search, choose a state or city, or use your location to find karaoke.';
+  }
+  return (mode==='events'?'Upcoming special events: '+r.shownEvents:
+     mode==='venues'?'Showing '+r.shownVenues+' venues':
+     'Coming up: '+(r.shownVenues-r.unscheduled+r.shownEvents)+' scheduled nights')+
+     (r.unscheduled&&mode!=='events'?' · '+r.unscheduled+' more venues':'');
+}
+function viewTitle(r){
+  if(r.view==='weekend')return 'Weekend Karaoke';
+  if(r.view==='date')return 'Karaoke on '+chipDateLabel(findDate);
+  if(r.view==='today')return 'Tonight’s Karaoke';
+  return 'All Karaoke';
+}
+
+/* ---- rendering ---- */
+function venueCard(item){
+  const place=item.place,session=item.session;
+  const a=el('a','card');
+  a.href=SITE+'#venue/'+encodeURIComponent(place.slug||'');
+  a.setAttribute('aria-label',place.name+' — venue details');
+  a.dataset.venueId=place.databaseId;
+  const init=el('span','initial',initials(place.name));
+  init.setAttribute('aria-hidden','true');
+  const main=el('span','card-main');
+  main.append(el('h3','',place.name));
+  main.append(el('div','where',[place.city,place.state].filter(Boolean).join(', ')));
+  const rating=el('div','rating');
+  rating.textContent=Number.isFinite(place.rating)?
+    '★ '+place.rating.toFixed(1)+' average rating':'☆ No ratings yet';
+  main.append(rating);
+  const when=el('div','when',whenLabel(session)+
+    (session&&place.publication_status==='under_review'?' · Schedule under review':''));
+  main.append(when);
+  if(item.dateKey&&weekendMode){
+    const dl=el('span','daylabel',chipDateLabel(item.dateKey));
+    main.append(dl);
+  }
+  if((place.genres||[]).length)main.append(el('div','genres',place.genres.join(' · ')));
+  const arrow=el('span','arrow','›');
+  arrow.setAttribute('aria-hidden','true');
+  a.append(init,main,arrow);
+  return a;
+}
+function eventCard(item){
+  const event=item.event,place=item.place;
+  const a=el('a','card event-card');
+  a.href=SITE+'#venue/'+encodeURIComponent(place.slug||'');
+  a.setAttribute('aria-label',displayEventTitle(event.title)+' at '+place.name+' — venue details');
+  a.dataset.eventId=event.id;
+  const tile=el('div','date-tile');
+  tile.append(el('strong','',fmt(event.start_at,{month:'short'}).toUpperCase()),
+    el('b','',fmt(event.start_at,{day:'numeric'})),
+    el('small','',fmt(event.start_at,{year:'numeric'})));
+  const main=el('span','card-main');
+  main.append(el('span','event-tag','✦ ONE-TIME EVENT'));
+  main.append(el('h3','',displayEventTitle(event.title)));
+  main.append(el('div','where',place.name+' · '+[place.city,place.state].filter(Boolean).join(', ')));
+  const when=el('div','when',(event.end_at?
+    timeFmt(event.start_at)+'–'+timeFmt(event.end_at):
+    'Starts at '+timeFmt(event.start_at))+(event.host_name?' · '+event.host_name:''));
+  main.append(when);
+  if(item.dateKey&&weekendMode){
+    main.append(el('span','daylabel',chipDateLabel(item.dateKey)));
+  }
+  const arrow=el('span','arrow','›');
+  arrow.setAttribute('aria-hidden','true');
+  a.append(tile,main,arrow);
+  return a;
+}
+function render(){
+  if(!dataReady)return;
+  const r=computeResults();
+  const grid=byId('results-grid');
+  grid.replaceChildren(...r.items.map(item=>item.kind==='venue'?venueCard(item):eventCard(item)));
+  byId('loading-note').hidden=true;
+  const total=r.shownVenues+r.shownEvents;
+  const noResults=byId('no-results');
+  noResults.hidden=total>0;
+  if(total===0){
+    const defaultText='No matching published venues. Try another search or filter.';
+    let hint='';
+    if(r.zipInfo&&/^\d{5}$/.test(r.q)){
+      if(r.zipMode)hint='No karaoke found within '+r.zipInfo.radius+' mi of ZIP '+r.q+
+        ' — try a larger radius, the nearest city name, or Use My Location.';
+      else if(r.zipInfo.unresolved&&r.zipInfo.zip===r.q)hint='ZIP '+r.q+
+        ' isn’t in our coverage area yet — try a city name or Use My Location.';
+    }
+    byId('no-results-text').textContent=hint||defaultText;
+  }
+  byId('results-count').textContent=countText(r);
+  byId('view-title').textContent=viewTitle(r);
+  syncChips();
+  syncDateBar();
+  syncFilterCaption();
+  syncUrl(r);
+}
+function syncChips(){
+  const today=chicagoDateKey(new Date());
+  const friday=nextWeekdayKey(5),saturday=nextWeekdayKey(6);
+  const active=weekendMode?'weekend':!findDate?(discoveryStarted?'all':'today'):
+    findDate===today?'today':findDate===addDays(today,1)?'tomorrow':
+    findDate===friday?'friday':findDate===saturday?'saturday':'';
+  for(const chip of byId('date-chips').querySelectorAll('button[data-chip]')){
+    chip.setAttribute('aria-pressed',String(chip.dataset.chip===active));
+    if(chip.dataset.chip==='friday')chip.textContent=chipDateLabel(friday);
+    if(chip.dataset.chip==='saturday')chip.textContent=chipDateLabel(saturday);
+  }
+}
+function syncDateBar(){
+  const bar=byId('date-bar');if(!bar)return;
+  if(weekendMode){
+    const {fri,sat}=weekendKeys();
+    bar.hidden=false;
+    byId('date-bar-text').textContent='📅 Weekend karaoke · '+chipDateLabel(fri)+' – '+chipDateLabel(sat);
+  }else if(findDate){
+    bar.hidden=false;
+    byId('date-bar-text').textContent='📅 Karaoke for '+findDateTitle(findDate);
+  }else{
+    bar.hidden=true;
+  }
+}
+function syncFilterCaption(){
+  const state=byId('region-filter'),city=byId('city-filter'),
+    genre=byId('genre-filter'),review=byId('review-filter');
+  const parts=[
+    state?.selectedOptions[0]?.textContent||'All States',
+    city?.selectedOptions[0]?.textContent||'All Cities'
+  ];
+  if(genre?.value)parts.push(genre.selectedOptions[0].textContent);
+  if(review?.value&&review.value!=='0')parts.push(review.selectedOptions[0].textContent);
+  byId('filter-caption').textContent=parts.join(' · ');
+}
+/* ---- shareable preview URLs: ?q= ?date= ?zip= ?near= ---- */
+function syncUrl(r){
+  const params=new URLSearchParams();
+  const q=(byId('venue-search')?.value||'').trim();
+  if(q)params.set('q',q);
+  if(weekendMode)params.set('date','weekend');
+  else if(findDate){
+    const today=chicagoDateKey(new Date());
+    params.set('date',findDate===today?'today':
+      findDate===addDays(today,1)?'tomorrow':findDate);
+  }
+  const qs=params.toString();
+  try{history.replaceState(null,'',qs?'?'+qs:location.pathname);}catch(e){}
+}
+function startDiscovery(){
+  if(!discoveryStarted){discoveryStarted=true;}
+}
+/* ---- controls wiring ---- */
+function setStatus(text){byId('nearby-status').textContent=text;}
+function updateGpsButton(){
+  const button=byId('nearby-button');
+  button.disabled=gpsPending;
+  button.textContent=gpsPending?'Finding your location…':gpsActive?'✕ Clear Location':'⌖ Use My Location';
+  button.setAttribute('aria-pressed',String(gpsActive));
+  byId('nearby-radius').disabled=gpsPending;
+}
+function resetStateCity(){
+  const state=byId('region-filter'),city=byId('city-filter');
+  if(state&&state.value){state.value='';state.dataset.signature='';}
+  if(city&&city.value){city.value='';city.dataset.signature='';}
+  syncStates();syncCities();
+}
+function checkZipInput(){
+  const search=byId('venue-search');
+  if(gpsActive)return; // GPS takes precedence, exactly as production.
+  const value=search.value.trim();
+  if(!/^\d{5}$/.test(value)){
+    if(zipOrigin||zipUnresolved){zipOrigin=null;zipUnresolved='';setStatus('');render();}
+    return;
+  }
+  if(zipOrigin&&zipOrigin.zip===value)return;
+  const seq=++zipCheckSeq;
+  ensureZipTable().then(()=>{
+    if(seq!==zipCheckSeq||gpsActive||search.value.trim()!==value)return;
+    const point=zipPoint(value);
+    if(point){
+      zipUnresolved='';
+      zipOrigin={zip:value,lat:point.lat,lon:point.lon};
+      resetStateCity();
+      setStatus('Within '+radius+' mi of ZIP '+value);
+      render();
+    }else{
+      zipOrigin=null;zipUnresolved=value;render();
+    }
+  });
+}
+function wireControls(){
+  const search=byId('venue-search');
+  search.addEventListener('input',()=>{
+    if(search.value.trim())startDiscovery();
+    checkZipInput();
+    render();
+  });
+  byId('pb-search').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(search.value.trim())startDiscovery();
+    checkZipInput();
+    render();
+  });
+  for(const id of ['region-filter','city-filter','genre-filter','review-filter']){
+    byId(id)?.addEventListener('change',()=>{
+      if(id==='region-filter'){const city=byId('city-filter');if(city)city.dataset.signature='';syncCities();}
+      startDiscovery();
+      render();
+    });
+  }
+  byId('mode-tabs').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-mode]');if(!b)return;
+    mode=b.dataset.mode;
+    for(const sib of byId('mode-tabs').children)
+      sib.setAttribute('aria-pressed',String(sib.dataset.mode===mode));
+    startDiscovery();
+    render();
+  });
+  byId('date-chips').addEventListener('click',e=>{
+    const chip=e.target.closest('button[data-chip]');if(!chip)return;
+    const key=chip.dataset.chip;
+    const today=chicagoDateKey(new Date());
+    weekendMode=false;
+    if(key==='all'){findDate=null;startDiscovery();}
+    else if(key==='today'){findDate=today;startDiscovery();}
+    else if(key==='tomorrow'){findDate=addDays(today,1);startDiscovery();}
+    else if(key==='weekend'){findDate=null;weekendMode=true;startDiscovery();}
+    else if(key==='friday'){findDate=nextWeekdayKey(5);startDiscovery();}
+    else if(key==='saturday'){findDate=nextWeekdayKey(6);startDiscovery();}
+    render();
+  });
+  byId('date-clear').addEventListener('click',()=>{
+    findDate=null;weekendMode=false;startDiscovery();render();
+  });
+  byId('nearby-radius').addEventListener('change',e=>{
+    radius=Number(e.target.value)||25;
+    if(gpsActive){setStatus('Showing nearby karaoke within '+radius+' miles. Distances are approximate where venue coordinates are missing.');render();}
+    else if(zipOrigin){setStatus('Within '+radius+' mi of ZIP '+zipOrigin.zip);render();}
+  });
+  byId('nearby-button').addEventListener('click',()=>{
+    if(gpsActive){
+      gpsActive=false;gpsLocation=null;
+      updateGpsButton();
+      setStatus('Location filter cleared. Search by venue, city or ZIP code instead.');
+      render();
+      return;
+    }
+    if(gpsPending)return;
+    if(!navigator.geolocation){
+      setStatus('Location is not supported in this browser. Try a city or ZIP code search.');return;
+    }
+    gpsPending=true;updateGpsButton();
+    setStatus('Allow location access in your browser to find nearby karaoke. Your position will not be saved.');
+    navigator.geolocation.getCurrentPosition(
+      position=>{
+        gpsPending=false;
+        const lat=Number(position?.coords?.latitude),lon=Number(position?.coords?.longitude);
+        if(!Number.isFinite(lat)||!Number.isFinite(lon)){
+          setStatus('Could not read your location. Try a city or ZIP code search.');
+          updateGpsButton();return;
+        }
+        gpsLocation={lat,lon};gpsActive=true;updateGpsButton();
+        startDiscovery();
+        search.value='';
+        zipOrigin=null;zipUnresolved='';
+        resetStateCity();
+        setStatus('Showing nearby karaoke within '+radius+' miles. Distances are approximate where venue coordinates are missing.');
+        ensureZipTable().then(()=>{
+          if(!gpsActive)return;
+          render();
+          const total=computeResults();
+          if(total.shownVenues+total.shownEvents===0)
+            setStatus('No karaoke listings found within '+radius+' miles. Try a larger radius or search by city or ZIP.');
+        });
+      },
+      error=>{
+        gpsPending=false;gpsLocation=null;gpsActive=false;updateGpsButton();
+        const denied=error&&error.code===1;
+        setStatus(denied?'Location permission was denied. You can still search by city or ZIP code.':
+          'Could not determine your location. Search by city or ZIP code instead.');
+      },{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+  });
+}
+/* ---- URL params on load ---- */
+function applyParams(){
+  const params=new URLSearchParams(location.search);
+  const today=chicagoDateKey(new Date());
+  const dateParam=params.get('date');
+  if(dateParam==='today'){findDate=today;}
+  else if(dateParam==='tomorrow'){findDate=addDays(today,1);}
+  else if(dateParam==='weekend'){weekendMode=true;}
+  else if(dateParam&&/^\d{4}-\d{2}-\d{2}$/.test(dateParam)){
+    const probe=new Date(dateParam+'T12:00:00Z');
+    if(!Number.isNaN(probe.getTime())&&probe.toISOString().slice(0,10)===dateParam)findDate=dateParam;
+  }
+  if(findDate||weekendMode)discoveryStarted=true;
+  const zip=params.get('zip');
+  const q=params.get('q');
+  const search=byId('venue-search');
+  if(zip&&/^\d{5}$/.test(zip)){search.value=zip;discoveryStarted=true;}
+  else if(q){search.value=q;discoveryStarted=true;}
+  if(params.get('near')==='1'){
+    byId('loc-cluster').scrollIntoView({block:'nearest'});
+    setStatus('Tap “Use My Location” to see karaoke near you — your position is never saved.');
+    byId('nearby-button').focus({preventScroll:true});
+  }
+}
+/* ---- data loading (production reads, production order) ---- */
+async function loadData(){
+  try{
+    const venues=await supabaseRead('venues?select=id,name,slug,city,state,postal_code,address_line1,latitude,longitude,phone,genres,tagline,description,publication_status,special_events_only,karaoke_schedule&published=eq.true&order=name.asc');
+    if(!Array.isArray(venues))throw new Error('Unexpected venue response');
+    let reviews=[];
+    try{
+      const rows=await supabaseRead('reviews?select=id,venue_id,review_ratings(score)&status=eq.approved');
+      if(Array.isArray(rows))reviews=rows;
+    }catch(e){console.warn('Playbill Find: ratings unavailable',e)}
+    const averages=new Map();
+    for(const review of reviews){
+      const scores=(review.review_ratings||[]).map(x=>x.score).filter(x=>typeof x==='number');
+      if(!scores.length)continue;
+      const a=averages.get(review.venue_id)||{sum:0,count:0};
+      for(const score of scores){a.sum+=score;a.count++;}
+      averages.set(review.venue_id,a);
+    }
+    places=venues.map(row=>{
+      const genres=Array.isArray(row.genres)?row.genres:[];
+      const a=averages.get(row.id);
+      return {
+        databaseId:row.id,
+        name:row.name,city:row.city,state:row.state||'IA',
+        latitude:row.latitude==null?null:Number(row.latitude),
+        longitude:row.longitude==null?null:Number(row.longitude),
+        address:row.address_line1||'Address not available',
+        postal_code:row.postal_code||'',
+        slug:row.slug,region:venueRegion(row),
+        publication_status:row.publication_status||'published',
+        specialEventsOnly:row.special_events_only===true,
+        karaokeSchedule:Array.isArray(row.karaoke_schedule)?row.karaoke_schedule:[],
+        genres,
+        rating:a&&a.count?a.sum/a.count:null
+      };
+    });
+    syncStates();syncCities();
+    dataReady=true;
+  }catch(e){
+    console.warn('Playbill Find: venues unavailable',e);
+    byId('loading-note').textContent='The live venue list is temporarily unavailable. Please refresh to try again.';
+    byId('results-count').textContent='Venue list unavailable';
+    return;
+  }
+  try{
+    const nowIso=encodeURIComponent(new Date().toISOString());
+    const data=await supabaseRead('karaoke_special_events?select=id,venue_id,title,start_at,end_at,host_name,description,status,source_url&status=eq.published&end_at=gt.'+nowIso+'&order=start_at.asc&limit=250');
+    if(Array.isArray(data))eventRows=data;
+    try{
+      const since=encodeURIComponent(new Date(Date.now()-172800000).toISOString());
+      const extra=await supabaseRead('karaoke_special_events?select=id,venue_id,title,start_at,end_at,host_name,description,status,source_url&status=eq.published&end_at=is.null&start_at=gt.'+since+'&order=start_at.asc&limit=250');
+      if(Array.isArray(extra)&&extra.length){
+        const seen=new Set(eventRows.map(e=>e.id));
+        for(const e of extra)if(!seen.has(e.id))eventRows.push(e);
+        eventRows.sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+      }
+    }catch(_){/* the end_at query above already returned the rest */}
+  }catch(e){console.warn('Playbill Find: special events unavailable',e)}
+  render();
+  if((byId('venue-search').value||'').trim())checkZipInput();
+}
+/* ---- init ---- */
+(function init(){
+  document.getElementById('foot-year').textContent=new Date().getFullYear();
+  document.getElementById('preview-note').textContent=
+    'Velvet Playbill — Find Karaoke preview · Build '+PREVIEW_BUILD+' · Not the production site.';
+  wireControls();
+  applyParams();
+  syncChips();
+  loadData();
+})();
+})();
+</script></body></html>
