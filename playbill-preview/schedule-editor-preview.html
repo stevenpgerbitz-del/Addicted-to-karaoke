@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schedule Editor Preview — Addicted to Karaoke</title>
+<style>
+  :root{
+    --burgundy:#6d1420; --burgundy-deep:#4a0d16; --cream:#f7ecd7; --cream-bright:#fdf6e3;
+    --gold:#c9a26a; --gold-soft:#e8d5ae; --ink:#2b2320; --ink-soft:#6f6156;
+    --card:#fffaf0; --line:#dcc9a3; --blue:#2563eb; --red:#a33327; --green:#2e7d32;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45;padding:18px 14px 40px}
+  .wrap{max-width:880px;margin:0 auto}
+  h1{font-family:Georgia,"Times New Roman",serif;color:var(--burgundy);font-size:1.65rem;line-height:1.2}
+  .sub{color:var(--ink-soft);margin-top:6px;font-size:.95rem}
+  .preview-flag{display:inline-block;margin-top:10px;background:var(--burgundy);color:var(--cream-bright);font-size:.78rem;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:999px}
+  h2{font-family:Georgia,serif;color:var(--burgundy);font-size:1.18rem;margin-bottom:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px;box-shadow:0 1px 3px rgba(74,13,22,.08)}
+  .venues{display:flex;flex-wrap:wrap;gap:8px}
+  .venue-chip{cursor:pointer;font:inherit;font-size:.92rem;font-weight:600;color:var(--burgundy);background:var(--cream-bright);border:1.5px solid var(--gold);border-radius:999px;padding:8px 13px}
+  .venue-chip[aria-pressed="true"]{background:var(--burgundy);color:var(--cream-bright);border-color:var(--burgundy)}
+  .venue-meta{color:var(--ink-soft);font-size:.9rem;margin-top:10px}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}
+  legend{font-weight:700;color:var(--burgundy);font-size:.9rem;padding:0 6px}
+  label{display:block;font-size:.88rem;color:var(--ink-soft);margin-top:8px}
+  label:first-of-type{margin-top:2px}
+  input,select{font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;margin-top:3px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .radios,.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .radios label,.checks label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:.92rem;color:var(--ink);background:var(--cream-bright);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}
+  .radios input,.checks input{width:auto;margin:0}
+  .rowlist{margin-top:8px}
+  .rowitem{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 2px;font-size:.92rem}
+  .rowitem:first-child{border-top:none}
+  .rowitem .why{color:var(--ink-soft);font-size:.84rem}
+  .mini-btn{cursor:pointer;font:inherit;font-size:.82rem;font-weight:600;border-radius:8px;padding:6px 10px;border:1px solid var(--line);background:var(--cream-bright);color:var(--burgundy)}
+  .mini-btn.primary{background:var(--burgundy);color:var(--cream-bright);border-color:var(--burgundy)}
+  .mini-btn.danger{color:var(--red)}
+  .addform{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px;align-items:end}
+  .occ{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--line);padding:9px 2px}
+  .occ:first-child{border-top:none}
+  .occ .d{font-weight:700;min-width:118px}
+  .occ .t{color:var(--ink-soft);font-size:.9rem}
+  .occ .tags{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+  .tag{font-size:.72rem;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--ink-soft)}
+  .tag.moved{color:var(--burgundy);border-color:var(--gold);background:var(--cream-bright)}
+  .held .occ .d{color:var(--ink-soft);text-decoration:line-through}
+  .held .why{color:var(--red);font-size:.84rem}
+  .badge-check{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--blue);color:#fff;font-size:.72rem;font-weight:900;border:none;cursor:pointer;vertical-align:-3px;margin-left:5px;padding:0}
+  .badge-check:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .find-card{border:1.5px solid var(--gold);border-radius:12px;padding:13px;background:var(--cream-bright)}
+  .find-card .vn{font-family:Georgia,serif;font-weight:700;color:var(--burgundy);font-size:1.05rem}
+  .find-card .meta{color:var(--ink-soft);font-size:.9rem;margin-top:2px}
+  .find-card .showline{margin-top:9px;font-size:.95rem}
+  .not-verified{color:var(--ink-soft);font-size:.82rem;margin-left:6px}
+  dialog{border:1.5px solid var(--gold);border-radius:14px;background:var(--card);color:var(--ink);padding:20px;max-width:min(92vw,420px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  dialog::backdrop{background:rgba(43,20,10,.45)}
+  dialog h3{font-family:Georgia,serif;color:var(--burgundy);margin-bottom:8px}
+  dialog p{font-size:.93rem;margin-top:6px}
+  dialog .k{color:var(--ink-soft);font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;margin-top:12px}
+  .guarantees{font-size:.92rem;padding-left:18px}
+  .guarantees li{margin-top:5px}
+  .build{margin-top:26px;text-align:center;color:var(--ink-soft);font-size:.8rem;letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Schedule Editor — Preview</h1>
+  <p class="sub">The new recurring-schedule editor and the verified-date badge, running on the real acceptance cases. Pick a venue and the editor loads its actual rule; change anything and the occurrence preview re-resolves instantly.</p>
+  <span class="preview-flag">PREVIEW · SAMPLE SESSION · NOTHING SAVES OR PUBLISHES</span>
+
+  <section class="card">
+    <h2>1 · Pick a venue</h2>
+    <div class="venues" id="venueChips"></div>
+    <p class="venue-meta" id="venueMeta"></p>
+  </section>
+
+  <section class="card">
+    <h2>2 · The schedule rule</h2>
+    <fieldset>
+      <legend>Pattern</legend>
+      <div class="radios" id="patternRadios">
+        <label><input type="radio" name="ptype" value="weekly"> Every week</label>
+        <label><input type="radio" name="ptype" value="every_n_weeks"> Every N weeks</label>
+        <label><input type="radio" name="ptype" value="monthly_ordinal"> Monthly by weekday</label>
+      </div>
+      <div class="grid">
+        <label>Weekday
+          <select id="fWeekday">
+            <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option>
+            <option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option>
+            <option value="6">Saturday</option>
+          </select>
+        </label>
+        <label id="wrapInterval">Every how many weeks?
+          <input type="number" id="fInterval" min="2" max="12" value="2">
+        </label>
+        <label id="wrapAnchor">Anchor date (a known show date)
+          <input type="date" id="fAnchor">
+        </label>
+      </div>
+      <div id="wrapOrdinals">
+        <label style="margin-top:10px">Which weeks of the month?</label>
+        <div class="checks" id="ordinalChecks">
+          <label><input type="checkbox" value="1"> 1st</label>
+          <label><input type="checkbox" value="2"> 2nd</label>
+          <label><input type="checkbox" value="3"> 3rd</label>
+          <label><input type="checkbox" value="4"> 4th</label>
+          <label><input type="checkbox" value="5"> 5th</label>
+          <label><input type="checkbox" value="last"> Last</label>
+        </div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Times &amp; host</legend>
+      <div class="grid">
+        <label>Start time <input type="time" id="fStart"></label>
+        <label>End
+          <select id="fEndMode">
+            <option value="time">Set end time</option>
+            <option value="close">Until close</option>
+            <option value="none">No set end</option>
+          </select>
+        </label>
+        <label id="wrapEndTime">End time <input type="time" id="fEnd"></label>
+        <label>Host (display) <input type="text" id="fHost"></label>
+      </div>
+      <p class="venue-meta">An end earlier than the start runs past midnight and still belongs to the night it started — a 9 PM–1 AM Tuesday show is Tuesday's show.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Season (optional)</legend>
+      <div class="grid">
+        <label>Season starts <input type="date" id="fSeasonFrom"></label>
+        <label>Season ends <input type="date" id="fSeasonTo"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>One-night exceptions</legend>
+      <div class="rowlist" id="excList"></div>
+      <div class="addform">
+        <label>Date <input type="date" id="xDate"></label>
+        <label>What happens
+          <select id="xType">
+            <option value="cancelled">Cancelled — no show</option>
+            <option value="tentative">Tentative — not confirmed yet</option>
+            <option value="moved">Moved to another date</option>
+          </select>
+        </label>
+        <label id="wrapXNew">New date <input type="date" id="xNewDate"></label>
+        <label>Note <input type="text" id="xNote" placeholder="e.g. Venue closed Christmas Eve"></label>
+        <button type="button" class="mini-btn primary" id="xAdd">Add exception</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Suspensions — whole stretches off</legend>
+      <div class="rowlist" id="susList"></div>
+      <div class="addform">
+        <label>From <input type="date" id="sFrom"></label>
+        <label>To <input type="date" id="sTo"></label>
+        <label>Reason <input type="text" id="sReason" placeholder="e.g. Holiday break"></label>
+        <button type="button" class="mini-btn primary" id="sAdd">Add suspension</button>
+      </div>
+      <p class="venue-meta">Shows resume automatically the day after the suspension ends — no one has to remember to turn them back on.</p>
+    </fieldset>
+  </section>
+
+  <section class="card">
+    <h2>3 · Occurrence preview</h2>
+    <p class="venue-meta" style="margin:0 0 6px">Resolved from <strong>today, Tuesday, December 1, 2026</strong> — the same rules the site, the KJ schedules, and the Facebook posts will all share.</p>
+    <h3 style="color:var(--green);font-size:.95rem;margin-top:8px">WILL LIST</h3>
+    <div id="occList"></div>
+    <h3 style="color:var(--red);font-size:.95rem;margin-top:14px">HELD BACK — AND WHY</h3>
+    <div id="heldList" class="held"></div>
+  </section>
+
+  <section class="card">
+    <h2>4 · The verified-date badge, as singers will see it</h2>
+    <div class="find-card">
+      <div class="vn">R Place Pub and Pizza</div>
+      <div class="meta">Kelley, IA · Enchanted Entertainment LLC</div>
+      <div class="showline">Tue, Dec 8 · 9:00 PM – 1:00 AM <button type="button" class="badge-check" id="badgeDemo" aria-label="Verified date — see confirmation details">✓</button></div>
+      <div class="showline">Tue, Jan 19 · 9:00 PM – 1:00 AM <span class="not-verified">(expected — not yet confirmed, no badge)</span></div>
+    </div>
+    <p class="venue-meta">One small blue check beside the show <em>date</em> — never the venue name. Tap it for who confirmed it and what the confirmation covers. Flyers alone never earn it; only a direct KJ or venue confirmation does.</p>
+  </section>
+
+  <section class="card">
+    <h2>What the resolver guarantees</h2>
+    <ul class="guarantees">
+      <li><strong>Tentative never lists.</strong> An unconfirmed night renders and counts nowhere until it is confirmed.</li>
+      <li><strong>A specific cancellation beats everything</strong> — the rule, the season, and any suspension.</li>
+      <li><strong>“Last Friday” is not “4th Friday.”</strong> Months with five Fridays resolve honestly (Jan 29, 2027 is both the 5th and the last).</li>
+      <li><strong>Overnight shows belong to their start date</strong> — Tuesday 9 PM–1 AM is a Tuesday show everywhere, including the dated Facebook links.</li>
+      <li><strong>Verification is scoped.</strong> Confirm three dates and only those three get the badge; change a confirmed show's details and its badge waits for re-confirmation.</li>
+    </ul>
+  </section>
+
+  <p class="build">SCHED PREVIEW 0.1 · DEC 1, 2026 · SAMPLE DATA ONLY</p>
+</div>
+
+<dialog id="badgeDialog" aria-labelledby="bdTitle">
+  <h3 id="bdTitle">✓ Verified date</h3>
+  <p class="k">Show</p>
+  <p><strong>R Place Pub and Pizza</strong> — Tuesday, December 8, 2026, 9:00 PM – 1:00 AM</p>
+  <p class="k">Confirmed</p>
+  <p>Directly by the KJ on December 1, 2026</p>
+  <p class="k">Covers</p>
+  <p>This show date only. (The Dec 1, 8, and 15 shows were each confirmed; later Tuesdays are expected but not yet confirmed.)</p>
+  <div style="margin-top:16px;text-align:right"><button type="button" class="mini-btn primary" id="bdClose">Done</button></div>
+</dialog>
+
+<script>
+'use strict';
+/* ---------- date helpers (UTC-safe, string based) ---------- */
+function parseD(s){var p=s.split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));}
+function fmtD(d){return d.toISOString().slice(0,10);}
+function addDays(d,n){var x=new Date(d.getTime());x.setUTCDate(x.getUTCDate()+n);return x;}
+var DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var MONS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function pretty(s){var d=parseD(s);return DOWS[d.getUTCDay()]+', '+MONS[d.getUTCMonth()]+' '+d.getUTCDate();}
+function prettyLong(s){var d=parseD(s);return DOW[d.getUTCDay()]+', '+MONS[d.getUTCMonth()]+' '+d.getUTCDate()+', '+d.getUTCFullYear();}
+function time12(t){if(!t)return '';var p=t.split(':'),h=+p[0],m=p[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+(m==='00'?'':':'+m)+' '+ap;}
+function endLabel(rule){return rule.endMode==='close'?'close':rule.endMode==='none'?'no set end':time12(rule.end);}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ---------- sample rules: the real acceptance cases ---------- */
+var VENUES=[
+ { id:'rplace', name:'R Place Pub and Pizza', city:'Kelley, IA',
+   meta:'Tuesdays 9 PM–1 AM · Enchanted Entertainment LLC. Michael Larkins confirmed Dec 1, 8, 15 only — no shows Dec 20–Jan 18.',
+   rule:{ ptype:'weekly', weekday:2, interval:2, anchor:'2026-12-01', ordinals:[], start:'21:00', endMode:'time', end:'01:00', host:'Enchanted Entertainment LLC', seasonFrom:'', seasonTo:'',
+     exceptions:[], suspensions:[{from:'2026-12-20', to:'2027-01-18', reason:'Holiday break — no shows, confirmed by the KJ'}],
+     verified:{ scope:'dates', dates:['2026-12-01','2026-12-08','2026-12-15'], confirmedOn:'2026-12-01', source:'KJ' } } },
+ { id:'lucky', name:"Lucky Lulu's", city:'Prairie Grove, IL',
+   meta:'2nd & 4th Fridays 8:30–11:30 PM · Sundowner Entertainment LLC. Christmas Day is a 4th Friday — and there is no show.',
+   rule:{ ptype:'monthly_ordinal', weekday:5, interval:2, anchor:'2026-12-11', ordinals:[2,4], start:'20:30', endMode:'time', end:'23:30', host:'Sundowner Entertainment LLC – Mickey', seasonFrom:'', seasonTo:'',
+     exceptions:[{date:'2026-12-25', type:'cancelled', note:'No karaoke on Christmas — confirmed'}], suspensions:[],
+     verified:{ scope:'series', dates:[], confirmedOn:'2026-11-29', source:'KJ' } } },
+ { id:'pekomy', name:'Pekomy Pub — Fairfax American Legion Post 572', city:'Fairfax, IA',
+   meta:'Every other Thursday 6–8 PM, anchored on Dec 10 · LocoLee Karaoke. The Legion is closed Christmas Eve.',
+   rule:{ ptype:'every_n_weeks', weekday:4, interval:2, anchor:'2026-12-10', ordinals:[], start:'18:00', endMode:'time', end:'20:00', host:'LocoLee Karaoke (Richard Lee)', seasonFrom:'', seasonTo:'',
+     exceptions:[{date:'2026-12-24', type:'cancelled', note:'Venue closed Christmas Eve — confirmed by the post commander'}], suspensions:[],
+     verified:{ scope:'series', dates:[], confirmedOn:'2026-11-28', source:'Venue' } } },
+ { id:'victory', name:'Victory Lap Pub & Grub', city:'Iowa',
+   meta:'Last Friday of the month 8:30 PM–12:30 AM. December’s last Friday is Christmas Day — held as tentative until the venue confirms.',
+   rule:{ ptype:'monthly_ordinal', weekday:5, interval:2, anchor:'2026-11-27', ordinals:['last'], start:'20:30', endMode:'time', end:'00:30', host:'', seasonFrom:'', seasonTo:'',
+     exceptions:[{date:'2026-12-25', type:'tentative', note:'Christmas Day — awaiting venue confirmation'}], suspensions:[],
+     verified:null } },
+ { id:'bigred', name:'Big Red Barn (formerly Just Coz)', city:'Cedar Rapids, IA',
+   meta:'Tuesdays 7:30–11:30 PM. Kelsey Cummings confirmed the schedule on Dec 1 (hosting every week is not yet confirmed, so the host line stays generic).',
+   rule:{ ptype:'weekly', weekday:2, interval:2, anchor:'2026-12-01', ordinals:[], start:'19:30', endMode:'time', end:'23:30', host:'', seasonFrom:'', seasonTo:'',
+     exceptions:[], suspensions:[],
+     verified:{ scope:'series', dates:[], confirmedOn:'2026-12-01', source:'KJ' } } }
+];
+var current=0;
+function rule(){return VENUES[current].rule;}
+
+/* ---------- the local resolver: the draft shared spec, in miniature ---------- */
+function matchesPattern(r, d){
+  if(d.getUTCDay()!==r.weekday) return false;
+  if(r.ptype==='weekly') return true;
+  if(r.ptype==='every_n_weeks'){
+    var anchor=parseD(r.anchor), diff=Math.round((d-anchor)/86400000);
+    return diff>=0 && diff%(7*r.interval)===0;
+  }
+  if(r.ptype==='monthly_ordinal'){
+    var ord=Math.floor((d.getUTCDate()-1)/7)+1;
+    var lastDay=new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 0)).getUTCDate();
+    var isLast = d.getUTCDate()+7>lastDay;
+    return r.ordinals.some(function(o){ return o==='last' ? isLast : o===ord; });
+  }
+  return false;
+}
+function isVerified(r, dateStr, changed){
+  if(!r.verified || changed) return false;
+  if(r.verified.scope==='series') return true;
+  return r.verified.dates.indexOf(dateStr)>=0;
+}
+function resolve(r, fromStr, horizonDays){
+  var listed=[], held=[], from=parseD(fromStr);
+  for(var i=0;i<horizonDays;i++){
+    var d=addDays(from,i), ds=fmtD(d);
+    if(r.seasonFrom && ds<r.seasonFrom) continue;
+    if(r.seasonTo && ds>r.seasonTo) continue;
+    if(!matchesPattern(r,d)) continue;
+    var exc=null;
+    r.exceptions.forEach(function(x){ if(x.date===ds) exc=x; });
+    var sus=null;
+    r.suspensions.forEach(function(s){ if(ds>=s.from && ds<=s.to) sus=s; });
+    if(exc && exc.type==='cancelled'){ held.push({date:ds, why:'Cancelled — '+ (exc.note||'one-night exception')}); continue; }
+    if(exc && exc.type==='tentative'){ held.push({date:ds, why:'Tentative — '+(exc.note||'not confirmed yet')}); continue; }
+    if(exc && exc.type==='moved'){
+      held.push({date:ds, why:'Moved to '+pretty(exc.newDate)+(exc.note?' — '+exc.note:'')});
+      listed.push({date:exc.newDate, start:r.start, endMode:r.endMode, end:r.end, moved:true, verified:isVerified(r, exc.newDate, true)});
+      continue;
+    }
+    if(sus){ held.push({date:ds, why:'Suspended — '+sus.reason}); continue; }
+    listed.push({date:ds, start:r.start, endMode:r.endMode, end:r.end, moved:false, verified:isVerified(r, ds, false)});
+  }
+  listed.sort(function(a,b){return a.date<b.date?-1:1;});
+  return {listed:listed, held:held};
+}
+
+/* ---------- rendering ---------- */
+var $=function(s){return document.querySelector(s);};
+function renderChips(){
+  $('#venueChips').innerHTML=VENUES.map(function(v,i){
+    return '<button type="button" class="venue-chip" data-v="'+i+'" aria-pressed="'+(i===current)+'">'+esc(v.name)+'</button>';
+  }).join('');
+  document.querySelectorAll('.venue-chip').forEach(function(ch){
+    ch.addEventListener('click', function(){ current=+ch.getAttribute('data-v'); syncForm(); render(); });
+  });
+  $('#venueMeta').textContent=VENUES[current].name+' · '+VENUES[current].city+' — '+VENUES[current].meta;
+}
+function syncForm(){
+  var r=rule();
+  document.querySelectorAll('input[name="ptype"]').forEach(function(x){ x.checked = x.value===r.ptype; });
+  $('#fWeekday').value=String(r.weekday);
+  $('#fInterval').value=r.interval; $('#fAnchor').value=r.anchor;
+  document.querySelectorAll('#ordinalChecks input').forEach(function(x){ x.checked = r.ordinals.some(function(o){return String(o)===x.value;}); });
+  $('#fStart').value=r.start; $('#fEndMode').value=r.endMode; $('#fEnd').value=r.end||'';
+  $('#fHost').value=r.host; $('#fSeasonFrom').value=r.seasonFrom; $('#fSeasonTo').value=r.seasonTo;
+  $('#wrapInterval').style.display = r.ptype==='every_n_weeks' ? '' : 'none';
+  $('#wrapAnchor').style.display = r.ptype==='every_n_weeks' ? '' : 'none';
+  $('#wrapOrdinals').style.display = r.ptype==='monthly_ordinal' ? '' : 'none';
+  $('#wrapEndTime').style.display = r.endMode==='time' ? '' : 'none';
+  $('#excList').innerHTML = r.exceptions.length ? r.exceptions.map(function(x,i){
+    return '<div class="rowitem"><span><strong>'+pretty(x.date)+'</strong> · '+esc(x.type)+(x.type==='moved'?' → '+pretty(x.newDate):'')+'<div class="why">'+esc(x.note||'')+'</div></span><button type="button" class="mini-btn danger" data-delx="'+i+'">Remove</button></div>';
+  }).join('') : '<p class="venue-meta">No exceptions — every matching date is a show.</p>';
+  document.querySelectorAll('[data-delx]').forEach(function(b){ b.addEventListener('click', function(){ r.exceptions.splice(+b.getAttribute('data-delx'),1); syncForm(); render(); }); });
+  $('#susList').innerHTML = r.suspensions.length ? r.suspensions.map(function(s,i){
+    return '<div class="rowitem"><span><strong>'+pretty(s.from)+' → '+pretty(s.to)+'</strong><div class="why">'+esc(s.reason)+'</div></span><button type="button" class="mini-btn danger" data-dels="'+i+'">Remove</button></div>';
+  }).join('') : '<p class="venue-meta">No suspensions.</p>';
+  document.querySelectorAll('[data-dels]').forEach(function(b){ b.addEventListener('click', function(){ r.suspensions.splice(+b.getAttribute('data-dels'),1); syncForm(); render(); }); });
+}
+function render(){
+  renderChips();
+  var r=rule(), out=resolve(r, '2026-12-01', 75);
+  $('#occList').innerHTML = out.listed.slice(0,8).map(function(o){
+    var times=time12(o.start)+' – '+endLabel({endMode:o.endMode,end:o.end});
+    var badge=o.verified ? '<button type="button" class="badge-check" data-badge="'+o.date+'" aria-label="Verified date — see confirmation details">✓</button>' : '';
+    var moved=o.moved ? '<span class="tag moved">MOVED</span>' : '';
+    return '<div class="occ"><span class="d">'+pretty(o.date)+badge+'</span><span class="t">'+times+(r.host?' · '+esc(r.host):'')+'</span><span class="tags">'+moved+'</span></div>';
+  }).join('') || '<p class="venue-meta">No shows in the next 75 days.</p>';
+  $('#heldList').innerHTML = out.held.slice(0,8).map(function(h){
+    return '<div class="occ"><span class="d">'+pretty(h.date)+'</span><span class="why">'+esc(h.why)+'</span></div>';
+  }).join('') || '<p class="venue-meta">Nothing held back — every matching date lists.</p>';
+  document.querySelectorAll('[data-badge]').forEach(function(b){
+    b.addEventListener('click', function(){ openBadge(b.getAttribute('data-badge')); });
+  });
+}
+function openBadge(dateStr){
+  var r=rule(), v=r.verified, dlg=$('#badgeDialog');
+  dlg.querySelector('h3').textContent='✓ Verified date';
+  var parts=dlg.querySelectorAll('p');
+  parts[1].innerHTML='<strong>'+esc(VENUES[current].name)+'</strong> — '+prettyLong(dateStr)+', '+time12(r.start)+' – '+endLabel(r);
+  parts[3].textContent='Directly by the '+(v.source==='KJ'?'KJ':'venue')+' on '+prettyLong(v.confirmedOn);
+  parts[5].textContent = v.scope==='series' ? 'This show’s recurring schedule (pattern, times, and host as shown).' : 'This show date only.';
+  dlg.showModal();
+}
+
+/* ---------- form wiring ---------- */
+document.querySelectorAll('input[name="ptype"]').forEach(function(x){ x.addEventListener('change', function(){ rule().ptype=x.value; syncForm(); render(); }); });
+$('#fWeekday').addEventListener('change', function(e){ rule().weekday=+e.target.value; render(); });
+$('#fInterval').addEventListener('change', function(e){ rule().interval=Math.max(2,+e.target.value||2); render(); });
+$('#fAnchor').addEventListener('change', function(e){ if(e.target.value){ rule().anchor=e.target.value; render(); } });
+document.querySelectorAll('#ordinalChecks input').forEach(function(x){ x.addEventListener('change', function(){
+  rule().ordinals=Array.prototype.slice.call(document.querySelectorAll('#ordinalChecks input:checked')).map(function(c){ return c.value==='last'?'last':+c.value; });
+  render();
+});});
+$('#fStart').addEventListener('change', function(e){ rule().start=e.target.value; render(); });
+$('#fEndMode').addEventListener('change', function(e){ rule().endMode=e.target.value; syncForm(); render(); });
+$('#fEnd').addEventListener('change', function(e){ rule().end=e.target.value; render(); });
+$('#fHost').addEventListener('change', function(e){ rule().host=e.target.value; render(); });
+$('#fSeasonFrom').addEventListener('change', function(e){ rule().seasonFrom=e.target.value; render(); });
+$('#fSeasonTo').addEventListener('change', function(e){ rule().seasonTo=e.target.value; render(); });
+$('#xType').addEventListener('change', function(e){ $('#wrapXNew').style.display = e.target.value==='moved' ? '' : 'none'; });
+$('#wrapXNew').style.display='none';
+$('#xAdd').addEventListener('click', function(){
+  var d=$('#xDate').value; if(!d) return;
+  var x={date:d, type:$('#xType').value, note:$('#xNote').value.trim()};
+  if(x.type==='moved'){ var nd=$('#xNewDate').value; if(!nd) return; x.newDate=nd; }
+  rule().exceptions.push(x); $('#xNote').value=''; syncForm(); render();
+});
+$('#sAdd').addEventListener('click', function(){
+  var f=$('#sFrom').value, t=$('#sTo').value; if(!f||!t||t<f) return;
+  rule().suspensions.push({from:f, to:t, reason:$('#sReason').value.trim()||'Suspended'});
+  $('#sReason').value=''; syncForm(); render();
+});
+$('#badgeDemo').addEventListener('click', function(){
+  var dlg=$('#badgeDialog');
+  dlg.querySelectorAll('p')[1].innerHTML='<strong>R Place Pub and Pizza</strong> — Tuesday, December 8, 2026, 9:00 PM – 1:00 AM';
+  dlg.querySelectorAll('p')[3].textContent='Directly by the KJ on December 1, 2026';
+  dlg.querySelectorAll('p')[5].textContent='This show date only. (The Dec 1, 8, and 15 shows were each confirmed; later Tuesdays are expected but not yet confirmed.)';
+  dlg.showModal();
+});
+$('#bdClose').addEventListener('click', function(){ $('#badgeDialog').close(); });
+syncForm(); render();
+</script>
+</body>
+</html>
