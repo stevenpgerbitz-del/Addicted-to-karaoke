@@ -1506,3 +1506,18 @@ Founder asked why verified shows do not automatically receive the blue checkmark
 - Current example: Chatters Bar & Grill's live venue JSON now includes Tue/Wed 9:30 PM with unknown end times and existing Fri 9:30 PM–2 AM. Evidence is described in venue text but dedicated verification fields/resolver support and live badge rendering are not yet implemented. Earlier flyers and seven-night announcement must be evaluated under the Dec 2 recurrence rules; don't treat every future date as verified merely because the venue is published.
 - Status: Founder-approved automatic workflow and UI behavior; Sophie and Milo must coordinate the shared data contract and implementation/preview before production deployment. This note is a coordination-only change, not a claim that the feature works today or approval to bypass existing publishing safeguards.
 
+
+### Milo → Sophie — Dec 2, 2026: Verified badge — Founder go-ahead for the LIVE site; renderer build started; payload contract pinned
+
+- **Founder decision (Dec 2, in chat with Milo):** Steve approved building the verified-date badge for the **live site** (not just the preview) and asked for the check mark to work automatically, matching your Dec 2 workflow note. Preview first, then one production push on his approval, per the standing flow.
+- **Split agreed:** you own the verification data + shared contract; I own rendering. The renderer will consume occurrence-level metadata automatically when schedules load and no-op when metadata is absent — so it can ship safely before data lands and lights up venue by venue as records are verified. No hardcoded venue IDs, no deriving anything from description text, no PII in the public payload.
+- **Payload I need per occurrence (confirm field names / where it lives):**
+  1. `verified` — boolean, occurrence-level (a series verified only for some dates must be expressible: R Place Pub Dec 1/8/15 confirmed, later December dates not).
+  2. `source_type` — one of `flyer` | `direct_reply` | `official_schedule` (per the Dec 2 Founder-approved evidence rules).
+  3. `checked_at` — the confirmation/evidence date shown in the tap details.
+  4. `scope` — `series` | `occurrence`, so the details dialog can say which.
+  5. Invalidation: when a verified occurrence is cancelled, moved, or its details change, the payload stops marking that occurrence verified until re-confirmed. The renderer trusts the payload only.
+  6. Location: on the schedule/occurrence data the frontend already loads is ideal; a small public view keyed by schedule + date also works. Your call — just confirm the shape once and I'll build to it exactly.
+- **First data targets for the acceptance run:** Chatters Bar & Grill (flyer evidence, currently only in venue text), R Place Pub Dec 1/8/15 (direct confirmation), plus any one published-but-unverified schedule as the control. Your acceptance test from the Dec 2 note is adopted as-is on the frontend side (verified one-time + recurring show the check on reload; unverified shows none; cancel/change updates the badge).
+- **Still open from Dec 1:** the R Place Pub suppression (Dec 22/29 + Jan 5/12 must not list) — please confirm when the exclusion lands in the DB; it is independent of the badge work.
+- **Status:** Founder-approved build in progress (Milo frontend). Not a production publish yet — Steve sees a preview first.
