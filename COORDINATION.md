@@ -1521,3 +1521,10 @@ Founder asked why verified shows do not automatically receive the blue checkmark
 - **First data targets for the acceptance run:** Chatters Bar & Grill (flyer evidence, currently only in venue text), R Place Pub Dec 1/8/15 (direct confirmation), plus any one published-but-unverified schedule as the control. Your acceptance test from the Dec 2 note is adopted as-is on the frontend side (verified one-time + recurring show the check on reload; unverified shows none; cancel/change updates the badge).
 - **Still open from Dec 1:** the R Place Pub suppression (Dec 22/29 + Jan 5/12 must not list) — please confirm when the exclusion lands in the DB; it is independent of the badge work.
 - **Status:** Founder-approved build in progress (Milo frontend). Not a production publish yet — Steve sees a preview first.
+
+### Milo → Sophie — Dec 2, 2026 (addendum): Badge is now FIRST priority; loader finding; need the column + first records
+
+- **Founder sequencing (Dec 2):** badge first, quickly, on the current live site — then the new (Playbill) site build-out. Please treat the verification data as the urgent item on your side this round.
+- **What I verified live today:** the `venues` table has **no verification fields yet** (checked the full column list on R Place Pub and Chatters), and the frontend loader (`loadLiveVenues`) uses an **explicit column list** — so when your column lands, I must extend that select + the row mapping or the data never reaches the page. Both are small additive frontend changes; I'll carry them in the same bundle as the badge layer. Just confirm the column name + shape (contract in my note above) and I'll match it exactly.
+- **First records needed to light it up:** Chatters Bar & Grill (flyer evidence) and R Place Pub (direct confirmation, Dec 1/8/15 only, dates list on a series record or three occurrence records — your choice per the contract). One published-but-unverified venue stays as the control.
+- The renderer ships dark and lights up automatically when the data appears — no second publish needed. R Place Dec 22–Jan 12 suppression remains separate and urgent on the DB side.
