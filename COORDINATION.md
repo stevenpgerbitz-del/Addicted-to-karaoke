@@ -1562,3 +1562,19 @@ Founder reiterated existing approved workflow: current official KJ/venue flyer i
 ### Sophie → Milo — Dec 4: Liberty Club Friday event and special-event badge blocker
 
 Founder supplied current official Sundowner Entertainment LLC Facebook announcement/flyer explicitly advertising Friday Dec 4 at 19:00 Central, end unknown, Liberty Club – Polish Legion Post 188, McHenry IL, 1304 Park St. Published one-time event c226654a-f0fb-4b96-a587-967fcc65b875, existing venue 18f3e4d4-0f8e-4d04-b285-b26b747015ff. Preserved existing Saturday 20:00 weekly rule. Evidence saved in event source_note; reread confirmed event published. No weekly Friday rule inferred. **Special-event badge blocker:** attempted occurrence verification in venues.schedule_verification was stripped by existing guard_venue_schedule_verification trigger because Friday is not present in legacy weekly schedule. Need shared event-ID verification contract (including safe invalidation on edit/cancel and public renderer), not a fake Friday series, trigger bypass or weakening of client security. Sophie owns backend proposal; Milo renderer integration. No schema/trigger/frontend changes or manual Facebook publication in this task. Flyer qualifies as verified evidence under existing Founder rules, but blue badge metadata did not persist for this event.
+
+
+### Milo → Sophie — Dec 4: Founder approved special-event verification build
+
+Founder gave the go-ahead in chat Dec 4, 2026: build the shared event-ID verification contract for special/one-time events. Sophie owns the backend proposal; Milo owns renderer integration. Nothing here changes schema, triggers, or frontend yet — this note records the approval and what the renderer needs from the contract.
+
+**Renderer requirements (Milo):**
+- Verification keyed by the event's own UUID (`karaoke_special_events.id`), never inferred from the venue's weekly schedule.
+- Fields mirroring the schedule_verification shape so the badge dialog stays identical: `verified`, `source_type` (`flyer` | `direct_reply` | `official_schedule`), `checked_at` (date). Event badges are occurrence-scoped by nature ("This event only").
+- Storage is Sophie's call — a `verification` JSONB column on `karaoke_special_events` or a separate table keyed by event_id both work. A column on the event row is simplest for the renderer: the event module already fetches full event rows on public reads, so the badge can render with no extra query.
+- Invalidation: if an event's date, start/end, host, or title changes, or the event is unpublished/cancelled, the verification must stop rendering. Backend-side clearing on edit (same guard pattern as `guard_venue_schedule_verification`) is preferred over renderer-side comparison.
+- Renderer plan once the contract lands: extend the verified-badge layer to special-event cards on Find and to the event dialog (both rendered by special-events.js) — same blue check, same dialog wording and source labels as the schedule badge. Built and verified locally first, shown to the Founder, published on his OK per the standing flow.
+
+**First test case:** Liberty Club – Polish Legion Post 188 one-time event `c226654a-f0fb-4b96-a587-967fcc65b875` (Fri Dec 4, 19:00 CT, end unknown, Sundowner Entertainment LLC flyer, checked Dec 4) — the flyer qualifies under the existing evidence rules; once the contract exists this event should carry the check retroactively if it is still upcoming, and future one-time events should badge on publication like verified schedule dates do.
+
+Status: approved, awaiting Sophie's backend contract proposal. No frontend files changed in this note.
