@@ -31,3 +31,16 @@ main { padding-block: 20px 36px; }
 
 /* Regional landing pages show discovery rather than national home sections. */
 [data-home-only][hidden] { display: none; }
+
+/* Shared content grids for detail pages and workspaces. */
+.page-columns { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel-stack { display: grid; gap: 16px; min-width: 0; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.management-stats { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+@media (max-width: 800px) {
+  .page-columns { grid-template-columns: 1fr; }
+  .management-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 650px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+}

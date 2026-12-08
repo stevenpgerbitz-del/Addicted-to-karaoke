@@ -116,15 +116,17 @@ function filterListings() {
 function renderRegion() {
   const state = stateFromUrl();
   const regional = state !== 'all';
+  const page = currentPreviewPage();
+  const discoveryVisible = page === 'home' || page === 'find';
   stateInput.value = state;
-  for (const section of homeSections) section.hidden = regional;
-  title.hidden = regional;
-  regionTitle.hidden = !regional;
-  regionTitle.textContent = regional ? `Karaoke in ${states.get(state)}` : '';
-  findSection.setAttribute('aria-labelledby', regional ? 'region-title' : 'find-title');
-  document.title = regional
-    ? `${regionTitle.textContent} | Addicted to Karaoke (preview)`
-    : 'Addicted to Karaoke | Homepage development preview';
+  showPreviewPage(page);
+  findSection.hidden = !discoveryVisible;
+  for (const section of homeSections) section.hidden = regional || page !== 'home';
+  title.hidden = regional || page === 'find';
+  regionTitle.hidden = !regional && page !== 'find';
+  regionTitle.textContent = regional ? `Karaoke in ${states.get(state)}` : 'Find Karaoke';
+  findSection.setAttribute('aria-labelledby', regional || page === 'find' ? 'region-title' : 'find-title');
+  document.title = `${discoveryVisible && regional ? regionTitle.textContent : previewPages.get(page)} | Addicted to Karaoke (preview)`;
   for (const link of stateLinks.querySelectorAll('a')) {
     if (link.dataset.state === state) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

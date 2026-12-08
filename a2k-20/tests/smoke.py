@@ -82,6 +82,21 @@ try:
             for view in ['Cards', 'List']:
                 page.get_by_role('button', name=view).click()
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}: {view}'
+        for route, heading in [('find', 'Find Karaoke'), ('venue', 'Example Stage & Grill'), ('host', 'Jamie'), ('member', 'Welcome back, Mr Steve'), ('management', 'Management Portal')]:
+            page.goto(base + '?page=' + route)
+            assert page.get_by_role('heading', level=1, name=heading, exact=True).is_visible()
+            assert page.locator('[data-page-link="' + route + '"]').get_attribute('aria-current') == 'page'
+            assert page.locator('[data-home-only]:visible').count() == 0
+            if route == 'venue':
+                page.get_by_role('button', name='Reviews', exact=True).click()
+                assert page.locator('#venue-reviews').is_visible()
+                assert not page.locator('#venue-about').is_visible()
+            if route == 'management':
+                page.get_by_role('button', name='Open approvals', exact=True).click()
+                assert page.locator('#management-approvals').is_visible()
+            for width in [320, 390, 768, 1280]:
+                page.set_viewport_size({'width': width, 'height': 850})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow: {route} at {width}'
         assert not errors, errors
         browser.close()
         print('PASS: covered-state footer and 50-state selector; regional navigation, direct URLs, filters, empty states, browser history, responsive widths and no JS errors.')

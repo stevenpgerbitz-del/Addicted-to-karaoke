@@ -32,3 +32,7 @@ No build step or third-party runtime library is required for this milestone.
 Cards are the default (7px grid gap, three/two/one columns by viewport). List is a compact alternative; the browser remembers the selection when storage is available. Both layouts share the existing listing markup and filters. Venue details expand sample information only.
 
 Quick night filters: Tonight, Tomorrow, This weekend and Any night. The buttons combine with the state and text filters and work in both layouts. The preview uses fictional relative-night labels, not a real calendar or venue timezone calculation. Clear resets to Any night without leaving the chosen state.
+
+## Page design previews
+
+Use the temporary Design preview pages navigation under the footer to open Homepage, Find Karaoke, Venue, KJ profile, Member dashboard and Management portal. Each is a shareable query route in the single HTML shell. All records and permissions are illustrative; no live actions are enabled. Shared section tabs are in `js/pages.js`. The logo is 80px in the header; the homepage hero uses a continuous background.

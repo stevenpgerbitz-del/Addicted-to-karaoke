@@ -44,3 +44,7 @@ Replaced the night dropdown with four accessible, wrapping filter buttons. Any n
 ## Official branding
 
 Replaced both microphone placeholders with the uploaded `assets/logo.jpg`. Both placements share the same file. Header mark is 64px; hero is capped at 340px (240px on small screens). The stage caption, footer, search and JavaScript are unchanged. Browser image-loading checks added; not executed for this commit.
+
+## Page design review milestone
+
+Added dedicated discovery, venue, host, member dashboard and management views to one shared shell. Preview navigation is temporary and appears under the approved state footer. Venue tabs and management tabs work locally; all records, ratings, schedules and permissions are sample data. The first sample venue links to the venue preview; other sample listing details remain inline rather than opening an unrelated profile. No Supabase calls, real account access or destructive controls. The venue image is a copy of the existing generic placeholder asset; host portrait is intentionally a placeholder. Header logo increased to 80px and hero background unified as previously discussed. Browser smoke tests extended; not executed for this commit. Future migration should replace sample markup with actual data-driven views and remove the preview navigation.
