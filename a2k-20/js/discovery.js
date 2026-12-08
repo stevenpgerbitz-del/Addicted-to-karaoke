@@ -202,11 +202,13 @@ function listingCard(venue, sessions) {
   const identity = element('div', 'listing-identity');
   identity.append(element('h3', '', venue.name), element('p', '', [venue.city,venue.state].filter(Boolean).join(', ')));
   const first = sessions[0];
-  const time = element('p', 'listing-time', first?.time || 'Check schedule');
-  const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
+  const time = element('p', 'listing-time');
+  const clock = element('span', 'listing-clock');
   const record = verifiedShow(venue, first);
-  if (record) label.append(verificationBadge(record, first));
-  time.append(label);
+  if (record) clock.append(verificationBadge(record, first));
+  clock.append(element('span', 'listing-clock-text', first?.time || 'Check schedule'));
+  const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
+  time.append(clock, label);
   const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
   const host = element('p', 'listing-host', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed');
   article.append(identity, time, host);

@@ -72,3 +72,11 @@ Home and Find Karaoke initially display at most six Tonight venues. Search, stat
 ## 2.0.0-alpha — Build 004 (2026-12-08)
 
 Restored blue clickable show verification checks in both discovery layouts. Uses public `venues.schedule_verification` and matches displayed session date or recurring weekday, start, normalized end, and host when both sides provide one. Allows the three established evidence types plus existing explicitly verified email records. Special events use their own timezone and exact occurrence only; a weekly series confirmation cannot verify a special event. Any night now displays earliest upcoming session rather than arbitrary array order. Confirmation dialog shows evidence source, displayed date, scope and checked date. Verified records read from existing production database; no database changes. Recurring date uses visitor calendar as in Build 003; exact venue timezone mapping remains pending. No new account or KJ verification indicators. Regression assertions added; browser test not yet run.
+
+## 2.0.0-alpha — Build 005 (2026-12-08)
+
+Replaced circular show verification badge with a small standalone blue check immediately before the time. Click/tap still opens the existing evidence dialog. Same DOM and styling in Cards and List; unverified sessions have no marker. Verification matching unchanged. Updated regression fixture for the inline placement and long schedule labels; browser testing pending. No database or production-root changes.
+
+### Approved future company directory requirements
+
+Free company listings, separate company and individual KJ identities, hosting teams, venues and shared schedules. Verified companies authorized at a venue can publish confirmed schedules from their profile into public discovery with the same small blue confirmation link preceding the time. Existing venues linked rather than duplicated; new venues and unverified company submissions go through approval. Changes and cancellations propagate from the shared schedule, and checks refer to actual show occurrences. Clicking a company-confirmed check identifies the verification source. Not yet implemented; requires company/venue authorization model and moderation workflow before writes are enabled. No fake company required for independent KJs.
