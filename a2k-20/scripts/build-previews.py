@@ -1,5 +1,6 @@
 """Regenerate the static preview pages from index.html and the page fragments."""
 from pathlib import Path
+import re
 
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.html").read_text(encoding="utf-8")
@@ -27,7 +28,7 @@ for route, title in titles.items():
                         '<a href="index.html" data-page-link="home">')
     page = page.replace(f'data-page-link="{route}">', f'data-page-link="{route}" aria-current="page">')
     if route != "find":
-        page = page.replace('  <script src="js/discovery.js" defer></script>\n', '')
+        page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
         page = page.replace('Development preview · Live public venue directory · Other features are examples',
                             'Development preview · Illustrative profiles and records · No live account or database access')
     page = page.replace('        <noscript><p>Enable JavaScript to browse the state directory.</p></noscript>\n', '')

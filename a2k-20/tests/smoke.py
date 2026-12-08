@@ -17,6 +17,12 @@ venues = [
     {"id": "2", "name": "Fixture Nebraska", "slug": "fixture-nebraska", "city": "Lincoln", "state": "NE",
      "postal_code": "68508", "karaoke_schedule": [{"day": (date.today() + timedelta(days=1)).strftime("%A"), "start": "21:00"}]},
 ]
+venues += [
+    {"id": str(i + 3), "name": f"Fixture Tonight {i:02d}", "slug": f"fixture-tonight-{i}",
+     "city": "Omaha", "state": "NE", "postal_code": "68102",
+     "karaoke_schedule": [{"day": date.today().strftime("%A"), "start": "19:00"}]}
+    for i in range(29)
+]
 try:
     with sync_playwright() as p:
         options = {"headless": True}
@@ -31,17 +37,30 @@ try:
         page.route("**/rest/v1/rpc/atk_home_community_counts", lambda route: route.fulfill(json=[{"members": 10, "reviews": 1, "venues": 2}]))
         page.goto(base)
         page.locator(".listing").first.wait_for()
-        assert page.locator(".listing").count() == 2
+        assert page.locator(".listing").count() == 6
+        assert page.get_by_role("button", name="Tonight", exact=True).get_attribute("aria-pressed") == "true"
+        page.get_by_role("button", name="Show more venues").click()
+        assert page.locator(".listing").count() == 30
+        page.get_by_role("button", name="Clear").click()
+        assert page.locator(".listing").count() == 6
+        page.locator("#search").fill("Lincoln")
+        assert page.locator(".listing").count() == 1
+        assert page.locator(".listing h3").inner_text() == "Fixture Nebraska"
+        page.get_by_role("button", name="Clear").click()
+        assert page.locator(".listing").count() == 6
         assert page.locator("#state-links a").all_text_contents() == ["Iowa", "Nebraska"]
-        assert page.locator("#live-venue-count").inner_text() == "2"
+        assert page.locator("#live-venue-count").inner_text() == "31"
         page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
         assert page.locator("#live-review-count").inner_text() == "1"
         page.get_by_role("button", name="Tonight", exact=True).click()
-        assert page.locator(".listing").count() == 1
+        assert page.locator(".listing").count() == 24
         assert page.locator(".listing").first.get_attribute("data-state") == "IA"
         page.get_by_role("button", name="Tomorrow", exact=True).click()
         assert page.locator(".listing").first.get_attribute("data-state") == "NE"
         page.get_by_role("button", name="Any night", exact=True).click()
+        assert page.locator(".listing").count() == 24
+        page.get_by_role("button", name="Show more venues").click()
+        assert page.locator(".listing").count() == 31
         page.get_by_role("button", name="List").click()
         assert page.locator("#listings").evaluate("(el) => el.classList.contains('list')")
         page.locator("#state-links a", has_text="Iowa").click()
@@ -58,9 +77,13 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 002" in page.locator(".build-info").inner_text()
+            assert "Build 003" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
+        assert page.locator(".listing").count() == 6
+        page.locator("#state").select_option("NE")
+        assert page.locator(".listing").count() == 24
+        assert page.get_by_role("button", name="Any night", exact=True).get_attribute("aria-pressed") == "true"
         for width in [320, 390, 768, 1280]:
             page.set_viewport_size({"width": width, "height": 850})
             for view in ["Cards", "List"]:

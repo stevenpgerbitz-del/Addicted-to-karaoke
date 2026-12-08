@@ -18,12 +18,15 @@ const viewButtons = [...viewToggle.querySelectorAll('[data-view]')];
 const moreButton = document.getElementById('more-results');
 const dateNote = document.getElementById('date-note');
 const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-let selectedNight = 'all';
+const initialLimit = 6;
+const pageSize = 24;
+let selectedNight = 'tonight';
+let nightExplicit = false;
 let venues = [];
 let eventsByVenue = new Map();
 let loadState = 'loading';
 let eventsAvailable = true;
-let visibleLimit = 24;
+let visibleLimit = initialLimit;
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -150,9 +153,12 @@ function filterListings() {
     matches.push({venue, sessions});
   }
   results.replaceChildren(...matches.slice(0, visibleLimit).map(item => listingCard(item.venue, item.sessions)));
-  status.textContent = matches.length + ' published ' + (matches.length === 1 ? 'venue' : 'venues') +
+  const nightLabels = { tonight: ' tonight', tomorrow: ' tomorrow', weekend: ' this weekend', all: '' };
+  status.textContent = matches.length + ' published ' + (matches.length === 1 ? 'venue' : 'venues') + nightLabels[selectedNight] +
     (matches.length > visibleLimit ? ' · Showing ' + visibleLimit : '');
-  emptyState.textContent = 'No matching published venues. Try another search or filter.';
+  emptyState.textContent = selectedNight === 'tonight' && !query && state === 'all'
+    ? 'No karaoke nights listed for tonight. Try Tomorrow, This weekend or Any night.'
+    : 'No matching published venues. Try another search or filter.';
   emptyState.hidden = matches.length !== 0;
   results.hidden = matches.length === 0;
   moreButton.hidden = matches.length <= visibleLimit;
@@ -163,13 +169,26 @@ function updateDateNote() {
     (eventsAvailable ? '' : 'Special events are temporarily unavailable. ');
 }
 
-function setNight(night) {
-  selectedNight = night;
-  visibleLimit = 24;
+function updateNightButtons() {
   for (const button of nightButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.nightFilter === selectedNight));
   }
+}
+
+function setNight(night) {
+  selectedNight = night;
+  nightExplicit = true;
+  visibleLimit = pageSize;
+  updateNightButtons();
   filterListings();
+}
+
+// The initial Tonight filter is a suggestion, not a restriction on a new search.
+// Preserve a night filter if the visitor explicitly selected it.
+function expandSearch() {
+  visibleLimit = pageSize;
+  if (!nightExplicit) selectedNight = 'all';
+  updateNightButtons();
 }
 
 function renderRegion() {
@@ -188,7 +207,7 @@ function renderRegion() {
     if (code === state) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  visibleLimit = 24;
+  updateNightButtons();
   filterListings();
 }
 
@@ -198,20 +217,35 @@ function selectRegion() {
   else url.searchParams.set('state', stateInput.value);
   url.hash = 'find';
   if (url.href !== location.href) history.pushState(null, '', url);
+  expandSearch();
   renderRegion();
 }
 
 for (const [code, name] of states) stateInput.add(new Option(name, code));
 initView();
+if (stateFromUrl() !== 'all') expandSearch();
 renderRegion();
 form.addEventListener('submit', event => { event.preventDefault(); selectRegion(); });
-searchInput.addEventListener('input', () => { visibleLimit = 24; filterListings(); });
+searchInput.addEventListener('input', () => { expandSearch(); filterListings(); });
 stateInput.addEventListener('change', selectRegion);
 for (const button of nightButtons) button.addEventListener('click', () => setNight(button.dataset.nightFilter));
 nightFilters.hidden = false;
-form.addEventListener('reset', event => { event.preventDefault(); searchInput.value = ''; setNight('all'); });
-moreButton.addEventListener('click', () => { visibleLimit += 24; filterListings(); });
-window.addEventListener('popstate', renderRegion);
+form.addEventListener('reset', event => {
+  event.preventDefault();
+  searchInput.value = '';
+  nightExplicit = false;
+  const regional = stateInput.value !== 'all';
+  selectedNight = regional ? 'all' : 'tonight';
+  visibleLimit = regional ? pageSize : initialLimit;
+  updateNightButtons();
+  filterListings();
+});
+moreButton.addEventListener('click', () => { visibleLimit += pageSize; filterListings(); });
+window.addEventListener('popstate', () => {
+  if (stateFromUrl() !== 'all' || searchInput.value.trim()) expandSearch();
+  else if (!nightExplicit) { selectedNight = 'tonight'; visibleLimit = initialLimit; }
+  renderRegion();
+});
 
 async function loadDirectory() {
   try {
