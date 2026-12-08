@@ -6,7 +6,8 @@ main { padding-block: 20px 36px; }
 .hero { display: grid; grid-template-columns: 1.08fr .92fr; overflow: hidden; }
 .hero-copy { align-self: center; padding: clamp(24px, 4vw, 44px); }
 .stage { display: grid; place-items: center; min-width: 0; min-height: 300px; position: relative; }
-.search-form { display: grid; grid-template-columns: minmax(190px, 1fr) repeat(2, minmax(115px, auto)) auto auto; gap: 12px; align-items: end; margin-block: 20px 12px; }
+.search-form { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(115px, auto) auto auto; gap: 12px; align-items: end; margin-block: 20px 12px; }
+.night-filters { grid-column: 1 / -1; }
 .community { display: grid; grid-template-columns: 1fr 1.25fr; align-items: center; gap: 20px; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; }
 .stats-note { grid-column: 1 / -1; }

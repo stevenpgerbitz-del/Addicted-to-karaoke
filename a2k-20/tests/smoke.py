@@ -35,6 +35,21 @@ try:
         assert page.locator('#state-links a').all_text_contents() == ['Indiana', 'Iowa', 'Nebraska']
         assert page.locator('#state option').count() == 51
         assert page.locator('.listing:visible').count() == 3
+        for name, expected in [('Tonight', 'IA'), ('Tomorrow', 'NE'), ('This weekend', 'IN')]:
+            button = page.get_by_role('button', name=name, exact=True)
+            button.click()
+            assert button.get_attribute('aria-pressed') == 'true'
+            assert page.locator('.listing:visible').count() == 1
+            assert page.locator('.listing:visible').get_attribute('data-state') == expected
+            page.get_by_role('button', name='List', exact=False).click()
+            assert page.locator('.listing:visible').count() == 1
+            page.get_by_role('button', name='Cards', exact=False).click()
+        page.get_by_role('button', name='Any night', exact=True).click()
+        assert page.locator('.listing:visible').count() == 3
+        page.get_by_role('button', name='Tomorrow', exact=True).click()
+        page.get_by_role('button', name='Clear').click()
+        assert page.get_by_role('button', name='Any night', exact=True).get_attribute('aria-pressed') == 'true'
+        assert page.locator('.listing:visible').count() == 3
         page.locator('#state-links a', has_text='Iowa').click()
         assert page.locator('#region-title').inner_text() == 'Karaoke in Iowa'
         assert page.locator('#state-links a').count() == 3

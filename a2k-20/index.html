@@ -55,16 +55,14 @@
             <option value="all">All states</option>
           </select>
         </div>
-        <div class="field">
-          <label for="night">Sample night</label>
-          <select id="night" name="night">
-            <option value="all">Any night</option>
-            <option value="tonight">Tonight</option>
-            <option value="weekend">This weekend</option>
-          </select>
-        </div>
         <button class="button" type="submit">Search</button>
         <button class="button button-secondary" type="reset">Clear</button>
+        <div class="night-filters" role="group" aria-label="Filter by karaoke night" hidden>
+          <button type="button" data-night-filter="tonight" aria-pressed="false" aria-controls="listings">Tonight</button>
+          <button type="button" data-night-filter="tomorrow" aria-pressed="false" aria-controls="listings">Tomorrow</button>
+          <button type="button" data-night-filter="weekend" aria-pressed="false" aria-controls="listings">This weekend</button>
+          <button type="button" data-night-filter="all" aria-pressed="true" aria-controls="listings">Any night</button>
+        </div>
       </form>
       <noscript><p>JavaScript is disabled. All example listings are displayed below.</p></noscript>
       <div class="results-toolbar">
@@ -87,12 +85,12 @@
             <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
           </details>
         </article>
-        <article class="listing" data-state="NE" data-night="weekend" data-zip="68508">
+        <article class="listing" data-state="NE" data-night="tomorrow" data-zip="68508">
           <div class="listing-identity">
             <h3>Example Encore Lounge</h3>
             <p>Lincoln, NE</p>
           </div>
-          <p class="listing-time">9:00 PM<span>Weekend</span></p>
+          <p class="listing-time">9:00 PM<span>Tomorrow</span></p>
           <p class="listing-host">Hosted by Alex</p>
           <details class="listing-details">
             <summary>Venue details</summary>

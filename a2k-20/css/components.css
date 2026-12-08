@@ -28,6 +28,11 @@
 .field { display: grid; gap: 5px; min-width: 0; }
 .field label { font-size: .875rem; font-weight: bold; }
 .field input, .field select { width: 100%; min-width: 0; min-height: 44px; background: #fffdf7; color: var(--ink); border: 1px solid #a18b69; border-radius: 9px; padding: 9px 11px; }
+.night-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.night-filters[hidden] { display: none; }
+.night-filters button { min-height: 44px; padding: 9px 15px; border: 1px solid #a18b69; border-radius: 999px; color: var(--ink); background: #fffdf7; font-weight: bold; }
+.night-filters button:hover { background: #efe3c9; }
+.night-filters button[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: white; }
 .results-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 20px 0 14px; }
 .result-status { font-size: .875rem; color: var(--paper-muted); }
 .view-toggle { display: flex; border: 1px solid #a18b69; border-radius: 10px; }

@@ -20,7 +20,9 @@ const states = new Map([
 const form = document.getElementById('discovery-form');
 const searchInput = document.getElementById('search');
 const stateInput = document.getElementById('state');
-const nightInput = document.getElementById('night');
+const nightFilters = document.querySelector('.night-filters');
+const nightButtons = [...nightFilters.querySelectorAll('[data-night-filter]')];
+let selectedNight = 'all';
 const listings = [...document.querySelectorAll('#listings .listing')];
 const status = document.getElementById('result-status');
 const emptyState = document.getElementById('empty-state');
@@ -80,17 +82,24 @@ function renderStateDirectory() {
   stateLinks.closest('nav').hidden = stateLinks.childElementCount === 0;
 }
 
+function setNight(night) {
+  selectedNight = night;
+  for (const button of nightButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.nightFilter === selectedNight));
+  }
+  filterListings();
+}
+
 function filterListings() {
   const query = searchInput.value.trim().toLowerCase();
   const state = stateInput.value;
-  const night = nightInput.value;
   let count = 0;
 
   for (const listing of listings) {
     const searchableText = `${listing.textContent} ${listing.dataset.zip} ${states.get(listing.dataset.state)}`.toLowerCase();
     const matchesSearch = query === '' || searchableText.includes(query);
     const matchesState = state === 'all' || listing.dataset.state === state;
-    const matchesNight = night === 'all' || listing.dataset.night === night;
+    const matchesNight = selectedNight === 'all' || listing.dataset.night === selectedNight;
     const visible = matchesSearch && matchesState && matchesNight;
     listing.hidden = !visible;
     if (visible) count += 1;
@@ -141,12 +150,14 @@ form.addEventListener('submit', event => {
 });
 searchInput.addEventListener('input', filterListings);
 stateInput.addEventListener('change', selectRegion);
-nightInput.addEventListener('change', filterListings);
+for (const button of nightButtons) {
+  button.addEventListener('click', () => setNight(button.dataset.nightFilter));
+}
+nightFilters.hidden = false;
 form.addEventListener('reset', event => {
   event.preventDefault();
   // Clear the search without abandoning the current region.
   searchInput.value = '';
-  nightInput.value = 'all';
-  filterListings();
+  setNight('all');
 });
 window.addEventListener('popstate', renderRegion);
