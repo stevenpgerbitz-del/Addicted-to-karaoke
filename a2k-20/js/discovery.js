@@ -1,0 +1,122 @@
+'use strict';
+
+// The state registry supports every state; footer links reflect listing coverage.
+const states = new Map([
+  ['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'],
+  ['CA', 'California'], ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'],
+  ['FL', 'Florida'], ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'],
+  ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'], ['KS', 'Kansas'],
+  ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'], ['MD', 'Maryland'],
+  ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'],
+  ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'], ['NV', 'Nevada'],
+  ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'],
+  ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'],
+  ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'],
+  ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'],
+  ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'],
+  ['WI', 'Wisconsin'], ['WY', 'Wyoming']
+]);
+
+const form = document.getElementById('discovery-form');
+const searchInput = document.getElementById('search');
+const stateInput = document.getElementById('state');
+const nightInput = document.getElementById('night');
+const listings = [...document.querySelectorAll('#listings .listing')];
+const status = document.getElementById('result-status');
+const emptyState = document.getElementById('empty-state');
+const title = document.getElementById('find-title');
+const regionTitle = document.getElementById('region-title');
+const findSection = document.getElementById('find');
+const homeSections = document.querySelectorAll('[data-home-only]');
+const stateLinks = document.getElementById('state-links');
+
+function stateFromUrl() {
+  const code = (new URLSearchParams(location.search).get('state') || '').toUpperCase();
+  return states.has(code) ? code : 'all';
+}
+
+function renderStateDirectory() {
+  const coveredStates = new Set(listings.map(listing => listing.dataset.state));
+  for (const [code, name] of states) {
+    stateInput.add(new Option(name, code));
+    if (!coveredStates.has(code)) continue;
+
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `?state=${code}#find`;
+    link.textContent = name;
+    link.dataset.state = code;
+    item.append(link);
+    stateLinks.append(item);
+  }
+  stateLinks.closest('nav').hidden = stateLinks.childElementCount === 0;
+}
+
+function filterListings() {
+  const query = searchInput.value.trim().toLowerCase();
+  const state = stateInput.value;
+  const night = nightInput.value;
+  let count = 0;
+
+  for (const listing of listings) {
+    const searchableText = `${listing.textContent} ${listing.dataset.zip} ${states.get(listing.dataset.state)}`.toLowerCase();
+    const matchesSearch = query === '' || searchableText.includes(query);
+    const matchesState = state === 'all' || listing.dataset.state === state;
+    const matchesNight = night === 'all' || listing.dataset.night === night;
+    const visible = matchesSearch && matchesState && matchesNight;
+    listing.hidden = !visible;
+    if (visible) count += 1;
+  }
+
+  status.textContent = `${count} sample ${count === 1 ? 'listing' : 'listings'}`;
+  emptyState.textContent = state !== 'all' && !listings.some(listing => listing.dataset.state === state)
+    ? `No sample listings for ${states.get(state)} yet. This does not indicate actual state coverage.`
+    : 'No sample listings match. Try a different search or clear the filters.';
+  emptyState.hidden = count !== 0;
+}
+
+function renderRegion() {
+  const state = stateFromUrl();
+  const regional = state !== 'all';
+  stateInput.value = state;
+  for (const section of homeSections) section.hidden = regional;
+  title.hidden = regional;
+  regionTitle.hidden = !regional;
+  regionTitle.textContent = regional ? `Karaoke in ${states.get(state)}` : '';
+  findSection.setAttribute('aria-labelledby', regional ? 'region-title' : 'find-title');
+  document.title = regional
+    ? `${regionTitle.textContent} | Addicted to Karaoke (preview)`
+    : 'Addicted to Karaoke | Homepage development preview';
+  for (const link of stateLinks.querySelectorAll('a')) {
+    if (link.dataset.state === state) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  filterListings();
+}
+
+function selectRegion() {
+  const url = new URL(location.href);
+  if (stateInput.value === 'all') url.searchParams.delete('state');
+  else url.searchParams.set('state', stateInput.value);
+  url.hash = 'find';
+  if (url.href !== location.href) history.pushState(null, '', url);
+  renderRegion();
+}
+
+renderStateDirectory();
+renderRegion();
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  selectRegion();
+});
+searchInput.addEventListener('input', filterListings);
+stateInput.addEventListener('change', selectRegion);
+nightInput.addEventListener('change', filterListings);
+form.addEventListener('reset', event => {
+  event.preventDefault();
+  // Clear the search without abandoning the current region.
+  searchInput.value = '';
+  nightInput.value = 'all';
+  filterListings();
+});
+window.addEventListener('popstate', renderRegion);

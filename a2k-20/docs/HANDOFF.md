@@ -1,0 +1,34 @@
+# Milestone 1 handoff
+
+## Implemented
+- Standalone vintage theme with three responsibility-based stylesheets.
+- National homepage and dedicated regional discovery views sharing one HTML document.
+- One alphabetical registry of all 50 US states feeds the state selector and regional URLs. The compact footer links only states represented in the complete sample listing collection, independent of search filters. When live data is integrated, derive coverage from all published public karaoke venue records, not just a paginated or currently filtered result set.
+- Regional URL contract: `/?state=IA#find` (uppercase USPS abbreviation). Lowercase values are accepted. Invalid state values fall back to the national view.
+- Regional views hide national promotional sections; sample listings are filtered by the selected state. No-data states explicitly describe the absence of sample records, not actual coverage.
+- Local sample search by venue, city, ZIP or host and example night filters.
+
+## Design rules
+- Change the owning source module, not a new versioned override file.
+- Prefer native HTML controls, accessible names and a single responsive layout.
+- Keep user-supplied text out of unsafe HTML injection.
+- Use Git for version history. Preserve the old production frontend until replacement has been tested and approved.
+- Do not activate destructive or privileged actions without verified server-side authorization.
+
+## Regional domains
+Regional marketing domains can redirect to `https://addictedtokaraoke.com/?state=IA#find` or equivalent state code. Domain ownership, redirects and real state coverage are not verified. The current preview builds the footer with JavaScript; production should generate crawlable state links and state-specific metadata if regional SEO is a goal. Do not create a separate database or site per state.
+
+## Verification and gaps
+JavaScript syntax and static markup checks passed. Browser smoke tests are supplied, but execution was blocked by the environment's browser navigation restrictions; responsive behavior and runtime navigation still require testing on a normal browser. No production repository or database was changed. The approved photographs and logo are not included; local illustrative SVGs stand in for them. Only homepage and sample discovery are implemented, not the other four page concepts or any authentication, location, live scheduling, reviews or management workflows.
+
+## Next milestone
+Review the layout in a normal browser, establish an isolated Git development branch, inventory the existing database contract and access policies read-only, then implement real state-filtered venue discovery with only approved public records. Preserve current shareable venue and date URLs. Do not copy old patch scripts wholesale.
+
+## Footer refinement
+Reduced the footer to one compact group of covered-state links. No hard-coded active-state list or new stylesheet. The all-state selector and direct URL contract remain unchanged.
+
+## Footer order
+Brand and tagline now precede the compact covered-state links. The development notice remains below the links. No routing, data or JavaScript changes. Static markup order verified; browser rendering not re-tested.
+
+## Compact state navigation
+Removed the visible state-directory heading and its divider. The navigation retains an accessible name; state links sit directly beneath the tagline. Routing and JavaScript are unchanged. Static checks passed; browser rendering remains unverified.

@@ -1,0 +1,28 @@
+# Addicted to Karaoke — clean foundation
+
+Milestone 1: standalone homepage and state discovery preview. This is a new frontend, not a patch on the existing production site. Nothing here connects to Supabase or changes production data.
+
+## Preview
+
+Extract the entire ZIP, then open `index.html` in a browser. Alternatively, run `python -m http.server 8000` from this directory and open `http://localhost:8000/`.
+
+Directly below the brand and tagline, without a visible section heading, the footer automatically shows only states represented in the sample listings (Indiana, Iowa, Nebraska), independently of current search filters. The search selector and direct regional URLs still support all 50 states. Try the footer's Iowa link, or open `index.html?state=IA#find`. State selection changes the URL; Clear resets search and night filters without leaving the chosen state. All listings, reviews and counters are explicitly sample content. The SVG artwork is placeholder branding.
+
+## Source structure
+
+- `index.html`: semantic homepage and discovery markup.
+- `css/theme.css`: design tokens and document defaults.
+- `css/layout.css`: responsive layout.
+- `css/components.css`: shared components.
+- `js/discovery.js`: state registry, regional routing and local example filtering.
+- `assets/`: local SVG artwork.
+- `tests/smoke.py`: browser smoke test (optional Python Playwright dependency).
+- `docs/HANDOFF.md`: decisions, gaps and next steps.
+
+## Checks
+
+`node --check js/discovery.js`
+
+Browser smoke test: install Python Playwright and its Chromium browser (`python -m pip install playwright`, then `python -m playwright install chromium`), then run `python tests/smoke.py`. Set `CHROMIUM_PATH` if using an existing Chromium executable.
+
+No build step or third-party runtime library is required for this milestone.

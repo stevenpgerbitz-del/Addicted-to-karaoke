@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#140d0e">
+  <title>Addicted to Karaoke | Homepage development preview</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/discovery.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-content">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/microphone.svg" width="32" height="32" alt=""></span>
+        <span><strong>Addicted to Karaoke</strong><small>Find your people. Find your stage.</small></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="#find">Find Karaoke</a>
+        <a href="index.html#community">Community</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="main" tabindex="-1">
+    <p class="preview-notice">Development preview · Sample listings only · Not connected to live accounts or schedules</p>
+    <section data-home-only class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Built for singers. Powered by KJs.</p>
+        <h1 id="hero-title">Good nights start with a microphone.</h1>
+        <p>Find karaoke near you, discover your next favorite venue, and meet the people who make every night worth singing about.</p>
+        <a class="button" href="#find">Find karaoke <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="stage">
+        <img src="assets/stage.svg" width="400" height="300" alt="Illustration of a vintage microphone">
+        <p class="stage-caption">Every voice belongs here</p>
+      </div>
+    </section>
+    <section class="paper section" id="find" aria-labelledby="find-title">
+      <p class="eyebrow">Tonight’s the night</p>
+      <h2 id="find-title">Find Karaoke</h2>
+      <h1 id="region-title" hidden></h1>
+      <p class="secondary-text" id="find-description">Try searching the fictional listings by city, venue, ZIP code or host.</p>
+      <form class="search-form" id="discovery-form" role="search" aria-label="Search sample karaoke listings">
+        <div class="field search-field">
+          <label for="search">Venue, city, ZIP or host</label>
+          <input id="search" name="search" type="search" placeholder="Try Ames or Lincoln">
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <select id="state" name="state">
+            <option value="all">All states</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="night">Sample night</label>
+          <select id="night" name="night">
+            <option value="all">Any night</option>
+            <option value="tonight">Tonight</option>
+            <option value="weekend">This weekend</option>
+          </select>
+        </div>
+        <button class="button" type="submit">Search</button>
+        <button class="button button-secondary" type="reset">Clear</button>
+      </form>
+      <noscript><p>JavaScript is disabled. All example listings are displayed below.</p></noscript>
+      <p class="result-status" id="result-status" role="status" aria-live="polite">3 sample listings</p>
+      <div class="listings" id="listings">
+        <article class="listing" data-state="IA" data-night="tonight" data-zip="50010">
+          <p class="listing-time">8:00 PM<span>Tonight</span></p>
+          <div><h3>Example Stage &amp; Grill</h3><p>Ames, IA · Sample host Jamie</p><small>Fictional venue and schedule</small></div>
+        </article>
+        <article class="listing" data-state="NE" data-night="weekend" data-zip="68508">
+          <p class="listing-time">9:00 PM<span>Weekend</span></p>
+          <div><h3>Example Encore Lounge</h3><p>Lincoln, NE · Sample host Alex</p><small>Fictional venue and schedule</small></div>
+        </article>
+        <article class="listing" data-state="IN" data-night="weekend" data-zip="46204">
+          <p class="listing-time">7:00 PM<span>Weekend</span></p>
+          <div><h3>Example Chorus Room</h3><p>Indianapolis, IN · Sample host Taylor</p><small>Fictional venue and schedule</small></div>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>No sample listings match. Try a different search or clear the filters.</p>
+    </section>
+    <section data-home-only class="community section" id="community" aria-labelledby="community-title">
+      <div><p class="eyebrow">Our community</p><h2 id="community-title">One song at a time.</h2><p>Built for singers, powered by KJs, and bringing the karaoke community together.</p></div>
+      <dl class="stats" aria-label="Illustrative community statistics">
+        <div><dt>Venues</dt><dd>159</dd></div>
+        <div><dt>States</dt><dd>3</dd></div>
+        <div><dt>Events</dt><dd>27</dd></div>
+        <div><dt>Members</dt><dd>8</dd></div>
+      </dl>
+      <p class="stats-note">Sample totals · Live counters are not connected.</p>
+    </section>
+    <div data-home-only class="community-grid section">
+      <section class="paper" aria-labelledby="reviews-title">
+        <p class="eyebrow">Real nights. Real reviews.</p>
+        <h2 id="reviews-title">From the community</h2>
+        <article class="review"><p class="rating">5 / 5 microphones</p><h3>“The host made everyone feel welcome.”</h3><p class="secondary-text">Illustrative review · Venue experience</p></article>
+        <article class="review"><p class="rating">4 / 5 microphones</p><h3>“Fair rotation and great sound.”</h3><p class="secondary-text">Illustrative review · Host experience</p></article>
+      </section>
+      <section class="paper" aria-labelledby="activity-title">
+        <p class="eyebrow">Around the community</p>
+        <h2 id="activity-title">Recent activity</h2>
+        <ul class="activity-list">
+          <li>Example: A singer shares a venue review.</li>
+          <li>Example: A member submits a karaoke night.</li>
+          <li>Example: A host receives verification.</li>
+        </ul>
+        <p class="secondary-text">Illustrative activity, not live member records.</p>
+      </section>
+    </div>
+    <section data-home-only class="dark-panel section" aria-labelledby="roles-title">
+      <p class="eyebrow">Everyone has a part to play</p>
+      <h2 id="roles-title">More than a night out.</h2>
+      <div class="role-grid">
+        <article><h3>For singers</h3><p>Find your next stage, save songs and share your experiences.</p></article>
+        <article><h3>For KJs</h3><p>Showcase your hosting style and connect your shows with singers.</p></article>
+        <article><h3>For venues</h3><p>Share your karaoke schedule and welcome new regulars.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <strong>Addicted to Karaoke</strong>
+      <p class="footer-tagline">Built for singers. Powered by KJs.</p>
+      <nav class="state-directory" aria-label="Karaoke listings by state">
+        <ul class="state-links" id="state-links"></ul>
+        <noscript><p>Enable JavaScript to browse the state directory.</p></noscript>
+      </nav>
+      <p class="footer-preview-note">Homepage foundation · Development preview</p>
+    </div>
+  </footer>
+</body>
+</html>
