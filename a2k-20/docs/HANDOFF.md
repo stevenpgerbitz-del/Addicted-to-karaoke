@@ -40,3 +40,7 @@ The approved 7px card grid and compact list are integrated into the existing com
 ## Quick night filters
 
 Replaced the night dropdown with four accessible, wrapping filter buttons. Any night remains the default. One filter pipeline controls both layouts; Clear restores Any night. The Nebraska sample was relabeled Tomorrow to exercise all three specific filters. No live schedule/date calculation is connected; production must derive matching dates in venue-local time, including overlapping weekend and tomorrow matches. Smoke tests expanded; execution not verified for this commit.
+
+## Official branding
+
+Replaced both microphone placeholders with the uploaded `assets/logo.jpg`. Both placements share the same file. Header mark is 64px; hero is capped at 340px (240px on small screens). The stage caption, footer, search and JavaScript are unchanged. Browser image-loading checks added; not executed for this commit.

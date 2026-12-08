@@ -3,7 +3,8 @@
 .skip-link:focus { transform: none; }
 .site-header { background: #170e10; border-bottom: 1px solid var(--dark-line); }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.brand-mark { display: grid; place-items: center; flex: 0 0 52px; height: 52px; border-radius: 50%; border: 1px solid var(--gold); background: var(--wine); }
+.brand-mark { flex: 0 0 64px; }
+.brand-mark img { width: 64px; height: 64px; object-fit: contain; border-radius: 50%; }
 .brand strong { display: block; font: bold clamp(1.1rem, 3vw, 1.45rem) var(--font-heading); }
 .brand small { display: block; font-size: .75rem; color: var(--muted); }
 .navigation { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -15,9 +16,9 @@
 .hero-copy > p:not(.eyebrow), .community p:not(.eyebrow), .dark-panel article p { color: var(--muted); }
 .hero-copy .button { margin-top: 24px; }
 .eyebrow { color: var(--gold); font-size: .75rem; letter-spacing: .12em; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; }
-.stage { background: radial-gradient(ellipse at 50% 20%, #99593d, #411c21 42%, #1b1113 78%); }
-.stage img { width: min(90%, 400px); height: auto; }
-.stage-caption { padding: 0 12px 14px; text-align: center; color: var(--gold); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.stage { background: radial-gradient(ellipse at 50% 35%, #612b2a, #291416 58%, #1b1113 90%); align-content: center; gap: 14px; padding: 24px; }
+.stage img { width: min(100%, 340px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 50%; }
+.stage-caption { text-align: center; color: var(--gold); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; min-height: 44px; border: 1px solid transparent; border-radius: 10px; color: #fff; background: var(--red); font-weight: bold; text-decoration: none; }
 .button:hover { background: var(--red-hover); }
 .button-secondary { color: var(--ink); background: transparent; border-color: #876b48; }

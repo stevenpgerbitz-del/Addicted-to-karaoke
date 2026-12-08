@@ -6,7 +6,7 @@ Milestone 1: standalone homepage and state discovery preview. This is a new fron
 
 Extract the entire ZIP, then open `index.html` in a browser. Alternatively, run `python -m http.server 8000` from this directory and open `http://localhost:8000/`.
 
-Directly below the brand and tagline, without a visible section heading, the footer automatically shows only states represented in the sample listings (Indiana, Iowa, Nebraska), independently of current search filters. The search selector and direct regional URLs still support all 50 states. Try the footer's Iowa link, or open `index.html?state=IA#find`. State selection changes the URL; Clear resets search and night filters without leaving the chosen state. All listings, reviews and counters are explicitly sample content. The SVG artwork is placeholder branding.
+Directly below the brand and tagline, without a visible section heading, the footer automatically shows only states represented in the sample listings (Indiana, Iowa, Nebraska), independently of current search filters. The search selector and direct regional URLs still support all 50 states. Try the footer's Iowa link, or open `index.html?state=IA#find`. State selection changes the URL; Clear resets search and night filters without leaving the chosen state. All listings, reviews and counters are explicitly sample content. The official logo is served locally from `assets/logo.jpg` and reused in the header and homepage hero.
 
 ## Source structure
 
@@ -15,7 +15,7 @@ Directly below the brand and tagline, without a visible section heading, the foo
 - `css/layout.css`: responsive layout.
 - `css/components.css`: shared components.
 - `js/discovery.js`: state registry, regional routing and local example filtering.
-- `assets/`: local SVG artwork.
+- `assets/`: local brand artwork, including the official logo.
 - `tests/smoke.py`: browser smoke test (optional Python Playwright dependency).
 - `docs/HANDOFF.md`: decisions, gaps and next steps.
 

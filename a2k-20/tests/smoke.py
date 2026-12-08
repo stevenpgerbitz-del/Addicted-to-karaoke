@@ -20,6 +20,11 @@ try:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base)
+        for selector in ['.brand-mark img', '.stage img']:
+            logo = page.locator(selector)
+            assert logo.get_attribute('src') == 'assets/logo.jpg'
+            logo.evaluate('(img) => img.decode()')
+            assert logo.evaluate('(img) => img.naturalWidth > 0')
         assert page.get_by_role('button', name='Cards').get_attribute('aria-pressed') == 'true'
         assert page.locator('#listings').evaluate("(el) => getComputedStyle(el).gap") == '7px'
         page.get_by_role('button', name='List').click()

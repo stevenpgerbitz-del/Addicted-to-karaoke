@@ -24,7 +24,7 @@ main { padding-block: 20px 36px; }
   .navigation { justify-content: center; width: 100%; }
   .hero, .community-grid, .role-grid { grid-template-columns: 1fr; }
   .stage { min-height: 210px; }
-  .stage img { width: 240px; height: auto; }
+  .stage img { width: min(100%, 240px); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .section { margin-top: 18px; }
 }
