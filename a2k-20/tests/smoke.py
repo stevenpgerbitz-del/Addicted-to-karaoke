@@ -55,6 +55,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
+            assert "Build 001" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         for width in [320, 390, 768, 1280]:
@@ -62,6 +63,17 @@ try:
             for view in ["Cards", "List"]:
                 page.get_by_role("button", name=view).click()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                if view == "List":
+                    page.locator(".listing-time").first.evaluate("""el => {
+                        el.firstChild.textContent = "Check schedule";
+                        el.querySelector("span").textContent = "Thursday · Special event";
+                    }""")
+                    assert page.locator(".listing").first.evaluate("""row => {
+                        const time = row.querySelector(".listing-time");
+                        const name = row.querySelector(".listing-identity");
+                        return time.scrollWidth <= time.clientWidth + 1 &&
+                            time.getBoundingClientRect().right <= name.getBoundingClientRect().left;
+                    }""")
         assert not errors, errors
         browser.close()
         print("PASS: fixture-based public discovery, filtering, links, layouts, state footer and responsive widths.")
