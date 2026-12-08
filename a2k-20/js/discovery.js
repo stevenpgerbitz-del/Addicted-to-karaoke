@@ -1,41 +1,36 @@
 'use strict';
 
-// The state registry supports every state; footer links reflect listing coverage.
-const states = new Map([
-  ['AL', 'Alabama'], ['AK', 'Alaska'], ['AZ', 'Arizona'], ['AR', 'Arkansas'],
-  ['CA', 'California'], ['CO', 'Colorado'], ['CT', 'Connecticut'], ['DE', 'Delaware'],
-  ['FL', 'Florida'], ['GA', 'Georgia'], ['HI', 'Hawaii'], ['ID', 'Idaho'],
-  ['IL', 'Illinois'], ['IN', 'Indiana'], ['IA', 'Iowa'], ['KS', 'Kansas'],
-  ['KY', 'Kentucky'], ['LA', 'Louisiana'], ['ME', 'Maine'], ['MD', 'Maryland'],
-  ['MA', 'Massachusetts'], ['MI', 'Michigan'], ['MN', 'Minnesota'], ['MS', 'Mississippi'],
-  ['MO', 'Missouri'], ['MT', 'Montana'], ['NE', 'Nebraska'], ['NV', 'Nevada'],
-  ['NH', 'New Hampshire'], ['NJ', 'New Jersey'], ['NM', 'New Mexico'], ['NY', 'New York'],
-  ['NC', 'North Carolina'], ['ND', 'North Dakota'], ['OH', 'Ohio'], ['OK', 'Oklahoma'],
-  ['OR', 'Oregon'], ['PA', 'Pennsylvania'], ['RI', 'Rhode Island'], ['SC', 'South Carolina'],
-  ['SD', 'South Dakota'], ['TN', 'Tennessee'], ['TX', 'Texas'], ['UT', 'Utah'],
-  ['VT', 'Vermont'], ['VA', 'Virginia'], ['WA', 'Washington'], ['WV', 'West Virginia'],
-  ['WI', 'Wisconsin'], ['WY', 'Wyoming']
-]);
-
+// Both result layouts render the same published venue records.
 const form = document.getElementById('discovery-form');
 const searchInput = document.getElementById('search');
 const stateInput = document.getElementById('state');
 const nightFilters = document.querySelector('.night-filters');
 const nightButtons = [...nightFilters.querySelectorAll('[data-night-filter]')];
-let selectedNight = 'all';
-const listings = [...document.querySelectorAll('#listings .listing')];
 const status = document.getElementById('result-status');
 const emptyState = document.getElementById('empty-state');
 const title = document.getElementById('find-title');
 const regionTitle = document.getElementById('region-title');
 const findSection = document.getElementById('find');
 const homeSections = document.querySelectorAll('[data-home-only]');
-const stateLinks = document.getElementById('state-links');
-
-// Both views use the same listing elements and filtering logic.
 const results = document.getElementById('listings');
 const viewToggle = document.querySelector('.view-toggle');
 const viewButtons = [...viewToggle.querySelectorAll('[data-view]')];
+const moreButton = document.getElementById('more-results');
+const dateNote = document.getElementById('date-note');
+const weekdays = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let selectedNight = 'all';
+let venues = [];
+let eventsByVenue = new Map();
+let loadState = 'loading';
+let eventsAvailable = true;
+let visibleLimit = 24;
+
+function element(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
 
 function setView(view, remember = false) {
   const selected = view === 'list' ? 'list' : 'cards';
@@ -65,70 +60,135 @@ function stateFromUrl() {
   return states.has(code) ? code : 'all';
 }
 
-function renderStateDirectory() {
-  const coveredStates = new Set(listings.map(listing => listing.dataset.state));
-  stateLinks.replaceChildren();
-  for (const [code, name] of states) {
-    stateInput.add(new Option(name, code));
-    if (!coveredStates.has(code)) continue;
+// Calendar dates for recurring nights use the visitor's local date. Explicitly
+// dated events use their recorded event timezone. Venue timezone data is a later milestone.
+function dayKey(date, timezone) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric', month: '2-digit', day: '2-digit', ...(timezone ? { timeZone: timezone } : {})
+  }).formatToParts(date);
+  const get = type => parts.find(part => part.type === type).value;
+  return get('year') + '-' + get('month') + '-' + get('day');
+}
 
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.href = `index.html?state=${code}#find`;
-    link.textContent = name;
-    link.dataset.state = code;
-    item.append(link);
-    stateLinks.append(item);
+function dateKeys(mode, timezone) {
+  if (mode === 'all') return null;
+  const today = dayKey(new Date(), timezone);
+  const start = new Date(today + 'T12:00:00Z');
+  const day = start.getUTCDay();
+  const offsets = mode === 'tonight' ? [0] : mode === 'tomorrow' ? [1] :
+    day === 0 ? [0] : day === 6 ? [0,1] :
+    [5-day,6-day,7-day];
+  return offsets.map(offset => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + offset);
+    return { key: date.toISOString().slice(0,10), day: weekdays[date.getUTCDay()] };
+  });
+}
+
+function formatTime(value) {
+  const match = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return 'Time not listed';
+  const hour = Number(match[1]);
+  return (hour % 12 || 12) + ':' + match[2] + (hour < 12 ? ' AM' : ' PM');
+}
+
+function specialSession(event) {
+  const date = new Date(event.start_at);
+  if (Number.isNaN(date.getTime())) return null;
+  let timezone = event.timezone || 'America/Chicago';
+  let key;
+  try { key = dayKey(date, timezone); }
+  catch { timezone = 'America/Chicago'; key = dayKey(date, timezone); }
+  const day = weekdays[new Date(key + 'T12:00:00Z').getUTCDay()];
+  const time = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(date);
+  return { day, key, time, host: event.host_name || '', timezone, special: true };
+}
+
+function matchingSessions(venue, mode) {
+  const keys = dateKeys(mode);
+  const weekly = venue.special_events_only || !Array.isArray(venue.karaoke_schedule) ? [] :
+    venue.karaoke_schedule.filter(night => night && weekdays.includes(night.day))
+      .filter(night => !keys || keys.some(date => date.day === night.day))
+      .map(night => ({ day: night.day, time: formatTime(night.start), host: night.hostName || '' }));
+  const special = (eventsByVenue.get(venue.id) || []).map(specialSession).filter(Boolean)
+    .filter(session => mode === 'all' || dateKeys(mode, session.timezone).some(date => date.key === session.key));
+  return [...weekly, ...special];
+}
+
+function listingCard(venue, sessions) {
+  const article = element('article', 'listing');
+  article.dataset.state = venue.state;
+  const identity = element('div', 'listing-identity');
+  identity.append(element('h3', '', venue.name), element('p', '', [venue.city,venue.state].filter(Boolean).join(', ')));
+  const first = sessions[0];
+  const time = element('p', 'listing-time', first?.time || 'Check schedule');
+  time.append(element('span', '', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed'));
+  const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
+  const host = element('p', 'listing-host', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed');
+  article.append(identity, time, host);
+  if (venue.slug) {
+    const link = element('a', 'listing-details listing-link', 'Venue details ›');
+    // Until the real 2.0 profile is connected, use the existing public venue page.
+    link.href = 'https://addictedtokaraoke.com/#venue/' + encodeURIComponent(venue.slug);
+    article.append(link);
   }
-  stateLinks.closest('nav').hidden = stateLinks.childElementCount === 0;
+  return article;
+}
+
+function filterListings() {
+  if (loadState !== 'ready') return;
+  const query = searchInput.value.trim().toLowerCase();
+  const state = stateInput.value;
+  const matches = [];
+  for (const venue of venues) {
+    if (state !== 'all' && venue.state !== state) continue;
+    const sessions = matchingSessions(venue, selectedNight);
+    if (selectedNight !== 'all' && !sessions.length) continue;
+    const searchable = [venue.name, venue.city, venue.state, venue.postal_code, states.get(venue.state),
+      ...matchingSessions(venue, 'all').map(night => night.host)].join(' ').toLowerCase();
+    if (query && !searchable.includes(query)) continue;
+    matches.push({venue, sessions});
+  }
+  results.replaceChildren(...matches.slice(0, visibleLimit).map(item => listingCard(item.venue, item.sessions)));
+  status.textContent = matches.length + ' published ' + (matches.length === 1 ? 'venue' : 'venues') +
+    (matches.length > visibleLimit ? ' · Showing ' + visibleLimit : '');
+  emptyState.textContent = 'No matching published venues. Try another search or filter.';
+  emptyState.hidden = matches.length !== 0;
+  results.hidden = matches.length === 0;
+  moreButton.hidden = matches.length <= visibleLimit;
+}
+
+function updateDateNote() {
+  dateNote.textContent = 'Recurring nights use your local calendar date; special events use their listed timezone. Schedules may change. ' +
+    (eventsAvailable ? '' : 'Special events are temporarily unavailable. ');
 }
 
 function setNight(night) {
   selectedNight = night;
+  visibleLimit = 24;
   for (const button of nightButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.nightFilter === selectedNight));
   }
   filterListings();
 }
 
-function filterListings() {
-  const query = searchInput.value.trim().toLowerCase();
-  const state = stateInput.value;
-  let count = 0;
-
-  for (const listing of listings) {
-    const searchableText = `${listing.textContent} ${listing.dataset.zip} ${states.get(listing.dataset.state)}`.toLowerCase();
-    const matchesSearch = query === '' || searchableText.includes(query);
-    const matchesState = state === 'all' || listing.dataset.state === state;
-    const matchesNight = selectedNight === 'all' || listing.dataset.night === selectedNight;
-    const visible = matchesSearch && matchesState && matchesNight;
-    listing.hidden = !visible;
-    if (visible) count += 1;
-  }
-
-  status.textContent = `${count} sample ${count === 1 ? 'listing' : 'listings'}`;
-  emptyState.textContent = state !== 'all' && !listings.some(listing => listing.dataset.state === state)
-    ? `No sample listings for ${states.get(state)} yet. This does not indicate actual state coverage.`
-    : 'No sample listings match. Try a different search or clear the filters.';
-  emptyState.hidden = count !== 0;
-  results.hidden = count === 0;
-}
-
 function renderRegion() {
   const state = stateFromUrl();
   const regional = state !== 'all';
-  const page = location.pathname.endsWith('/find.html') || new URLSearchParams(location.search).get('page') === 'find' ? 'find' : 'home';
+  const dedicated = location.pathname.endsWith('/find.html') || new URLSearchParams(location.search).get('page') === 'find';
   stateInput.value = state;
-  for (const section of homeSections) section.hidden = regional || page === 'find';
-  title.hidden = regional || page === 'find';
-  regionTitle.hidden = !regional && page !== 'find';
-  regionTitle.textContent = regional ? `Karaoke in ${states.get(state)}` : 'Find Karaoke';
-  findSection.setAttribute('aria-labelledby', regional || page === 'find' ? 'region-title' : 'find-title');
-  document.title = `${regional ? regionTitle.textContent : page === 'find' ? 'Find Karaoke' : 'Homepage development preview'} | Addicted to Karaoke (preview)`;
-  for (const link of stateLinks.querySelectorAll('a')) {
-    if (link.dataset.state === state) link.setAttribute('aria-current', 'page');
+  for (const section of homeSections) section.hidden = regional || dedicated;
+  title.hidden = regional || dedicated;
+  regionTitle.hidden = !regional && !dedicated;
+  regionTitle.textContent = regional ? 'Karaoke in ' + states.get(state) : 'Find Karaoke';
+  findSection.setAttribute('aria-labelledby', regional || dedicated ? 'region-title' : 'find-title');
+  document.title = (regional ? regionTitle.textContent : dedicated ? 'Find Karaoke' : 'Homepage development preview') + ' | Addicted to Karaoke';
+  for (const link of document.querySelectorAll('#state-links a')) {
+    const code = new URL(link.href).searchParams.get('state');
+    if (code === state) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  visibleLimit = 24;
   filterListings();
 }
 
@@ -141,23 +201,48 @@ function selectRegion() {
   renderRegion();
 }
 
+for (const [code, name] of states) stateInput.add(new Option(name, code));
 initView();
-renderStateDirectory();
 renderRegion();
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  selectRegion();
-});
-searchInput.addEventListener('input', filterListings);
+form.addEventListener('submit', event => { event.preventDefault(); selectRegion(); });
+searchInput.addEventListener('input', () => { visibleLimit = 24; filterListings(); });
 stateInput.addEventListener('change', selectRegion);
-for (const button of nightButtons) {
-  button.addEventListener('click', () => setNight(button.dataset.nightFilter));
-}
+for (const button of nightButtons) button.addEventListener('click', () => setNight(button.dataset.nightFilter));
 nightFilters.hidden = false;
-form.addEventListener('reset', event => {
-  event.preventDefault();
-  // Clear the search without abandoning the current region.
-  searchInput.value = '';
-  setNight('all');
-});
+form.addEventListener('reset', event => { event.preventDefault(); searchInput.value = ''; setNight('all'); });
+moreButton.addEventListener('click', () => { visibleLimit += 24; filterListings(); });
 window.addEventListener('popstate', renderRegion);
+
+async function loadDirectory() {
+  try {
+    const specialEvents = readPublicRows('karaoke_special_events', {
+      select: 'id,venue_id,start_at,timezone,host_name',
+      status: 'eq.published'
+    }).catch(() => { eventsAvailable = false; return []; });
+    const [publicRows, events] = await Promise.all([publicVenues, specialEvents]);
+    venues = publicRows.map(venue => ({...venue, state: String(venue.state || '').toUpperCase()}))
+      .sort((a,b) => String(a.state).localeCompare(String(b.state)) ||
+        String(a.city || '').localeCompare(String(b.city || '')) || String(a.name).localeCompare(String(b.name)));
+    for (const event of events) {
+      if (!eventsByVenue.has(event.venue_id)) eventsByVenue.set(event.venue_id, []);
+      eventsByVenue.get(event.venue_id).push(event);
+    }
+    loadState = 'ready';
+    const venueCount = document.getElementById('live-venue-count');
+    const stateCount = document.getElementById('live-state-count');
+    if (venueCount) venueCount.textContent = venues.length;
+    if (stateCount) stateCount.textContent = new Set(venues.map(venue => venue.state).filter(code => states.has(code))).size;
+    updateDateNote();
+    renderRegion();
+  } catch (error) {
+    loadState = 'failed';
+    status.textContent = 'Venue listings temporarily unavailable';
+    emptyState.textContent = 'Unable to load the live directory. Refresh to try again.';
+    emptyState.hidden = false;
+    results.hidden = true;
+    moreButton.hidden = true;
+    console.warn('Public venue directory unavailable', error);
+  }
+}
+
+loadDirectory();

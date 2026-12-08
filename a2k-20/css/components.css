@@ -80,6 +80,8 @@
   .listings.list .listing-details[open] summary { max-width: none; }
 }
 .empty-state { padding: 18px 0; }
+#more-results { margin-top: 14px; }
+#more-results[hidden] { display: none; }
 .community, .dark-panel { padding: clamp(18px, 3vw, 28px); }
 .community h2 { margin-bottom: 8px; }
 .stats div { display: flex; flex-direction: column-reverse; text-align: center; border-inline-start: 1px solid var(--dark-line); padding: 6px; }

@@ -40,3 +40,7 @@ Use the temporary Design preview pages navigation under the footer to open Homep
 ## Static page preview workflow
 
 The homepage is the canonical shared shell; profile content lives in `pages/`. Run `python scripts/build-previews.py` after editing the shell or fragments to regenerate the five linked HTML previews. They work directly without homepage routing. The dedicated Find page uses the same discovery markup and module. Profile image URLs are from the supplied concept and fall back to local illustrative artwork if unavailable. The venue and KJ reviews are visible alongside the other information, as in the reference; navigation links jump to the relevant sections.
+
+## Live directory milestone
+
+Homepage and Find Karaoke read published venues and public special events via the existing Supabase publishable key. No writes or privileged tokens. Both layouts and the state footer use the same records. Venue details currently link to the established public production profile by slug; standalone 2.0 profile pages remain illustrative. Date filtering uses visitor-local recurring calendar dates and recorded special-event timezones; weekend means Friday–Sunday, excluding elapsed dates. KJ-hosted supplemental RPC schedules, verification indicators, distance and real 2.0 profiles are not integrated. Use the existing production schedule for confirmation. Listings fail closed on API errors rather than displaying fictional venues. Show more loads 24 additional results from the already-fetched collection.

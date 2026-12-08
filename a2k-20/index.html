@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css">
   <script src="js/pages.js" defer></script>
+  <script src="js/public-data.js" defer></script>
   <script src="js/discovery.js" defer></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
     </div>
   </header>
   <main class="container" id="main" tabindex="-1">
-    <p class="preview-notice">Development preview · Sample listings only · Not connected to live accounts or schedules</p>
+    <p class="preview-notice">Development preview · Live public venue directory · Other features are examples</p>
     <section data-home-only class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Built for singers. Powered by KJs.</p>
@@ -44,8 +45,8 @@
       <p class="eyebrow">Tonight’s the night</p>
       <h2 id="find-title">Find Karaoke</h2>
       <h1 id="region-title" hidden></h1>
-      <p class="secondary-text" id="find-description">Try searching the fictional listings by city, venue, ZIP code or host.</p>
-      <form class="search-form" id="discovery-form" role="search" aria-label="Search sample karaoke listings">
+      <p class="secondary-text" id="find-description">Search published karaoke venues by city, venue, ZIP code or host.</p>
+      <form class="search-form" id="discovery-form" role="search" aria-label="Search public karaoke listings">
         <div class="field search-field">
           <label for="search">Venue, city, ZIP or host</label>
           <input id="search" name="search" type="search" placeholder="Try Ames or Lincoln">
@@ -65,60 +66,26 @@
           <button type="button" data-night-filter="all" aria-pressed="true" aria-controls="listings">Any night</button>
         </div>
       </form>
-      <noscript><p>JavaScript is disabled. All example listings are displayed below.</p></noscript>
+      <noscript><p>Enable JavaScript to load the public venue directory.</p></noscript>
       <div class="results-toolbar">
-        <p class="result-status" id="result-status" role="status" aria-live="polite">3 sample listings</p>
+        <p class="result-status" id="result-status" role="status" aria-live="polite">Loading published venues…</p>
         <div class="view-toggle" role="group" aria-label="Result layout" hidden>
           <button type="button" data-view="cards" aria-pressed="true" aria-controls="listings">▦ Cards</button>
           <button type="button" data-view="list" aria-pressed="false" aria-controls="listings">☰ List</button>
         </div>
       </div>
-      <div class="listings" id="listings">
-        <article class="listing" data-state="IA" data-night="tonight" data-zip="50010">
-          <div class="listing-identity">
-            <h3>Example Stage &amp; Grill</h3>
-            <p>Ames, IA</p>
-          </div>
-          <p class="listing-time">8:00 PM<span>Tonight</span></p>
-          <p class="listing-host">Hosted by Jamie</p>
-          <a class="listing-details listing-link" href="venue.html">Venue details <span aria-hidden="true">›</span></a>
-        </article>
-        <article class="listing" data-state="NE" data-night="tomorrow" data-zip="68508">
-          <div class="listing-identity">
-            <h3>Example Encore Lounge</h3>
-            <p>Lincoln, NE</p>
-          </div>
-          <p class="listing-time">9:00 PM<span>Tomorrow</span></p>
-          <p class="listing-host">Hosted by Alex</p>
-          <details class="listing-details">
-            <summary>Venue details</summary>
-            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
-          </details>
-        </article>
-        <article class="listing" data-state="IN" data-night="weekend" data-zip="46204">
-          <div class="listing-identity">
-            <h3>Example Chorus Room</h3>
-            <p>Indianapolis, IN</p>
-          </div>
-          <p class="listing-time">7:00 PM<span>Weekend</span></p>
-          <p class="listing-host">Hosted by Taylor</p>
-          <details class="listing-details">
-            <summary>Venue details</summary>
-            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
-          </details>
-        </article>
-      </div>
-      <p class="empty-state" id="empty-state" hidden>No sample listings match. Try a different search or clear the filters.</p>
+      <div class="listings" id="listings" hidden></div>
+      <p class="empty-state" id="empty-state" hidden></p>
+      <button class="button button-secondary" id="more-results" type="button" hidden>Show more venues</button>
+      <p class="secondary-text" id="date-note"></p>
     </section>
     <section data-home-only class="community section" id="community" aria-labelledby="community-title">
       <div><p class="eyebrow">Our community</p><h2 id="community-title">One song at a time.</h2><p>Built for singers, powered by KJs, and bringing the karaoke community together.</p></div>
-      <dl class="stats" aria-label="Illustrative community statistics">
-        <div><dt>Venues</dt><dd>159</dd></div>
-        <div><dt>States</dt><dd>3</dd></div>
-        <div><dt>Events</dt><dd>27</dd></div>
-        <div><dt>Members</dt><dd>8</dd></div>
+      <dl class="stats" aria-label="Public directory statistics">
+        <div><dt>Venues</dt><dd id="live-venue-count">—</dd></div>
+        <div><dt>States</dt><dd id="live-state-count">—</dd></div>
       </dl>
-      <p class="stats-note">Sample totals · Live counters are not connected.</p>
+      <p class="stats-note">Live published directory totals. Other community statistics are not connected.</p>
     </section>
     <div data-home-only class="community-grid section">
       <section class="paper" aria-labelledby="reviews-title">
@@ -157,7 +124,7 @@
         <ul class="state-links" id="state-links"></ul>
         <noscript><p>Enable JavaScript to browse the state directory.</p></noscript>
       </nav>
-      <p class="footer-preview-note">Development preview · Sample data</p>
+      <p class="footer-preview-note">Development preview · Live listings, sample profiles</p>
       <nav class="preview-navigation" aria-label="Design preview pages">
         <p>Design preview pages</p>
         <ul class="state-links">
