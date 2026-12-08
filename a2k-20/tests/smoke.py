@@ -28,11 +28,14 @@ try:
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/rest/v1/venues?*", lambda route: route.fulfill(json=venues))
         page.route("**/rest/v1/karaoke_special_events?*", lambda route: route.fulfill(json=[]))
+        page.route("**/rest/v1/rpc/atk_home_community_counts", lambda route: route.fulfill(json=[{"members": 10, "reviews": 1, "venues": 2}]))
         page.goto(base)
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 2
         assert page.locator("#state-links a").all_text_contents() == ["Iowa", "Nebraska"]
         assert page.locator("#live-venue-count").inner_text() == "2"
+        page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
+        assert page.locator("#live-review-count").inner_text() == "1"
         page.get_by_role("button", name="Tonight", exact=True).click()
         assert page.locator(".listing").count() == 1
         assert page.locator(".listing").first.get_attribute("data-state") == "IA"
@@ -55,7 +58,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 001" in page.locator(".build-info").inner_text()
+            assert "Build 002" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         for width in [320, 390, 768, 1280]:

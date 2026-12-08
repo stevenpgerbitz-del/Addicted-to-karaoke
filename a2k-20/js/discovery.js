@@ -245,4 +245,34 @@ async function loadDirectory() {
   }
 }
 
+// Existing production endpoint returns public aggregate counts only.
+async function loadCommunityCounts() {
+  const members = document.getElementById('live-member-count');
+  const reviews = document.getElementById('live-review-count');
+  if (!members || !reviews) return;
+  try {
+    const response = await fetch(publicApi + 'rpc/atk_home_community_counts', {
+      headers: { apikey: publicKey, Accept: 'application/json' },
+      credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) throw new Error('Community totals request failed: ' + response.status);
+    const payload = await response.json();
+    const counts = Array.isArray(payload) ? payload[0] : payload;
+    for (const [key, field] of [['members', members], ['reviews', reviews]]) {
+      const value = counts?.[key];
+      if (value !== null && value !== undefined && value !== '' &&
+          Number.isSafeInteger(Number(value)) && Number(value) >= 0) {
+        field.textContent = Number(value).toLocaleString('en-US');
+      } else {
+        field.textContent = '—';
+        field.setAttribute('title', 'Count temporarily unavailable');
+      }
+    }
+  } catch (error) {
+    for (const field of [members, reviews]) field.setAttribute('title', 'Count temporarily unavailable');
+    console.warn('Public community counts unavailable', error);
+  }
+}
+
 loadDirectory();
+loadCommunityCounts();

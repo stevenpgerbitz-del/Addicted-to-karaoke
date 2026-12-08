@@ -60,3 +60,7 @@ Existing project has 176 published venues across seven states (as of Dec 8, 2026
 ## 2.0.0-alpha — Build 001 (2026-12-08)
 
 First numbered preview release. User screenshot confirmed 176 public venues and seven live state counters. Fixed compact list schedule overflow: responsive grid columns and wrapping schedule/host text. Added regression assertions for long schedule labels and shared footer build marker. The canonical index footer is propagated by `python a2k-20/scripts/build-previews.py`; increment its build number, date and changed asset cache-busting query strings for each deployment. Browser regression test not run at commit time. No production root files or database records changed.
+
+## 2.0.0-alpha — Build 002 (2026-12-08)
+
+Restored live Members and Reviews counters on the homepage with the existing `atk_home_community_counts` public aggregate RPC. Anonymous SQL test returned 10 members, 1 review, 176 venues. No private member records fetched and no database changes. Existing directory counters remain authoritative for venues and state coverage; errors leave unavailable aggregate counters as dashes, not zeros. Actual review content, member profiles and account features remain separate future work. Updated fixture test and shared footer build marker. Browser test not run.
