@@ -42,7 +42,9 @@ try:
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
         assert page.locator(".verified-show").count() == 1
-        assert page.locator(".listing-clock > .verified-show + .listing-clock-text").count() == 1
+        assert page.locator(".listing-host > .verified-show").count() == 1
+        assert page.locator(".listing-time .verified-show").count() == 0
+        assert page.locator(".verified-show").inner_text() == "Confirmed by flyer"
         page.locator(".verified-show").click()
         assert page.locator(".verification-dialog").is_visible()
         assert "official flyer" in page.locator(".verification-copy").inner_text()
@@ -87,7 +89,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 005" in page.locator(".build-info").inner_text()
+            assert "Build 006" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6

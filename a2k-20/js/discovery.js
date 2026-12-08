@@ -134,7 +134,7 @@ function matchingSessions(venue, mode) {
 // A check belongs to the exact displayed show, not the venue as a whole.
 const verificationSources = new Map([
   ['flyer', 'Confirmed from a current official flyer'],
-  ['direct_reply', 'Confirmed directly by the KJ or venue'],
+  ['direct_reply', 'Confirmed directly by the host or venue'],
   ['official_schedule', "Confirmed from the venue's official schedule"],
   ['email', 'Confirmed by email']
 ]);
@@ -188,10 +188,30 @@ function showVerification(record, session) {
 }
 
 function verificationBadge(record, session) {
-  const button = element('button', 'verified-show', '✓');
+  // Legacy direct_reply does not identify whether the host or venue replied.
+  const labels = {
+    flyer: 'Confirmed by flyer',
+    direct_reply: 'Confirmed by host or venue',
+    official_schedule: 'Confirmed by official schedule',
+    email: 'Confirmed by email'
+  };
+  const label = labels[record.source_type] || 'Confirmed show';
+  const button = element('button', 'verified-show');
   button.type = 'button';
-  button.title = 'Verified show — view confirmation';
-  button.setAttribute('aria-label', 'Verified show — view confirmation');
+  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  icon.setAttribute('viewBox', '0 0 24 24');
+  icon.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(icon.namespaceURI, 'path');
+  path.setAttribute('d', 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8.5 12l2.5 2.5 4.5-5');
+  path.setAttribute('fill', 'none');
+  path.setAttribute('stroke', 'currentColor');
+  path.setAttribute('stroke-width', '1.8');
+  path.setAttribute('stroke-linecap', 'round');
+  path.setAttribute('stroke-linejoin', 'round');
+  icon.append(path);
+  button.append(icon, element('span', '', label));
+  button.title = 'View show confirmation';
+  button.setAttribute('aria-label', label + ' — view confirmation');
   button.addEventListener('click', () => showVerification(record, session));
   return button;
 }
@@ -205,12 +225,13 @@ function listingCard(venue, sessions) {
   const time = element('p', 'listing-time');
   const clock = element('span', 'listing-clock');
   const record = verifiedShow(venue, first);
-  if (record) clock.append(verificationBadge(record, first));
   clock.append(element('span', 'listing-clock-text', first?.time || 'Check schedule'));
   const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
   time.append(clock, label);
   const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
-  const host = element('p', 'listing-host', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed');
+  const host = element('div', 'listing-host');
+  host.append(element('p', '', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed'));
+  if (record) host.append(verificationBadge(record, first));
   article.append(identity, time, host);
   if (venue.slug) {
     const link = element('a', 'listing-details listing-link', 'Venue details ›');

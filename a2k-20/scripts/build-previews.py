@@ -4,7 +4,7 @@ import re
 
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.html").read_text(encoding="utf-8")
-titles = {"find": "Find Karaoke", "venue": "Venue profile", "host": "KJ profile",
+titles = {"find": "Find Karaoke", "venue": "Venue profile", "host": "Host profile",
           "member": "Member dashboard", "management": "Management portal"}
 
 start = home.index('    <section data-home-only')

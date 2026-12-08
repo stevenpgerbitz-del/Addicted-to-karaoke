@@ -53,7 +53,10 @@
 .listing-time .listing-date { font: bold .75rem/1.4 var(--font-body); color: var(--paper-muted); }
 .listing-clock { display: inline-flex; align-items: center; gap: 2px; min-width: 0; max-width: 100%; font: inherit; color: inherit; }
 .listing-clock-text { min-width: 0; overflow-wrap: anywhere; }
-.verified-show { display: inline-grid; place-items: center; flex: 0 0 24px; width: 24px; min-height: 24px; padding: 0; border: 0; background: transparent; color: #1d6fd1; font: bold 14px/1 var(--font-body); cursor: pointer; }
+.verified-show { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; margin-top: 4px; padding: 2px 0; border: 0; background: transparent; color: #1d6fd1; font: 400 .875rem/1.4 var(--font-body); cursor: pointer; text-align: left; }
+.verified-show svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.verified-show span { min-width: 0; overflow-wrap: anywhere; }
+.listing-host p { margin: 0; }
 .verified-show:hover { text-decoration: underline; }
 .verified-show:focus-visible { outline: 2px solid #1d6fd1; outline-offset: 3px; }
 .verification-dialog { width: min(92vw, 380px); max-width: 92vw; border: 1px solid var(--gold); border-radius: 14px; background: #fffdf7; color: var(--ink); padding: 22px; margin: auto; }
