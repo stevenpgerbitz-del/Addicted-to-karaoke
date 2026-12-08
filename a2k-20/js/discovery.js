@@ -104,7 +104,19 @@ function specialSession(event) {
   catch { timezone = 'America/Chicago'; key = dayKey(date, timezone); }
   const day = weekdays[new Date(key + 'T12:00:00Z').getUTCDay()];
   const time = new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(date);
-  return { day, key, time, host: event.host_name || '', timezone, special: true };
+  const clock = value => new Intl.DateTimeFormat('en-GB', {
+    timeZone: timezone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).format(new Date(value));
+  return { day, key, time, start: clock(event.start_at),
+    end: event.end_at && !Number.isNaN(new Date(event.end_at).getTime()) ? clock(event.end_at) : null,
+    host: event.host_name || '', timezone, special: true };
+}
+
+function nextWeeklyDate(day) {
+  const date = new Date(dayKey(new Date()) + 'T12:00:00Z');
+  const offset = (weekdays.indexOf(day) - date.getUTCDay() + 7) % 7;
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date.toISOString().slice(0,10);
 }
 
 function matchingSessions(venue, mode) {
@@ -112,10 +124,76 @@ function matchingSessions(venue, mode) {
   const weekly = venue.special_events_only || !Array.isArray(venue.karaoke_schedule) ? [] :
     venue.karaoke_schedule.filter(night => night && weekdays.includes(night.day))
       .filter(night => !keys || keys.some(date => date.day === night.day))
-      .map(night => ({ day: night.day, time: formatTime(night.start), host: night.hostName || '' }));
+      .map(night => ({ day: night.day, key: keys ? keys.find(date => date.day === night.day).key : nextWeeklyDate(night.day),
+        start: night.start || '', end: night.end, time: formatTime(night.start), host: night.hostName || '' }));
   const special = (eventsByVenue.get(venue.id) || []).map(specialSession).filter(Boolean)
     .filter(session => mode === 'all' || dateKeys(mode, session.timezone).some(date => date.key === session.key));
-  return [...weekly, ...special];
+  return [...weekly, ...special].sort((a,b) => a.key.localeCompare(b.key) || a.start.localeCompare(b.start));
+}
+
+// A check belongs to the exact displayed show, not the venue as a whole.
+const verificationSources = new Map([
+  ['flyer', 'Confirmed from a current official flyer'],
+  ['direct_reply', 'Confirmed directly by the KJ or venue'],
+  ['official_schedule', "Confirmed from the venue's official schedule"],
+  ['email', 'Confirmed by email']
+]);
+function normalizedEnd(value) {
+  return value === undefined || value === null || value === '' ? null : String(value);
+}
+function verifiedShow(venue, session) {
+  if (!session || !session.key || !session.start || !Array.isArray(venue.schedule_verification)) return null;
+  return venue.schedule_verification.find(record => {
+    if (!record || !(record.verified === true || record.status === 'verified') ||
+        !verificationSources.has(record.source_type) || !record.checked_at ||
+        String(record.day || '').toLowerCase() !== session.day.toLowerCase() ||
+        String(record.start_time || '') !== String(session.start) ||
+        normalizedEnd(record.end_time) !== normalizedEnd(session.end)) return false;
+    if (record.scope === 'occurrence') {
+      if (record.date !== session.key) return false;
+    } else if (record.scope === 'series') {
+      if (record.date || session.special) return false;
+    } else return false;
+    const expectedHost = String(record.host_name || '').trim();
+    const actualHost = String(session.host || '').trim();
+    return !expectedHost || !actualHost || expectedHost === actualHost;
+  }) || null;
+}
+
+let verificationDialog;
+function showVerification(record, session) {
+  if (!verificationDialog) {
+    verificationDialog = element('dialog', 'verification-dialog');
+    verificationDialog.setAttribute('aria-labelledby', 'verification-heading');
+    const heading = element('h2', '', 'Verified show');
+    heading.id = 'verification-heading';
+    const details = element('div', 'verification-copy');
+    const close = element('button', 'button', 'Close');
+    close.type = 'button';
+    close.addEventListener('click', () => verificationDialog.close());
+    verificationDialog.append(heading, details, close);
+    document.body.append(verificationDialog);
+  }
+  const details = verificationDialog.querySelector('.verification-copy');
+  const date = new Date(session.key + 'T12:00:00Z').toLocaleDateString('en-US', {
+    timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+  });
+  details.replaceChildren(
+    element('p', '', verificationSources.get(record.source_type)),
+    element('p', '', date + ' · ' + session.time),
+    element('p', '', record.scope === 'series' ? 'Recurring show confirmed' : 'This show date only'),
+    element('p', '', 'Checked: ' + record.checked_at)
+  );
+  verificationDialog.showModal();
+}
+
+function verificationBadge(record, session) {
+  const button = element('button', 'verified-show', '✓');
+  button.type = 'button';
+  button.title = 'Verified show — view confirmation';
+  button.setAttribute('aria-label', 'Verified show — view confirmation');
+  button.addEventListener('click', () => showVerification(record, session));
+  return button;
 }
 
 function listingCard(venue, sessions) {
@@ -125,7 +203,10 @@ function listingCard(venue, sessions) {
   identity.append(element('h3', '', venue.name), element('p', '', [venue.city,venue.state].filter(Boolean).join(', ')));
   const first = sessions[0];
   const time = element('p', 'listing-time', first?.time || 'Check schedule');
-  time.append(element('span', '', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed'));
+  const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
+  const record = verifiedShow(venue, first);
+  if (record) label.append(verificationBadge(record, first));
+  time.append(label);
   const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
   const host = element('p', 'listing-host', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed');
   article.append(identity, time, host);
@@ -250,7 +331,7 @@ window.addEventListener('popstate', () => {
 async function loadDirectory() {
   try {
     const specialEvents = readPublicRows('karaoke_special_events', {
-      select: 'id,venue_id,start_at,timezone,host_name',
+      select: 'id,venue_id,start_at,end_at,timezone,host_name',
       status: 'eq.published'
     }).catch(() => { eventsAvailable = false; return []; });
     const [publicRows, events] = await Promise.all([publicVenues, specialEvents]);

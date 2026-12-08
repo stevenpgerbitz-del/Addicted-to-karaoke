@@ -40,7 +40,7 @@ async function readPublicRows(table, filters) {
 }
 
 const publicVenues = readPublicRows('venues', {
-  select: 'id,name,slug,city,state,postal_code,karaoke_schedule,special_events_only',
+  select: 'id,name,slug,city,state,postal_code,karaoke_schedule,special_events_only,schedule_verification',
   published: 'eq.true',
   publication_status: 'eq.published'
 });

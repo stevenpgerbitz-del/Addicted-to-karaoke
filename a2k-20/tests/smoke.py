@@ -13,7 +13,10 @@ Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}/"
 venues = [
     {"id": "1", "name": "Fixture Iowa", "slug": "fixture-iowa", "city": "Ames", "state": "IA",
-     "postal_code": "50010", "karaoke_schedule": [{"day": date.today().strftime("%A"), "start": "20:00", "hostName": "Jamie"}]},
+     "postal_code": "50010", "karaoke_schedule": [{"day": date.today().strftime("%A"), "start": "20:00", "hostName": "Jamie"}],
+     "schedule_verification": [{"verified": True, "scope": "occurrence", "date": date.today().isoformat(),
+        "day": date.today().strftime("%A"), "start_time": "20:00", "end_time": None,
+        "host_name": "Jamie", "source_type": "flyer", "checked_at": date.today().isoformat()}]},
     {"id": "2", "name": "Fixture Nebraska", "slug": "fixture-nebraska", "city": "Lincoln", "state": "NE",
      "postal_code": "68508", "karaoke_schedule": [{"day": (date.today() + timedelta(days=1)).strftime("%A"), "start": "21:00"}]},
 ]
@@ -38,6 +41,11 @@ try:
         page.goto(base)
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
+        assert page.locator(".verified-show").count() == 1
+        page.locator(".verified-show").click()
+        assert page.locator(".verification-dialog").is_visible()
+        assert "official flyer" in page.locator(".verification-copy").inner_text()
+        page.get_by_role("button", name="Close", exact=True).click()
         assert page.get_by_role("button", name="Tonight", exact=True).get_attribute("aria-pressed") == "true"
         page.get_by_role("button", name="Show more venues").click()
         assert page.locator(".listing").count() == 30
@@ -57,6 +65,7 @@ try:
         assert page.locator(".listing").first.get_attribute("data-state") == "IA"
         page.get_by_role("button", name="Tomorrow", exact=True).click()
         assert page.locator(".listing").first.get_attribute("data-state") == "NE"
+        assert page.locator(".verified-show").count() == 0
         page.get_by_role("button", name="Any night", exact=True).click()
         assert page.locator(".listing").count() == 24
         page.get_by_role("button", name="Show more venues").click()
@@ -77,7 +86,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 003" in page.locator(".build-info").inner_text()
+            assert "Build 004" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
