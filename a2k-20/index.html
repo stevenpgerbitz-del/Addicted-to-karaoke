@@ -67,19 +67,49 @@
         <button class="button button-secondary" type="reset">Clear</button>
       </form>
       <noscript><p>JavaScript is disabled. All example listings are displayed below.</p></noscript>
-      <p class="result-status" id="result-status" role="status" aria-live="polite">3 sample listings</p>
+      <div class="results-toolbar">
+        <p class="result-status" id="result-status" role="status" aria-live="polite">3 sample listings</p>
+        <div class="view-toggle" role="group" aria-label="Result layout" hidden>
+          <button type="button" data-view="cards" aria-pressed="true" aria-controls="listings">▦ Cards</button>
+          <button type="button" data-view="list" aria-pressed="false" aria-controls="listings">☰ List</button>
+        </div>
+      </div>
       <div class="listings" id="listings">
         <article class="listing" data-state="IA" data-night="tonight" data-zip="50010">
+          <div class="listing-identity">
+            <h3>Example Stage &amp; Grill</h3>
+            <p>Ames, IA</p>
+          </div>
           <p class="listing-time">8:00 PM<span>Tonight</span></p>
-          <div><h3>Example Stage &amp; Grill</h3><p>Ames, IA · Sample host Jamie</p><small>Fictional venue and schedule</small></div>
+          <p class="listing-host">Hosted by Jamie</p>
+          <details class="listing-details">
+            <summary>Venue details</summary>
+            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
+          </details>
         </article>
         <article class="listing" data-state="NE" data-night="weekend" data-zip="68508">
+          <div class="listing-identity">
+            <h3>Example Encore Lounge</h3>
+            <p>Lincoln, NE</p>
+          </div>
           <p class="listing-time">9:00 PM<span>Weekend</span></p>
-          <div><h3>Example Encore Lounge</h3><p>Lincoln, NE · Sample host Alex</p><small>Fictional venue and schedule</small></div>
+          <p class="listing-host">Hosted by Alex</p>
+          <details class="listing-details">
+            <summary>Venue details</summary>
+            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
+          </details>
         </article>
         <article class="listing" data-state="IN" data-night="weekend" data-zip="46204">
+          <div class="listing-identity">
+            <h3>Example Chorus Room</h3>
+            <p>Indianapolis, IN</p>
+          </div>
           <p class="listing-time">7:00 PM<span>Weekend</span></p>
-          <div><h3>Example Chorus Room</h3><p>Indianapolis, IN · Sample host Taylor</p><small>Fictional venue and schedule</small></div>
+          <p class="listing-host">Hosted by Taylor</p>
+          <details class="listing-details">
+            <summary>Venue details</summary>
+            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
+          </details>
         </article>
       </div>
       <p class="empty-state" id="empty-state" hidden>No sample listings match. Try a different search or clear the filters.</p>

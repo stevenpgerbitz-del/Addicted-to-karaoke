@@ -30,6 +30,34 @@ const findSection = document.getElementById('find');
 const homeSections = document.querySelectorAll('[data-home-only]');
 const stateLinks = document.getElementById('state-links');
 
+// Both views use the same listing elements and filtering logic.
+const results = document.getElementById('listings');
+const viewToggle = document.querySelector('.view-toggle');
+const viewButtons = [...viewToggle.querySelectorAll('[data-view]')];
+
+function setView(view, remember = false) {
+  const selected = view === 'list' ? 'list' : 'cards';
+  results.classList.toggle('list', selected === 'list');
+  for (const button of viewButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === selected));
+  }
+  if (remember) {
+    try { localStorage.setItem('a2k.discovery.view', selected); }
+    catch { /* Browsing still works when storage is unavailable. */ }
+  }
+}
+
+function initView() {
+  let preferred = 'cards';
+  try { preferred = localStorage.getItem('a2k.discovery.view') || preferred; }
+  catch { /* Use the default when storage is unavailable. */ }
+  setView(preferred);
+  for (const button of viewButtons) {
+    button.addEventListener('click', () => setView(button.dataset.view, true));
+  }
+  viewToggle.hidden = false;
+}
+
 function stateFromUrl() {
   const code = (new URLSearchParams(location.search).get('state') || '').toUpperCase();
   return states.has(code) ? code : 'all';
@@ -73,6 +101,7 @@ function filterListings() {
     ? `No sample listings for ${states.get(state)} yet. This does not indicate actual state coverage.`
     : 'No sample listings match. Try a different search or clear the filters.';
   emptyState.hidden = count !== 0;
+  results.hidden = count === 0;
 }
 
 function renderRegion() {
@@ -103,6 +132,7 @@ function selectRegion() {
   renderRegion();
 }
 
+initView();
 renderStateDirectory();
 renderRegion();
 form.addEventListener('submit', event => {

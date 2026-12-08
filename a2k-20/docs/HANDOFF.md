@@ -32,3 +32,7 @@ Brand and tagline now precede the compact covered-state links. The development n
 
 ## Compact state navigation
 Removed the visible state-directory heading and its divider. The navigation retains an accessible name; state links sit directly beneath the tagline. Routing and JavaScript are unchanged. Static checks passed; browser rendering remains unverified.
+
+## Approved discovery layouts
+
+The approved 7px card grid and compact list are integrated into the existing component stylesheet and discovery module. Cards default; the browser remembers the choice. One set of listings, one filter pipeline, no additional runtime scripts. Original sample venues and regional routing retained. Existing logo placeholders are unchanged. Browser tests expanded for both layouts and preference persistence; execution is not verified for this commit. The preview is not connected to production data. Deployment of this isolated directory does not replace the root website.

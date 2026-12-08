@@ -20,6 +20,15 @@ try:
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base)
+        assert page.get_by_role('button', name='Cards').get_attribute('aria-pressed') == 'true'
+        assert page.locator('#listings').evaluate("(el) => getComputedStyle(el).gap") == '7px'
+        page.get_by_role('button', name='List').click()
+        assert page.locator('#listings').evaluate("(el) => el.classList.contains('list')")
+        assert page.locator('.listing:visible').count() == 3
+        page.reload()
+        assert page.get_by_role('button', name='List').get_attribute('aria-pressed') == 'true'
+        page.get_by_role('button', name='Cards').click()
+        assert page.locator('.listing:visible').count() == 3
         assert page.locator('.site-footer .container > *').evaluate_all('(elements) => elements.slice(0, 3).map(el => el.tagName)') == ['STRONG', 'P', 'NAV']
         assert page.locator('.state-directory h2').count() == 0
         assert page.get_by_role('navigation', name='Karaoke listings by state').count() == 1
@@ -50,7 +59,9 @@ try:
         page.goto(base)
         for width in [320, 390, 768, 1280]:
             page.set_viewport_size({'width': width, 'height': 850})
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}'
+            for view in ['Cards', 'List']:
+                page.get_by_role('button', name=view).click()
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'Horizontal overflow at {width}: {view}'
         assert not errors, errors
         browser.close()
         print('PASS: covered-state footer and 50-state selector; regional navigation, direct URLs, filters, empty states, browser history, responsive widths and no JS errors.')

@@ -26,3 +26,7 @@ Directly below the brand and tagline, without a visible section heading, the foo
 Browser smoke test: install Python Playwright and its Chromium browser (`python -m pip install playwright`, then `python -m playwright install chromium`), then run `python tests/smoke.py`. Set `CHROMIUM_PATH` if using an existing Chromium executable.
 
 No build step or third-party runtime library is required for this milestone.
+
+## Discovery layout
+
+Cards are the default (7px grid gap, three/two/one columns by viewport). List is a compact alternative; the browser remembers the selection when storage is available. Both layouts share the existing listing markup and filters. Venue details expand sample information only.
