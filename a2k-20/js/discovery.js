@@ -136,16 +136,33 @@ const verificationSources = new Map([
   ['flyer', 'Confirmed from a current official flyer'],
   ['direct_reply', 'Confirmed directly by the host or venue'],
   ['official_schedule', "Confirmed from the venue's official schedule"],
-  ['email', 'Confirmed by email']
+  ['email', 'Confirmed by email'],
+  ['profile_confirmation', 'Confirmed through an authorized profile']
 ]);
+// Public read contract: who confirmed is separate from the evidence method.
+const confirmationLabels = new Map([
+  ['host', 'Confirmed by host'],
+  ['venue', 'Confirmed by venue'],
+  ['company', 'Confirmed by karaoke company'],
+  ['atk', 'Confirmed by Addicted to Karaoke']
+]);
+function confirmerType(record) {
+  if (confirmationLabels.has(record.confirmed_by_type)) return record.confirmed_by_type;
+  if ((record.confirmed_by_type === undefined || record.confirmed_by_type === null) &&
+      record.source_type !== 'profile_confirmation') return 'atk';
+  return null;
+}
+function confirmationLabel(record) {
+  return confirmationLabels.get(confirmerType(record));
+}
 function normalizedEnd(value) {
   return value === undefined || value === null || value === '' ? null : String(value);
 }
-function verifiedShow(venue, session) {
-  if (!session || !session.key || !session.start || !Array.isArray(venue.schedule_verification)) return null;
-  return venue.schedule_verification.find(record => {
+function verifiedShows(venue, session) {
+  if (!session || !session.key || !session.start || !Array.isArray(venue.schedule_verification)) return [];
+  const records = venue.schedule_verification.filter(record => {
     if (!record || !(record.verified === true || record.status === 'verified') ||
-        !verificationSources.has(record.source_type) || !record.checked_at ||
+        !verificationSources.has(record.source_type) || !confirmerType(record) || !record.checked_at ||
         String(record.day || '').toLowerCase() !== session.day.toLowerCase() ||
         String(record.start_time || '') !== String(session.start) ||
         normalizedEnd(record.end_time) !== normalizedEnd(session.end)) return false;
@@ -157,15 +174,24 @@ function verifiedShow(venue, session) {
     const expectedHost = String(record.host_name || '').trim();
     const actualHost = String(session.host || '').trim();
     return !expectedHost || !actualHost || expectedHost === actualHost;
-  }) || null;
+  });
+  // Newest confirmation supplies the single visible label; all appear in the dialog.
+  const seen = new Set();
+  return records.sort((a,b) => String(b.checked_at).localeCompare(String(a.checked_at)))
+    .filter(record => {
+      const key = JSON.stringify([confirmerType(record),record.source_type,record.checked_at,record.scope,record.date || null]);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 let verificationDialog;
-function showVerification(record, session) {
+function showVerification(records, session) {
   if (!verificationDialog) {
     verificationDialog = element('dialog', 'verification-dialog');
     verificationDialog.setAttribute('aria-labelledby', 'verification-heading');
-    const heading = element('h2', '', 'Verified show');
+    const heading = element('h2', '', 'Show confirmation');
     heading.id = 'verification-heading';
     const details = element('div', 'verification-copy');
     const close = element('button', 'button', 'Close');
@@ -178,24 +204,22 @@ function showVerification(record, session) {
   const date = new Date(session.key + 'T12:00:00Z').toLocaleDateString('en-US', {
     timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
   });
-  details.replaceChildren(
-    element('p', '', verificationSources.get(record.source_type)),
-    element('p', '', date + ' · ' + session.time),
-    element('p', '', record.scope === 'series' ? 'Recurring show confirmed' : 'This show date only'),
-    element('p', '', 'Checked: ' + record.checked_at)
-  );
+  details.replaceChildren(element('p', 'confirmation-session', date + ' · ' + session.time));
+  for (const record of records) {
+    const section = element('section', 'confirmation-record');
+    section.append(
+      element('h3', '', confirmationLabel(record)),
+      element('p', '', verificationSources.get(record.source_type)),
+      element('p', '', record.scope === 'series' ? 'Recurring show confirmed' : 'This show date only'),
+      element('p', '', 'Checked: ' + record.checked_at)
+    );
+    details.append(section);
+  }
   verificationDialog.showModal();
 }
 
-function verificationBadge(record, session) {
-  // Legacy direct_reply does not identify whether the host or venue replied.
-  const labels = {
-    flyer: 'Confirmed by flyer',
-    direct_reply: 'Confirmed by host or venue',
-    official_schedule: 'Confirmed by official schedule',
-    email: 'Confirmed by email'
-  };
-  const label = labels[record.source_type] || 'Confirmed show';
+function verificationBadge(records, session) {
+  const label = confirmationLabel(records[0]);
   const button = element('button', 'verified-show');
   button.type = 'button';
   const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -212,7 +236,7 @@ function verificationBadge(record, session) {
   button.append(icon, element('span', '', label));
   button.title = 'View show confirmation';
   button.setAttribute('aria-label', label + ' — view confirmation');
-  button.addEventListener('click', () => showVerification(record, session));
+  button.addEventListener('click', () => showVerification(records, session));
   return button;
 }
 
@@ -224,14 +248,14 @@ function listingCard(venue, sessions) {
   const first = sessions[0];
   const time = element('p', 'listing-time');
   const clock = element('span', 'listing-clock');
-  const record = verifiedShow(venue, first);
+  const records = verifiedShows(venue, first);
   clock.append(element('span', 'listing-clock-text', first?.time || 'Check schedule'));
   const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
   time.append(clock, label);
   const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
   const host = element('div', 'listing-host');
   host.append(element('p', '', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed'));
-  if (record) host.append(verificationBadge(record, first));
+  if (records.length) host.append(verificationBadge(records, first));
   article.append(identity, time, host);
   if (venue.slug) {
     const link = element('a', 'listing-details listing-link', 'Venue details ›');

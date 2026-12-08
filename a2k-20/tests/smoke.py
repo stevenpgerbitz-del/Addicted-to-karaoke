@@ -20,6 +20,12 @@ venues = [
     {"id": "2", "name": "Fixture Nebraska", "slug": "fixture-nebraska", "city": "Lincoln", "state": "NE",
      "postal_code": "68508", "karaoke_schedule": [{"day": (date.today() + timedelta(days=1)).strftime("%A"), "start": "21:00"}]},
 ]
+# Explicit confirmations for the same show; preserve the legacy flyer.
+for confirmer in ("host", "venue", "company"):
+    venues[0]["schedule_verification"].append({
+        **venues[0]["schedule_verification"][0], "confirmed_by_type": confirmer,
+        "source_type": "profile_confirmation"
+    })
 venues += [
     {"id": str(i + 3), "name": f"Fixture Tonight {i:02d}", "slug": f"fixture-tonight-{i}",
      "city": "Omaha", "state": "NE", "postal_code": "68102",
@@ -44,10 +50,12 @@ try:
         assert page.locator(".verified-show").count() == 1
         assert page.locator(".listing-host > .verified-show").count() == 1
         assert page.locator(".listing-time .verified-show").count() == 0
-        assert page.locator(".verified-show").inner_text() == "Confirmed by flyer"
+        assert page.locator(".verified-show").inner_text() == "Confirmed by Addicted to Karaoke"
         page.locator(".verified-show").click()
         assert page.locator(".verification-dialog").is_visible()
         assert "official flyer" in page.locator(".verification-copy").inner_text()
+        assert page.locator(".confirmation-record h3").all_text_contents() == [
+            "Confirmed by Addicted to Karaoke", "Confirmed by host", "Confirmed by venue", "Confirmed by karaoke company"]
         page.get_by_role("button", name="Close", exact=True).click()
         assert page.get_by_role("button", name="Tonight", exact=True).get_attribute("aria-pressed") == "true"
         page.get_by_role("button", name="Show more venues").click()
@@ -75,6 +83,10 @@ try:
         assert page.locator(".listing").count() == 31
         page.get_by_role("button", name="List").click()
         assert page.locator("#listings").evaluate("(el) => el.classList.contains('list')")
+        assert page.locator(".verified-show").count() == 1
+        page.locator(".verified-show").click()
+        assert page.locator(".confirmation-record").count() == 4
+        page.get_by_role("button", name="Close", exact=True).click()
         page.locator("#state-links a", has_text="Iowa").click()
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 1
@@ -89,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 006" in page.locator(".build-info").inner_text()
+            assert "Build 007" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
