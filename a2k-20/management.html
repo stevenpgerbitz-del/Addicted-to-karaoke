@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#140d0e">
+  <title>Management portal | Addicted to Karaoke (preview)</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/pages.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-content">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/logo.jpg" width="80" height="80" alt=""></span>
+        <span><strong>Addicted to Karaoke</strong><small>Find your people. Find your stage.</small></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="find.html">Find Karaoke</a>
+        <a href="index.html#community">Community</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="main" tabindex="-1">
+    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>
+    <section class="preview-page" aria-labelledby="management-title">
+          <header class="dark-panel page-heading"><p class="eyebrow">Administration · Design preview</p><h1 id="management-title">Management Portal</h1><p class="profile-subtitle">Everything that needs you, in one place.</p></header>
+          <div class="dark-panel section management-panel" data-tab-set>
+            <nav class="section-tabs dark-tabs" aria-label="Management sections">
+              <button type="button" data-tab="management-overview" aria-pressed="true">Overview</button>
+              <button type="button" data-tab="management-approvals" aria-pressed="false">Approvals</button>
+              <button type="button" data-tab="management-venues" aria-pressed="false">Venues</button>
+              <button type="button" data-tab="management-members" aria-pressed="false">Members</button>
+              <button type="button" data-tab="management-reviews" aria-pressed="false">Reviews</button>
+              <button type="button" data-tab="management-system" aria-pressed="false">System</button>
+            </nav>
+            <section class="tab-panel" id="management-overview">
+              <h2>Needs attention</h2>
+              <div class="management-stats section"><article><strong>24</strong><span>Approvals waiting</span></article><article><strong>3</strong><span>Venues to review</span></article><article><strong>2</strong><span>Member requests</span></article><article><strong>0</strong><span>Reported reviews</span></article></div>
+              <div class="dashboard-grid section"><section class="paper"><h3>Approval queue</h3><ul class="detail-list"><li><span>Venue submissions</span><strong>24</strong></li><li><span>KJ verification</span><strong>2</strong></li></ul><button class="button" type="button" data-open-tab="management-approvals">Open approvals</button></section><section class="paper"><h3>Quick tools</h3><details class="dashboard-detail"><summary>Music Bingo Lab</summary><p>Preview of where the card printing tool will live.</p></details><details class="dashboard-detail"><summary>Badge settings</summary><p>Preview of achievement configuration.</p></details></section></div>
+            </section>
+            <section class="tab-panel" id="management-approvals" hidden><h2>Approval center</h2><p class="profile-subtitle">Illustrative submission queue. No real records or approval actions are connected.</p><div class="paper section"><ul class="detail-list"><li><span>Example Stage &amp; Grill · venue submission</span><strong>Waiting</strong></li><li><span>Example host verification</span><strong>Under review</strong></li></ul></div></section>
+            <section class="tab-panel" id="management-venues" hidden><h2>Venue management</h2><div class="paper section"><ul class="detail-list"><li><a href="venue.html">Example Stage &amp; Grill</a><strong>Published · sample</strong></li><li><span>Example Encore Lounge</span><strong>Under review</strong></li></ul></div></section>
+            <section class="tab-panel" id="management-members" hidden><h2>Member management</h2><div class="paper section"><ul class="detail-list"><li><a href="member.html">Mr Steve · sample profile</a><strong>Singer</strong></li><li><a href="host.html">Jamie · sample profile</a><strong>KJ / Host</strong></li></ul></div></section>
+            <section class="tab-panel" id="management-reviews" hidden><h2>Review moderation</h2><div class="paper section"><p>No reported reviews in this sample queue.</p></div></section>
+            <section class="tab-panel" id="management-system" hidden><h2>System maintenance</h2><p class="profile-subtitle">Founder-only tools · Preview only, no actions connected.</p><div class="dashboard-grid section"><section class="paper"><h3>Backups &amp; restore</h3><p class="secondary-text">Backup, inspect and restore workflow placement.</p></section><section class="paper"><h3>Activity history</h3><p class="secondary-text">Read-only audit history will appear here.</p></section></div></section>
+          </div>
+          <p class="preview-notice section">All counts and records are illustrative. This preview has no admin privileges or database access.</p>
+        </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <strong>Addicted to Karaoke</strong>
+      <p class="footer-tagline">Built for singers. Powered by KJs.</p>
+      <nav class="state-directory" aria-label="Karaoke listings by state">
+        <ul class="state-links" id="state-links"><li><a href="index.html?state=IN#find">Indiana</a></li><li><a href="index.html?state=IA#find">Iowa</a></li><li><a href="index.html?state=NE#find">Nebraska</a></li></ul>
+      </nav>
+      <p class="footer-preview-note">Development preview · Sample data</p>
+      <nav class="preview-navigation" aria-label="Design preview pages">
+        <p>Design preview pages</p>
+        <ul class="state-links">
+          <li><a href="index.html" data-page-link="home">Homepage</a></li>
+          <li><a href="find.html" data-page-link="find">Find Karaoke</a></li>
+          <li><a href="venue.html" data-page-link="venue">Venue page</a></li>
+          <li><a href="host.html" data-page-link="host">KJ profile</a></li>
+          <li><a href="member.html" data-page-link="member">Member dashboard</a></li>
+          <li><a href="management.html" data-page-link="management" aria-current="page">Management portal</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

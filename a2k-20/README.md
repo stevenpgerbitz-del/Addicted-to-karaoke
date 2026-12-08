@@ -36,3 +36,7 @@ Quick night filters: Tonight, Tomorrow, This weekend and Any night. The buttons 
 ## Page design previews
 
 Use the temporary Design preview pages navigation under the footer to open Homepage, Find Karaoke, Venue, KJ profile, Member dashboard and Management portal. Each is a shareable query route in the single HTML shell. All records and permissions are illustrative; no live actions are enabled. Shared section tabs are in `js/pages.js`. The logo is 80px in the header; the homepage hero uses a continuous background.
+
+## Static page preview workflow
+
+The homepage is the canonical shared shell; profile content lives in `pages/`. Run `python scripts/build-previews.py` after editing the shell or fragments to regenerate the five linked HTML previews. They work directly without homepage routing. The dedicated Find page uses the same discovery markup and module. Profile image URLs are from the supplied concept and fall back to local illustrative artwork if unavailable. The venue and KJ reviews are visible alongside the other information, as in the reference; navigation links jump to the relevant sections.

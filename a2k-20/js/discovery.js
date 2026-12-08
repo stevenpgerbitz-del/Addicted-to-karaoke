@@ -67,13 +67,14 @@ function stateFromUrl() {
 
 function renderStateDirectory() {
   const coveredStates = new Set(listings.map(listing => listing.dataset.state));
+  stateLinks.replaceChildren();
   for (const [code, name] of states) {
     stateInput.add(new Option(name, code));
     if (!coveredStates.has(code)) continue;
 
     const item = document.createElement('li');
     const link = document.createElement('a');
-    link.href = `?state=${code}#find`;
+    link.href = `index.html?state=${code}#find`;
     link.textContent = name;
     link.dataset.state = code;
     item.append(link);
@@ -116,17 +117,14 @@ function filterListings() {
 function renderRegion() {
   const state = stateFromUrl();
   const regional = state !== 'all';
-  const page = currentPreviewPage();
-  const discoveryVisible = page === 'home' || page === 'find';
+  const page = location.pathname.endsWith('/find.html') || new URLSearchParams(location.search).get('page') === 'find' ? 'find' : 'home';
   stateInput.value = state;
-  showPreviewPage(page);
-  findSection.hidden = !discoveryVisible;
-  for (const section of homeSections) section.hidden = regional || page !== 'home';
+  for (const section of homeSections) section.hidden = regional || page === 'find';
   title.hidden = regional || page === 'find';
   regionTitle.hidden = !regional && page !== 'find';
   regionTitle.textContent = regional ? `Karaoke in ${states.get(state)}` : 'Find Karaoke';
   findSection.setAttribute('aria-labelledby', regional || page === 'find' ? 'region-title' : 'find-title');
-  document.title = `${discoveryVisible && regional ? regionTitle.textContent : previewPages.get(page)} | Addicted to Karaoke (preview)`;
+  document.title = `${regional ? regionTitle.textContent : page === 'find' ? 'Find Karaoke' : 'Homepage development preview'} | Addicted to Karaoke (preview)`;
   for (const link of stateLinks.querySelectorAll('a')) {
     if (link.dataset.state === state) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');

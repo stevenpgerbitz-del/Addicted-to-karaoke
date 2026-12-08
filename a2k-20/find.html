@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#140d0e">
+  <title>Find Karaoke | Addicted to Karaoke (preview)</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="js/pages.js" defer></script>
+  <script src="js/discovery.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="top">
+    <div class="container header-content">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/logo.jpg" width="80" height="80" alt=""></span>
+        <span><strong>Addicted to Karaoke</strong><small>Find your people. Find your stage.</small></span>
+      </a>
+      <nav class="navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="find.html">Find Karaoke</a>
+        <a href="index.html#community">Community</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="main" tabindex="-1">
+    <p class="preview-notice">Development preview · Sample listings only · Not connected to live accounts or schedules</p>
+    <section class="paper section" id="find" aria-labelledby="region-title">
+      <p class="eyebrow">Tonight’s the night</p>
+      <h2 id="find-title" hidden>Find Karaoke</h2>
+      <h1 id="region-title">Find Karaoke</h1>
+      <p class="secondary-text" id="find-description">Try searching the fictional listings by city, venue, ZIP code or host.</p>
+      <form class="search-form" id="discovery-form" role="search" aria-label="Search sample karaoke listings">
+        <div class="field search-field">
+          <label for="search">Venue, city, ZIP or host</label>
+          <input id="search" name="search" type="search" placeholder="Try Ames or Lincoln">
+        </div>
+        <div class="field">
+          <label for="state">State</label>
+          <select id="state" name="state">
+            <option value="all">All states</option>
+          </select>
+        </div>
+        <button class="button" type="submit">Search</button>
+        <button class="button button-secondary" type="reset">Clear</button>
+        <div class="night-filters" role="group" aria-label="Filter by karaoke night" hidden>
+          <button type="button" data-night-filter="tonight" aria-pressed="false" aria-controls="listings">Tonight</button>
+          <button type="button" data-night-filter="tomorrow" aria-pressed="false" aria-controls="listings">Tomorrow</button>
+          <button type="button" data-night-filter="weekend" aria-pressed="false" aria-controls="listings">This weekend</button>
+          <button type="button" data-night-filter="all" aria-pressed="true" aria-controls="listings">Any night</button>
+        </div>
+      </form>
+      <noscript><p>JavaScript is disabled. All example listings are displayed below.</p></noscript>
+      <div class="results-toolbar">
+        <p class="result-status" id="result-status" role="status" aria-live="polite">3 sample listings</p>
+        <div class="view-toggle" role="group" aria-label="Result layout" hidden>
+          <button type="button" data-view="cards" aria-pressed="true" aria-controls="listings">▦ Cards</button>
+          <button type="button" data-view="list" aria-pressed="false" aria-controls="listings">☰ List</button>
+        </div>
+      </div>
+      <div class="listings" id="listings">
+        <article class="listing" data-state="IA" data-night="tonight" data-zip="50010">
+          <div class="listing-identity">
+            <h3>Example Stage &amp; Grill</h3>
+            <p>Ames, IA</p>
+          </div>
+          <p class="listing-time">8:00 PM<span>Tonight</span></p>
+          <p class="listing-host">Hosted by Jamie</p>
+          <a class="listing-details listing-link" href="venue.html">Venue details <span aria-hidden="true">›</span></a>
+        </article>
+        <article class="listing" data-state="NE" data-night="tomorrow" data-zip="68508">
+          <div class="listing-identity">
+            <h3>Example Encore Lounge</h3>
+            <p>Lincoln, NE</p>
+          </div>
+          <p class="listing-time">9:00 PM<span>Tomorrow</span></p>
+          <p class="listing-host">Hosted by Alex</p>
+          <details class="listing-details">
+            <summary>Venue details</summary>
+            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
+          </details>
+        </article>
+        <article class="listing" data-state="IN" data-night="weekend" data-zip="46204">
+          <div class="listing-identity">
+            <h3>Example Chorus Room</h3>
+            <p>Indianapolis, IN</p>
+          </div>
+          <p class="listing-time">7:00 PM<span>Weekend</span></p>
+          <p class="listing-host">Hosted by Taylor</p>
+          <details class="listing-details">
+            <summary>Venue details</summary>
+            <p>Fictional venue and schedule. Full venue pages are not connected yet.</p>
+          </details>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>No sample listings match. Try a different search or clear the filters.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <strong>Addicted to Karaoke</strong>
+      <p class="footer-tagline">Built for singers. Powered by KJs.</p>
+      <nav class="state-directory" aria-label="Karaoke listings by state">
+        <ul class="state-links" id="state-links"><li><a href="index.html?state=IN#find">Indiana</a></li><li><a href="index.html?state=IA#find">Iowa</a></li><li><a href="index.html?state=NE#find">Nebraska</a></li></ul>
+      </nav>
+      <p class="footer-preview-note">Development preview · Sample data</p>
+      <nav class="preview-navigation" aria-label="Design preview pages">
+        <p>Design preview pages</p>
+        <ul class="state-links">
+          <li><a href="index.html" data-page-link="home">Homepage</a></li>
+          <li><a href="find.html" data-page-link="find" aria-current="page">Find Karaoke</a></li>
+          <li><a href="venue.html" data-page-link="venue">Venue page</a></li>
+          <li><a href="host.html" data-page-link="host">KJ profile</a></li>
+          <li><a href="member.html" data-page-link="member">Member dashboard</a></li>
+          <li><a href="management.html" data-page-link="management">Management portal</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

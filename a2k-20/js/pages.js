@@ -1,27 +1,19 @@
 'use strict';
 
-// The prototype uses one shell and shareable page URLs, not duplicate templates.
-const previewPages = new Map([
-  ['home', 'Homepage development preview'],
-  ['find', 'Find Karaoke'],
-  ['venue', 'Venue profile'],
-  ['host', 'KJ profile'],
-  ['member', 'Member dashboard'],
-  ['management', 'Management portal']
-]);
-
-function currentPreviewPage() {
-  const page = new URLSearchParams(location.search).get('page');
-  return previewPages.has(page) ? page : 'home';
+// Old query links still resolve, but the new pages display without a router.
+const legacyPage = new URLSearchParams(location.search).get('page');
+if (['venue', 'host', 'member', 'management'].includes(legacyPage) &&
+    !location.pathname.endsWith('/' + legacyPage + '.html')) {
+  location.replace(legacyPage + '.html');
 }
 
-function showPreviewPage(page) {
-  for (const section of document.querySelectorAll('[data-preview-page]')) {
-    section.hidden = section.dataset.previewPage !== page;
-  }
-  for (const link of document.querySelectorAll('[data-page-link]')) {
-    if (link.dataset.pageLink === page) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+function initImageFallbacks() {
+  for (const img of document.querySelectorAll('img[data-fallback]')) {
+    function fallback() {
+      if (img.getAttribute('src') !== img.dataset.fallback) img.src = img.dataset.fallback;
+    }
+    img.addEventListener('error', fallback);
+    if (img.complete && img.naturalWidth === 0) fallback();
   }
 }
 
@@ -49,3 +41,5 @@ function initSectionTabs() {
 }
 
 initSectionTabs();
+
+initImageFallbacks();

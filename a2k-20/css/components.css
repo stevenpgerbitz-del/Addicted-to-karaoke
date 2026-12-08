@@ -112,11 +112,25 @@
 .preview-navigation > p { font-weight: bold; color: var(--gold); }
 .preview-navigation a[aria-current="page"] { color: var(--gold); text-decoration: underline; }
 .back-link { font-size: .875rem; margin-bottom: 14px; color: var(--muted); }
-.profile-hero { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(18px, 4vw, 36px); align-items: center; }
-.profile-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border: 1px solid var(--dark-line); border-radius: 13px; }
-.host-placeholder { display: grid; place-content: center; text-align: center; gap: 10px; background: radial-gradient(ellipse, var(--wine), var(--night)); color: var(--gold); }
-.host-placeholder span { font-size: clamp(3rem, 8vw, 5rem); }
-.host-placeholder small { font-size: .875rem; }
+.profile-hero { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: clamp(22px, 4vw, 42px); align-items: center; }
+.spotlight-photo { position: relative; height: 390px; margin: 0; overflow: hidden; background: var(--wine); border: 1px solid var(--dark-line); border-radius: 16px; }
+.spotlight-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.spotlight-photo figcaption { position: absolute; bottom: 14px; left: 14px; max-width: calc(100% - 28px); padding: 7px 11px; background: #241719e8; color: var(--cream); border-radius: 999px; font-weight: bold; font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; }
+.profile-intro h1 { margin: 12px 0; }
+.profile-bio { margin: 20px 0; font-size: 1.05rem; line-height: 1.7; }
+.profile-actions, .profile-navigation { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-navigation { margin: 16px 0; }
+.profile-navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 16px; border: 1px solid var(--dark-line); border-radius: 999px; color: var(--cream); text-decoration: none; font-weight: bold; }
+.profile-navigation a:hover { background: var(--wine); text-decoration: underline; }
+.button-light { background: var(--cream); border-color: var(--gold); color: var(--ink); }
+.button-light:hover { background: #efe3c9; }
+.score-summary { display: flex; align-items: center; gap: 12px; margin: 15px 0; }
+.score-summary > strong { font: bold 2.8rem var(--font-heading); }
+.score-summary small { color: var(--paper-muted); }
+.member-task { background: var(--cream); color: var(--ink); border: 1px solid var(--gold); border-radius: 10px; padding: 14px; margin: 12px 0; }
+.member-task p { font-size: .875rem; }
+.dark-panel .member-task p { color: var(--paper-muted); }
+.member-navigation { margin-bottom: 0; }
 .profile-subtitle { color: var(--muted); margin: 10px 0 16px; }
 .profile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 14px 0; font-size: .875rem; }
 .verified-label { color: #b7deff; font-weight: bold; }
@@ -133,9 +147,6 @@
 .related-link:hover strong { text-decoration: underline; }
 .detail-list { list-style: none; margin: 12px 0; padding: 0; }
 .detail-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-top: 1px solid var(--line); padding: 10px 0; font-size: .875rem; overflow-wrap: anywhere; }
-.large-number { font-size: 2.8rem; }
-.large-number small { font-size: 1rem; }
-.mic-rating { margin: 8px 0; color: #85232a; }
 .photo-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
 .photo-grid img, .photo-empty { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 1px solid var(--line); border-radius: 9px; }
 .photo-empty { display: grid; place-items: center; text-align: center; padding: 8px; background: #eee5d1; color: var(--paper-muted); font-size: .875rem; }
@@ -156,6 +167,6 @@
 .listing-link:hover { text-decoration: underline; }
 @media (max-width: 650px) {
   .profile-hero { grid-template-columns: 1fr; }
-  .profile-photo { max-height: 260px; }
+  .spotlight-photo { height: clamp(220px, 65vw, 320px); }
   .listings.list .listing-link { grid-column: 3; grid-row: 1 / 3; max-width: 75px; font-size: .75rem; }
 }
