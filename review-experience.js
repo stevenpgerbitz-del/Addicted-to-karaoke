@@ -218,13 +218,13 @@
   const summary=card.querySelector('summary'),avatar=summary?.querySelector('.review-avatar');
   const name=summary?.querySelector('.review-main strong');
   if(!summary||!avatar||!name)return;
+  if(!review.reviewer_id){name.after(element('span','atk-review-demo-badge',review.review_origin==='experience_guest'?'Anonymous guest':'Legacy review'));return;}
   const avatarButton=element('button','atk-review-author-avatar-button');
   avatarButton.type='button';avatarButton.setAttribute('aria-label','View profile for '+(review.display_name||'reviewer'));
   avatar.replaceWith(avatarButton);avatarButton.append(avatar);
   const nameButton=element('button','atk-review-author-name-button',review.display_name||'Guest');
   nameButton.type='button';nameButton.setAttribute('aria-label','View profile for '+(review.display_name||'reviewer'));
   name.replaceWith(nameButton);
-  if(!review.reviewer_id)nameButton.after(element('span','atk-review-demo-badge','Demo'));
   const action=event=>{event.preventDefault();event.stopPropagation();showAuthor(review)};
   avatarButton.addEventListener('click',action);nameButton.addEventListener('click',action);
  }
@@ -254,8 +254,7 @@
    const panel=document.getElementById('content');
    const intro=panel.querySelector('.heading + .muted');
    if(intro){
-    const sampleCount=rows.filter(r=>!r.reviewer_id).length;
-    intro.textContent=rows.length+' approved review'+(rows.length===1?'':'s')+(sampleCount?' · '+sampleCount+' demo sample'+(sampleCount===1?'':'s'):'');
+    intro.textContent=rows.length+' approved review'+(rows.length===1?'':'s');
    }
    const cards=panel.querySelectorAll('.review-card');
    cards.forEach((card,index)=>{if(rows[index])attachProfileAction(card,rows[index])});

@@ -1264,7 +1264,7 @@ function openVenue(id){
   featuredPhoto.alt=v.hasPhoto?('Venue photo for '+v.name):'Venue photo coming soon';
  const tagline=identity.querySelector('.tagline');tagline.textContent=v.tagline||'';tagline.hidden=!v.tagline;
  const chips=identity.querySelector('.chips');
- const genres=Array.isArray(v.genres)&&v.genres.length?v.genres:(v.genre?[v.genre]:[]);chips.replaceChildren();genres.forEach((genre)=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=a2kDecadeLabel(genre);chips.appendChild(chip)});const ratingChip=document.createElement('span');ratingChip.className='chip atk-rating-chip';ratingChip.textContent=Number.isFinite(v.rating)?`★ ${v.rating.toFixed(1)} rating`:'☆ No ratings yet';chips.appendChild(ratingChip);if(v.publication_status==='under_review'){const notice=document.createElement('span');notice.className='chip atk-review-notice-chip';notice.textContent='ⓘ Information under review';notice.setAttribute('aria-label','Venue information is under review');chips.appendChild(notice)}
+ const genres=Array.isArray(v.genres)&&v.genres.length?v.genres:(v.genre?[v.genre]:[]);chips.replaceChildren();genres.forEach((genre)=>{const chip=document.createElement('span');chip.className='chip';chip.textContent=a2kDecadeLabel(genre);chips.appendChild(chip)});const ratingChip=document.createElement('span');ratingChip.className='chip atk-rating-chip';ratingChip.textContent=Number.isFinite(v.rating)?`★ ${v.rating.toFixed(1)} ${v.ratingKind==='legacy'?'legacy rating':'venue rating'}`:'☆ No ratings yet';chips.appendChild(ratingChip);if(v.publication_status==='under_review'){const notice=document.createElement('span');notice.className='chip atk-review-notice-chip';notice.textContent='ⓘ Information under review';notice.setAttribute('aria-label','Venue information is under review');chips.appendChild(notice)}
  document.querySelector('#venue-screen .addr b').textContent=`${v.address}, ${v.city}, ${v.state||'IA'}`;
  document.querySelector('#venue-screen .addr small').textContent='Venue listing';
  const directionsButton=document.getElementById('atk-venue-directions');
@@ -1371,7 +1371,7 @@ function atkCreatePublicVenueCard(venue){
  const place=document.createElement('small');
  place.textContent=[venue.city,venue.state].filter(Boolean).join(', ')+(venue.region?' · '+venue.region:'');
  const details=document.createElement('span');
- const stars=Number.isFinite(venue.rating)?'★ '+venue.rating.toFixed(1)+' / 5':'☆ No ratings yet';
+ const stars=Number.isFinite(venue.rating)?'★ '+venue.rating.toFixed(1)+' / 5'+(venue.ratingKind==='legacy'?' · Legacy rating':' · Venue rating'):'☆ No ratings yet';
  details.textContent=stars+(venue.genre&&venue.genre!=='Other'?' · '+a2kDecadeLabel(venue.genre):'')+' · Details ›';
  copy.append(name,place,details);
  card.append(media,copy);
@@ -1389,21 +1389,19 @@ async function loadLiveVenues(){
   // A review-service problem must never prevent published venues from appearing.
   let reviews=[];
   try{
-   const rows=await supabaseRead('reviews?select=id,venue_id,review_ratings(score)&status=eq.approved');
+   const rows=await supabaseRead('rpc/atk_public_venue_review_rows?select=id,venue_id,review_origin,average_score&order=id.asc');
    if(Array.isArray(rows))reviews=rows;
   }catch(reviewError){console.warn('Published venue ratings unavailable',reviewError)}
   const averages=new Map();
   for(const review of reviews){
-   const scores=(review.review_ratings||[]).map(x=>x.score).filter(x=>typeof x==='number');
-   if(!scores.length)continue;
-   const a=averages.get(review.venue_id)||{sum:0,count:0};
-   for(const score of scores){a.sum+=score;a.count++}
-   averages.set(review.venue_id,a);
+   const score=review.average_score;if(typeof score!=='number'||score<1||score>5)continue;
+   const a=averages.get(review.venue_id)||{legacy:[],venue:[]};
+   a[review.review_origin==='legacy'?'legacy':'venue'].push(score);averages.set(review.venue_id,a);
   }
   const live=venues.map(row=>{
    const original=sampleVenues.find(v=>v.id===slugToCard[row.slug]);
    const genres=Array.isArray(row.genres)?row.genres:[];
-   const a=averages.get(row.id);
+   const a=averages.get(row.id),ratingValues=a?.venue.length?a.venue:a?.legacy||[];
    return {
     id:'db-'+row.id,databaseId:row.id,
     name:row.name,city:row.city,state:row.state||'IA',
@@ -1414,7 +1412,7 @@ async function loadLiveVenues(){
     karaokeSchedule:Array.isArray(row.karaoke_schedule)?row.karaoke_schedule:[],
     scheduleVerification:Array.isArray(row.schedule_verification)?row.schedule_verification:[],
     genres,genre:genres[0]||'Other',
-    rating:a&&a.count?a.sum/a.count:null,
+    rating:ratingValues.length?ratingValues.reduce((s,n)=>s+n,0)/ratingValues.length:null,ratingKind:a?.venue.length?'venue':'legacy',
     image:atkNoPhotoIllustration,
     hasPhoto:false
    };
@@ -1497,14 +1495,17 @@ function renderLiveReviews(rows){
  const panel=document.getElementById('content');
  const cards=rows.map(r=>{
   const ratings=new Map((r.review_ratings||[]).map(x=>[x.category,x.score]));
-  const valid=reviewCategoryOrder.map(c=>ratings.get(c)).filter(x=>typeof x==='number');
+  const legacy=!r.review_origin||r.review_origin==='legacy';
+  const categoryNames=legacy?reviewCategoryNames:{atmosphere:'Atmosphere',staff_friendliness:'Staff friendliness',menu_selection:'Food and drink selection',food_taste:'Food and drink taste',food_price:'Food and drink prices',cleanliness:'Cleanliness'};
+  const order=Object.keys(categoryNames);
+  const valid=order.map(c=>ratings.get(c)).filter(x=>typeof x==='number'&&x>=1&&x<=5);
   const average=valid.length?(valid.reduce((a,b)=>a+b,0)/valid.length).toFixed(1):'N/A';
   const name=safeReviewText(r.display_name||'Guest');
   const date=r.created_at?new Date(r.created_at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
   const comment=safeReviewText(r.comment||'No written comment.');
-  return '<details class="review-card"><summary><span class="review-avatar" aria-hidden="true">'+name.charAt(0).toUpperCase()+'</span><span class="review-main"><strong>'+name+'</strong><small>'+safeReviewText(date)+'</small><span class="review-comment">“'+comment+'”</span></span><span class="review-score"><b>'+average+(average==='N/A'?'':' / 5')+'</b><span aria-hidden="true">🎤 🎤 🎤 🎤 🎤</span></span></summary><div class="review-breakdown"><h3>Category ratings</h3>'+reviewCategoryOrder.map(c=>{const n=ratings.get(c);return '<div class="rating-row"><span>'+reviewCategoryNames[c]+'</span><span class="rating-value">'+(typeof n==='number'?reviewStars(n)+' <b>'+n+'/5</b>':'N/A')+'</span></div>';}).join('')+'<p class="muted rating-note">N/A categories are excluded from the overall average.</p></div></details>';
+  return '<details class="review-card"><summary><span class="review-avatar" aria-hidden="true">'+name.charAt(0).toUpperCase()+'</span><span class="review-main"><strong>'+name+'</strong><small>'+safeReviewText(date)+'</small><span class="review-comment">“'+comment+'”</span></span><span class="review-score"><b>'+average+(average==='N/A'?'':' / 5')+'</b><span aria-hidden="true">🎤 🎤 🎤 🎤 🎤</span></span></summary><div class="review-breakdown"><h3>'+(legacy?'Legacy experience ratings':'Venue ratings')+'</h3>'+order.map(c=>{const n=ratings.get(c);return '<div class="rating-row"><span>'+categoryNames[c]+'</span><span class="rating-value">'+(typeof n==='number'?reviewStars(n)+' <b>'+n+'/5</b>':!legacy&&!ratings.has(c)?'Skipped':'N/A')+'</span></div>';}).join('')+'<p class="muted rating-note">N/A categories are excluded from the overall average.</p></div></details>';
  }).join('');
- panel.innerHTML='<div class="heading"><h2>Venue Reviews</h2></div><p class="muted">'+rows.length+' approved demo review'+(rows.length===1?'':'s')+'</p>'+(rows.length?'<div class="review-list">'+cards+'</div>':'<p class="description">No approved reviews for this venue yet.</p>')+'<button class="direction" onclick="message(\'Sign in to write a review when accounts launch.\')">Write a Review</button>';
+ panel.innerHTML='<div class="heading"><h2>Venue Reviews</h2></div><p class="muted">'+rows.length+' approved review'+(rows.length===1?'':'s')+'</p>'+(rows.length?'<div class="review-list">'+cards+'</div>':'<p class="description">No approved reviews for this venue yet.</p>')+'<button class="direction" onclick="message(\'Sign in to write a review when accounts launch.\')">Write a Review</button>';
 }
 async function showLiveVenueReviews(){
  if(typeof window.atkLoadVenueReviewsPage==='function')return window.atkLoadVenueReviewsPage();
@@ -1519,7 +1520,7 @@ async function showLiveVenueReviews(){
   if(!venue.databaseId)throw new Error('Venue is not available from the database');
   let rows=liveReviewCache.get(venue.databaseId);
   if(!rows){
-   const query='reviews?select=id,venue_id,reviewer_id,display_name,comment,created_at,review_ratings(category,score)&status=eq.approved&venue_id=eq.'+encodeURIComponent(venue.databaseId)+'&order=created_at.desc';
+   const query='rpc/atk_public_venue_review_rows?p_venue_id='+encodeURIComponent(venue.databaseId)+'&order=created_at.desc';
    rows=await supabaseRead(query);
    if(!Array.isArray(rows))throw new Error('Unexpected review response');
    liveReviewCache.set(venue.databaseId,rows);
@@ -4049,7 +4050,7 @@ async function atkVenuePhotosRender(){
  }catch(error){status.textContent='Could not load venue photos: '+(error.message||'Please try again.')}
 }
 
-const SITE_BUILD_VERSION="2026.11.20-353";document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=SITE_BUILD_VERSION});</script><script src="approval-center.js?v=183"></script><script src="venue-phone.js?v=130"></script><script src="venue-management-v2.js?v=323"></script><script src="venue-photos-v2.js?v=149"></script><script src="user-management-v2.js?v=335"></script><script src="a2k-management-kj-verification.js?v=334"></script><script src="founding-tester-vintage-confirm.js?v=319"></script><script src="review-experience.js?v=321"></script><script src="review-privileges-management.js?v=140"></script><script src="member-session-notices.js?v=319"></script><script src="review-notification-center.js?v=177"></script><script src="review-reporting.js?v=142"></script><script src="review-management-v3.js?v=experience011"></script><script src="venue-review-filters.js?v=148"></script><script src="venue-claims.js?v=320"></script><script src="venue-claim-admin.js?v=320"></script><script src="venue-claim-notifications.js?v=320"></script><script src="venue-team.js?v=159"></script><script src="venue-owner-dashboard.js?v=159"></script><script src="google-direct-signin.js?v=188"></script><script src="profile-my-reviews.js?v=180"></script><script src="home-option-b.js?v=325"></script><script src="guest-venue-submit.js?v=183"></script><script src="founder-test-reset.js?v=189"></script><script src="kj-host-ratings.js?v=343"></script><script src="special-events.js?v=247"></script>
+const SITE_BUILD_VERSION="2026.12.09-354";document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=SITE_BUILD_VERSION});</script><script src="approval-center.js?v=183"></script><script src="venue-phone.js?v=130"></script><script src="venue-management-v2.js?v=323"></script><script src="venue-photos-v2.js?v=149"></script><script src="user-management-v2.js?v=335"></script><script src="a2k-management-kj-verification.js?v=334"></script><script src="founding-tester-vintage-confirm.js?v=319"></script><script src="review-experience.js?v=experience014"></script><script src="review-privileges-management.js?v=140"></script><script src="member-session-notices.js?v=319"></script><script src="review-notification-center.js?v=177"></script><script src="review-reporting.js?v=142"></script><script src="review-management-v3.js?v=experience011"></script><script src="venue-review-filters.js?v=148"></script><script src="venue-claims.js?v=320"></script><script src="venue-claim-admin.js?v=320"></script><script src="venue-claim-notifications.js?v=320"></script><script src="venue-team.js?v=159"></script><script src="venue-owner-dashboard.js?v=159"></script><script src="google-direct-signin.js?v=188"></script><script src="profile-my-reviews.js?v=180"></script><script src="home-option-b.js?v=325"></script><script src="guest-venue-submit.js?v=183"></script><script src="founder-test-reset.js?v=189"></script><script src="kj-host-ratings.js?v=343"></script><script src="special-events.js?v=247"></script>
 <script src="a2k-verified-badge.js?v=1"></script><script src="special-events-approval.js?v=198"></script><script src="kj-host-profile.js?v=342"></script><dialog id="atk-suggest-venue-dialog" aria-labelledby="atk-suggest-venue-title">
  <form id="atk-suggest-venue-form" class="atk-suggest-venue-form">
   <div class="atk-suggest-venue-body">
