@@ -45,6 +45,19 @@ try:
         page.route("**/rest/v1/karaoke_special_events?*", lambda route: route.fulfill(json=[]))
         page.route("**/rest/v1/rpc/atk_home_community_counts", lambda route: route.fulfill(json=[{"members": 10, "reviews": 1, "venues": 2}]))
         page.goto(base)
+        assert page.locator("#hero-title").is_visible()
+        assert page.locator("#discovery-form").count() == 0
+        assert page.locator("#activity-title").count() == 0
+        assert page.locator("#reviews-title").count() == 0
+        assert page.locator("a[href='/review/']").is_visible()
+        assert page.locator("a[href='/marketing/']").is_visible()
+        page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
+        assert page.locator("#live-venue-count").inner_text() == "31"
+        assert page.locator("#live-review-count").inner_text() == "1"
+        page.goto(base + "index.html?state=IA#find")
+        page.wait_for_url("**/find.html?state=IA#find")
+        assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
+        page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
         assert page.locator(".verified-show").count() == 1
@@ -68,9 +81,6 @@ try:
         page.get_by_role("button", name="Clear").click()
         assert page.locator(".listing").count() == 6
         assert page.locator("#state-links a").all_text_contents() == ["Iowa", "Nebraska"]
-        assert page.locator("#live-venue-count").inner_text() == "31"
-        page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
-        assert page.locator("#live-review-count").inner_text() == "1"
         page.get_by_role("button", name="Tonight", exact=True).click()
         assert page.locator(".listing").count() == 24
         assert page.locator(".listing").first.get_attribute("data-state") == "IA"
@@ -101,7 +111,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 016" in page.locator(".build-info").inner_text()
+            assert "Build 018" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -134,7 +144,7 @@ try:
                     "date": date.today().isoformat(), "checked_at": date.today().isoformat()}]}
         page.unroute("**/rest/v1/karaoke_special_events?*")
         page.route("**/rest/v1/karaoke_special_events?*", lambda route: route.fulfill(json=[event]))
-        page.goto(base)
+        page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert "Special event" in page.locator(".listing").first.locator(".listing-date").inner_text()
         assert page.locator(".listing").first.locator(".verified-show").count() == 1
@@ -152,7 +162,7 @@ try:
         venues[3].update(latitude=43.0, longitude=-93.0)
         page.context.grant_permissions(["geolocation"], origin=base.rstrip("/"))
         page.context.set_geolocation({"latitude": 42.0, "longitude": -93.0, "accuracy": 20})
-        page.goto(base)
+        page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing-distance").count() == 0
         assert page.locator("#nearby-radius").is_disabled()

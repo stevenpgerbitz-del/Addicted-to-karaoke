@@ -1,0 +1,4 @@
+/* Homepage-only spacing; shared site components remain unchanged. */
+.home-resources { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 24px; }
+.home-resources a { display:inline-flex; align-items:center; min-height:44px; text-underline-offset:3px; }
+@media(max-width:650px){ .hero .stage { display:none; } .hero-copy { padding:24px; } .hero-copy .button { width:100%; } }

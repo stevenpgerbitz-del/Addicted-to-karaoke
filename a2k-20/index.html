@@ -8,10 +8,10 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css?build=016">
+  <link rel="stylesheet" href="css/home.css?build=018">
   <script src="js/pages.js" defer></script>
-  <script src="js/public-data.js?build=009" defer></script>
-  <script src="js/show-data.js?build=010" defer></script>
-  <script src="js/discovery.js?build=010" defer></script>
+  <script src="js/public-data.js?build=018" defer></script>
+  <script src="js/home.js?build=018" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -29,108 +29,30 @@
     </div>
   </header>
   <main class="container" id="main" tabindex="-1">
-    <p class="preview-notice">Development preview · Live public venue directory · Other features are examples</p>
+    <p class="preview-notice">Development preview · Live public directory and community totals</p>
     <section data-home-only class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">Built for singers. Powered by hosts.</p>
         <h1 id="hero-title">Good nights start with a microphone.</h1>
-        <p>Find karaoke near you, discover your next favorite venue, and meet the people who make every night worth singing about.</p>
+        <p>Find karaoke near you, discover your next favorite venue, and meet the hosts who make it happen.</p>
         <a class="button" href="find.html">Find karaoke <span aria-hidden="true">→</span></a>
       </div>
       <div class="stage">
         <img src="assets/logo.jpg" width="340" height="340" alt="Addicted to Karaoke vintage microphone and heart logo" fetchpriority="high">
-        <p class="stage-caption">Every voice belongs here</p>
+        
       </div>
-    </section>
-    <section class="paper section" id="find" aria-labelledby="find-title">
-      <p class="eyebrow">Tonight’s the night</p>
-      <h2 id="find-title">Find Karaoke</h2>
-      <h1 id="region-title" hidden></h1>
-      <p class="secondary-text" id="find-description">Search published karaoke venues by city, venue, ZIP code or host.</p>
-      <form class="search-form" id="discovery-form" role="search" aria-label="Search public karaoke listings">
-        <div class="field search-field">
-          <label for="search">Venue, city, ZIP or host</label>
-          <input id="search" name="search" type="search" placeholder="Try Ames or Lincoln">
-        </div>
-        <div class="field">
-          <label for="state">State</label>
-          <select id="state" name="state">
-            <option value="all">All states</option>
-          </select>
-        </div>
-        <button class="button" type="submit">Search</button>
-        <button class="button button-secondary" type="reset">Clear</button>
-        <div class="nearby-controls" id="nearby-controls" role="group" aria-label="Nearby karaoke" hidden>
-          <button class="button" id="nearby-button" type="button" aria-controls="listings" aria-pressed="false">Use my location</button>
-          <div class="field">
-            <label for="nearby-radius">Distance</label>
-            <select id="nearby-radius" name="radius" disabled>
-              <option value="5">5 miles</option>
-              <option value="10">10 miles</option>
-              <option value="25" selected>25 miles</option>
-              <option value="50">50 miles</option>
-            </select>
-          </div>
-          <p id="nearby-status" class="secondary-text" role="status" aria-live="polite">Find karaoke near you. Your location stays in this page.</p>
-        </div>
-        <div class="night-filters" role="group" aria-label="Filter by karaoke night" hidden>
-          <button type="button" data-night-filter="tonight" aria-pressed="true" aria-controls="listings">Tonight</button>
-          <button type="button" data-night-filter="tomorrow" aria-pressed="false" aria-controls="listings">Tomorrow</button>
-          <button type="button" data-night-filter="weekend" aria-pressed="false" aria-controls="listings">This weekend</button>
-          <button type="button" data-night-filter="all" aria-pressed="false" aria-controls="listings">Any night</button>
-        </div>
-      </form>
-      <noscript><p>Enable JavaScript to load the public venue directory.</p></noscript>
-      <div class="results-toolbar">
-        <p class="result-status" id="result-status" role="status" aria-live="polite">Loading published venues…</p>
-        <div class="view-toggle" role="group" aria-label="Result layout" hidden>
-          <button type="button" data-view="cards" aria-pressed="true" aria-controls="listings">▦ Cards</button>
-          <button type="button" data-view="list" aria-pressed="false" aria-controls="listings">☰ List</button>
-        </div>
-      </div>
-      <div class="listings" id="listings" hidden></div>
-      <p class="empty-state" id="empty-state" hidden></p>
-      <button class="button button-secondary" id="more-results" type="button" hidden>Show more venues</button>
-      <p class="secondary-text" id="date-note"></p>
     </section>
     <section data-home-only class="community section" id="community" aria-labelledby="community-title">
-      <div><p class="eyebrow">Our community</p><h2 id="community-title">One song at a time.</h2><p>Built for singers, powered by hosts, and bringing the karaoke community together.</p></div>
+      <div><h2 id="community-title">Our community</h2><p>Built for singers, powered by KJs, and bringing the karaoke community together.</p></div>
       <dl class="stats" aria-label="Live community statistics">
         <div><dt>Venues</dt><dd id="live-venue-count">—</dd></div>
         <div><dt>States</dt><dd id="live-state-count">—</dd></div>
         <div><dt>Members</dt><dd id="live-member-count">—</dd></div>
         <div><dt>Reviews</dt><dd id="live-review-count">—</dd></div>
       </dl>
-      <p class="stats-note">Live community totals. Reviews and member profiles are still being connected.</p>
+      
     </section>
-    <div data-home-only class="community-grid section">
-      <section class="paper" aria-labelledby="reviews-title">
-        <p class="eyebrow">Real nights. Real reviews.</p>
-        <h2 id="reviews-title">From the community</h2>
-        <article class="review"><p class="rating">5 / 5 microphones</p><h3>“The host made everyone feel welcome.”</h3><p class="secondary-text">Illustrative review · Venue experience</p></article>
-        <article class="review"><p class="rating">4 / 5 microphones</p><h3>“Fair rotation and great sound.”</h3><p class="secondary-text">Illustrative review · Host experience</p></article>
-      </section>
-      <section class="paper" aria-labelledby="activity-title">
-        <p class="eyebrow">Around the community</p>
-        <h2 id="activity-title">Recent activity</h2>
-        <ul class="activity-list">
-          <li>Example: A singer shares a venue review.</li>
-          <li>Example: A member submits a karaoke night.</li>
-          <li>Example: A host receives verification.</li>
-        </ul>
-        <p class="secondary-text">Illustrative activity, not live member records.</p>
-      </section>
-    </div>
-    <section data-home-only class="dark-panel section" aria-labelledby="roles-title">
-      <p class="eyebrow">Everyone has a part to play</p>
-      <h2 id="roles-title">More than a night out.</h2>
-      <div class="role-grid">
-        <article><h3>For singers</h3><p>Find your next stage, save songs and share your experiences.</p></article>
-        <article><h3>For hosts</h3><p>Showcase your hosting style and connect your shows with singers.</p></article>
-        <article><h3>For venues</h3><p>Share your karaoke schedule and welcome new regulars.</p></article>
-      </div>
-    </section>
-
+    <nav class="home-resources section" aria-label="Community resources"><a href="/review/">Leave a review</a><a href="/marketing/">Marketing Materials</a></nav>
   </main>
   <footer class="site-footer">
     <div class="container">
@@ -152,7 +74,7 @@
           <li><a href="management.html" data-page-link="management">Management portal</a></li>
         </ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 017 · <time datetime="2026-12-09">December 9, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 018 · <time datetime="2026-12-09">December 9, 2026</time></p>
     </div>
   </footer>
 </body>

@@ -54,7 +54,7 @@ function renderPublicStateLinks(venues) {
     if (!covered.has(code)) continue;
     const li = document.createElement('li');
     const link = document.createElement('a');
-    link.href = 'index.html?state=' + code + '#find';
+    link.href = 'find.html?state=' + code + '#find';
     link.textContent = name;
     if (code === selected) link.setAttribute('aria-current', 'page');
     li.append(link);
