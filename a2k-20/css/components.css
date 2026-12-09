@@ -221,3 +221,13 @@
 #venue-amenities .feature-grid:empty { display: none; }
 #venue-amenity-note:empty { display: none; }
 @media (max-width: 800px) { .venue-profile-columns { grid-template-columns: 1fr; } }
+
+/* Build 012 — compact karaoke week card. */
+.venue-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin:14px 0 10px; justify-items:center; }
+.venue-week-day { display:grid; place-items:center; width:100%; max-width:42px; aspect-ratio:1; padding:0; border:1px solid #c9c5bb; border-radius:50%; background:#e8e5dc; color:#605d57; font:700 clamp(.68rem,1.25vw,.9rem)/1 var(--font-body); }
+.venue-week-day:disabled { cursor:default; opacity:1; }
+.venue-week-day.has-karaoke { border:2px solid var(--red); color:white; background:var(--red); cursor:pointer; }
+.venue-week-day.has-karaoke:hover { background:var(--red-hover); }
+.venue-week-day:focus-visible, .venue-week-link:focus-visible, .venue-show:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
+.venue-week-link { border:0; padding:4px 0; color:var(--red); background:transparent; font:700 .875rem/1.4 var(--font-body); cursor:pointer; min-height:44px; }
+.venue-week-link:hover { text-decoration:underline; }

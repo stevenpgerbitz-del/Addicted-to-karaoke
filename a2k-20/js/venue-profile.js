@@ -54,6 +54,42 @@
     status.hidden = true;
     get('venue-content').hidden = false;
   }
+
+  // Sunday–Saturday in the visitor's calendar, matching the existing weekly schedule convention.
+  // Only a dated event's own local calendar date can light up a special-event day.
+  function weekTargets(sessions, today) {
+    const start = new Date(today + 'T12:00:00Z');
+    start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+    return weekdays.map((day,i) => {
+      const date = new Date(start);
+      date.setUTCDate(start.getUTCDate()+i);
+      const key = date.toISOString().slice(0,10);
+      return sessions.find(s=>s.special && s.key===key) ||
+        sessions.find(s=>!s.special && s.day===day) || null;
+    });
+  }
+
+  function renderWeek(sessions, items, failed) {
+    const card = get('venue-karaoke-nights');
+    const targets = weekTargets(sessions,dayKey(new Date()));
+    const buttons = [...get('venue-week').querySelectorAll('button')];
+    buttons.forEach((button,i)=>{
+      const target=targets[i];
+      button.disabled=!target;
+      button.classList.toggle('has-karaoke',Boolean(target));
+      button.setAttribute('aria-label',weekdays[i]+(target?' — Karaoke scheduled; view schedule':failed?' — Schedule incomplete':' — No karaoke listed'));
+      button.onclick=target?()=>{
+        get('venue-tab-schedule').click();
+        const item=items.get(target);
+        if(item){item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});}
+      }:null;
+    });
+    const note=get('venue-week-note');
+    note.textContent=failed?'Special events temporarily unavailable.':'';
+    note.hidden=!failed;
+    card.setAttribute('aria-busy','false');
+  }
+
   async function loadShows(v) {
     let events = [], failed = false;
     try {
@@ -65,8 +101,11 @@
     const sessions = venueSessions(v,'all',events);
     const exactEvents = new Set(sessions.filter(s=>s.special).map(s=>s.key+'|'+s.start));
     const visible = sessions.filter(s=>s.special || !exactEvents.has(s.key+'|'+s.start));
+    const items = new Map();
     for (const s of visible) {
       const item = element('article','venue-show');
+      item.tabIndex = -1;
+      items.set(s,item);
       const event = s.special ? events.find(e=>e.id===s.eventId) : null;
       const date = new Date(s.key+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
       item.append(element('h3','',s.special ? (text(event?.title)||'Special event') : 'Every '+s.day),
@@ -76,6 +115,7 @@
       if (records.length) item.append(verificationBadge(records,s));
       container.append(item);
     }
+    renderWeek(visible,items,failed);
     if (!visible.length) container.append(element('p','secondary-text',failed?'Special events temporarily unavailable.':'No karaoke dates listed yet.'));
     else if (failed) container.append(element('p','secondary-text','Special events temporarily unavailable.'));
   }

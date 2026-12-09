@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 011" in page.locator(".build-info").inner_text()
+            assert "Build 012" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -193,6 +193,14 @@ try:
         assert page.locator("#venue-about").is_visible()
         assert not page.locator("#venue-schedule").is_visible()
         assert page.locator("aside #venue-amenities").is_visible()
+        page.locator("#venue-karaoke-nights[aria-busy=false]").wait_for()
+        assert page.locator(".venue-week-day").all_text_contents() == ["S","M","T","W","TH","F","SA"]
+        assert page.locator(".venue-week-day.has-karaoke").count() == 1
+        page.locator(".venue-week-day.has-karaoke").click()
+        assert page.locator("#venue-schedule").is_visible()
+        page.get_by_role("tab", name="About", exact=True).click()
+        page.get_by_role("button", name="View schedule ›", exact=True).click()
+        assert page.locator("#venue-schedule").is_visible()
         for label, panel in [("Schedule", "venue-schedule"), ("Photos", "venue-photos"), ("Reviews", "venue-reviews"), ("About", "venue-about")]:
             page.get_by_role("tab", name=label, exact=True).click()
             assert page.locator("#" + panel).is_visible()
