@@ -1,12 +1,12 @@
 # Secure review submission — implementation gate (2026-12-09)
-Status: design and browser-side contract implemented in Build 006. Not a deployed endpoint or database migration.
+Status: browser-side contract implemented in Build 006; private foundation applied in Build 008. No deployed intake endpoint.
 
 ## Audit and rationale
 - Existing public.reviews is the canonical venue review anchor with moderation, reports, audit and one active review per member/venue. review_ratings only permits seven legacy keys. submit_venue_review requires a verified member, enforces rate limits and can auto-approve; do not reuse it for guest or new ten-question intake.
 - Existing kj_reviews requires an authenticated reviewer, verified enabled host and linked venue; its schema differs and moderation is founder-only. Do not insert a second copy of an experience there.
 - Public and management readers aggregate legacy review_ratings without scope distinction. Old null reviewer_id also conflates demo/deleted author/guest in UI. No anonymous live inserts until these readers and moderation are compatible.
 
-## Proposed canonical model (not yet applied)
+## Canonical model (foundation applied; integration pending)
 Keep one public.reviews ID and moderation state for each experience. Add explicit version/origin (legacy, experience guest, experience member; preserve deleted-member provenance) and companion one-to-one protected experience metadata for visit date, role, reported host and separately resolved host/company IDs plus affiliation snapshot. Preserve raw reported host as unverified until matched by trusted directory/moderator; no guess from business name or schedule. Store ten allowed category answers with explicit version, scope derived server-side, N/A excluded from numeric averages. Do not copy into kj_reviews. Company aggregates its historically attributed host reviews only. Old records remain visibly legacy and unmodified. Do not infer new categories from old ones. Update existing approval/reporting and both public reader generations before enabling new rows; unresolved host scores never assigned to a random host. Existing member/venue uniqueness stays until Founder approves a per-visit change.
 
 ## Intake security
@@ -19,3 +19,5 @@ Use server-side Edge Function with explicit verification for member JWTs (never 
 4. Test actual pending submissions in isolated environment, moderation, public views, mobile QR, and no anonymous direct writes. No printed QR distribution until launch readiness confirmed.
 
 References: https://supabase.com/docs/guides/functions/auth ; https://supabase.com/docs/guides/functions/secrets ; https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
+
+Build 008 implementation: private normalized answers and visit metadata created; parent review origin immutable. No company table found; company IDs/snapshots deferred until canonical model exists. Publication gate is intentionally fail-closed; do not lift it until scoped readers and moderation are implemented and tested. No direct API role permissions on the new tables. Review origin alone is not proof of verified host identity. At least one numeric rating and valid current visit date must be enforced by the future transactional intake.
