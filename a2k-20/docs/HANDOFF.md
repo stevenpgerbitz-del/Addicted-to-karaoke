@@ -153,3 +153,7 @@ Founder approved compact right-sidebar card below Venue Details, above Amenities
 ### Build 013 — hero rating visual test (2026-12-09)
 
 Founder asked to see community rating in venue hero for looks. Added opt-in, explicitly labeled sample 4.5/5 with five gold microphone icons (last half-filled), below city/state. Only Chuck's exact slug with rating-preview=1 displays this sample. Normal links and other venues never display fictitious scores; actual reviews/category averages remain unchanged. No real overall rating calculation chosen yet, no DB writes, no fake review count, no photo changes, no removal of eyebrow or hero buttons in this pass. All six footers 013; profile JS and CSS cache bust. JS syntax passed, browser fixture extended but not executed. Preview link: venue.html?slug=chucks-italian-restaurant-des-moines&rating-preview=1&build=013. Remove demo once design approved and agree real overall rating aggregation separately. Production root untouched.
+
+### Build 014 — minimal hero rating preview (2026-12-09)
+
+Founder requested removing verbose sample text. Hero test now displays gold microphones, 4.5/5 and a compact inline Demo label; remains opt-in on Chuck's rating-preview=1 only, not a real rating. No CSS, JS, DB or production root changes. Six page footers incremented to 014; fixture assertion updated, browser test not run. No other design changes.

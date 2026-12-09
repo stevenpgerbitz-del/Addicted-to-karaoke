@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 013" in page.locator(".build-info").inner_text()
+            assert "Build 014" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -220,7 +220,7 @@ try:
         page.goto(base + "venue.html?slug=chucks-italian-restaurant-des-moines&rating-preview=1")
         page.locator("#venue-content").wait_for()
         assert page.locator("#hero-rating-preview").is_visible()
-        assert "Sample rating" in page.locator("#hero-rating-preview").inner_text()
+        assert "Demo" in page.locator("#hero-rating-preview").inner_text()
         page.goto(base + "venue.html?slug=chucks-italian-restaurant-des-moines")
         page.locator("#venue-content").wait_for()
         assert not page.locator("#hero-rating-preview").is_visible()
