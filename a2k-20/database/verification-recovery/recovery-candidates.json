@@ -1,0 +1,167 @@
+{
+  "reviewed_on": "2026-12-08",
+  "basis": "Existing documented source notes; original screenshots and messages not independently reopened. Recheck current details before applying.",
+  "candidates": [
+    {
+      "event_id": "34a769f9-49ca-49ea-92df-6330bf7bd43f",
+      "evidence_digest": "2b5b473b0c3dbd447db9b01fa6c82a22",
+      "source_type": "flyer",
+      "checked_at": "2026-12-08",
+      "name": "Vickie's"
+    },
+    {
+      "event_id": "52688d7e-f4cf-4687-a988-9af812b633f6",
+      "evidence_digest": "409e404e35538c0922526ad1917d072a",
+      "source_type": "official_schedule",
+      "checked_at": "2026-11-25",
+      "name": "Chuck's Dec 10"
+    },
+    {
+      "event_id": "05b0b927-1ae6-41dc-a101-641ff3389475",
+      "evidence_digest": "acc5b99021637d6d46aefa06a3efdcff",
+      "source_type": "email",
+      "checked_at": "2026-11-28",
+      "name": "Pekomy Pub"
+    },
+    {
+      "event_id": "4838c697-67f4-4e64-8d49-78003453b123",
+      "evidence_digest": "902628f171d6caf83ff607dc2e2f569d",
+      "source_type": "official_schedule",
+      "checked_at": "2026-11-27",
+      "name": "Ducktail"
+    },
+    {
+      "event_id": "1cf8dca0-2bf1-4b1c-b5d5-bbd294039db9",
+      "evidence_digest": "c6a6c61f49f9f50afd3b6609cba01cf8",
+      "source_type": "flyer",
+      "checked_at": "2026-12-07",
+      "name": "Heroics"
+    },
+    {
+      "event_id": "21449d68-5c76-4da8-a777-02dea22db9da",
+      "evidence_digest": "5ad0a5a574afd4f2ee0152204cdbf964",
+      "source_type": "direct_reply",
+      "checked_at": "2026-11-28",
+      "name": "Lucky Lulu's"
+    },
+    {
+      "event_id": "d2627145-0e1b-4f45-8f33-5aead9be94e9",
+      "evidence_digest": "3a5a470b5bf484764dce7ffb96b552bc",
+      "source_type": "flyer",
+      "checked_at": "2026-12-08",
+      "name": "Sips on Main"
+    },
+    {
+      "event_id": "f3164bc6-89dc-4e0e-8664-39751f8ebc90",
+      "evidence_digest": "9fa2d289e6bde3f5accfd493c443faf1",
+      "source_type": "flyer",
+      "checked_at": "2026-11-28",
+      "name": "AC's"
+    },
+    {
+      "event_id": "e2458b58-4563-4542-9d47-145efd1e58ff",
+      "evidence_digest": "35b0d01b6ab0737531bb27240ffc40ee",
+      "source_type": "direct_reply",
+      "checked_at": "2026-11-25",
+      "name": "Royal Mile"
+    },
+    {
+      "event_id": "d9cea62e-aaab-47c7-8e03-c91a06a59b07",
+      "evidence_digest": "27009eaf7796b824be97b70d63faba7e",
+      "source_type": "official_schedule",
+      "checked_at": "2026-11-28",
+      "name": "Sweet Melissa's"
+    },
+    {
+      "event_id": "d0be654f-8da6-4848-b31d-dee24ff2d672",
+      "evidence_digest": "7ca2763d536d1907153bc4555a50146f",
+      "source_type": "flyer",
+      "checked_at": "2026-12-04",
+      "name": "Flights of Fancy"
+    },
+    {
+      "event_id": "593ca9ee-442f-429e-85f6-9e03fcfaab8a",
+      "evidence_digest": "47e55fddedcdc84cf1b05362cb9011c8",
+      "source_type": "official_schedule",
+      "checked_at": "2026-11-25",
+      "name": "Chuck's Dec 17"
+    },
+    {
+      "event_id": "6b58f8e2-1bf1-4531-a98f-cdc0d76eb8e0",
+      "evidence_digest": "4bf8cfc30ffb63afdc8af32124bdb943",
+      "source_type": "flyer",
+      "checked_at": "2026-12-04",
+      "name": "Kingston Lanes"
+    },
+    {
+      "event_id": "5ef65b7a-598a-46de-a5e3-3a00a3fb5e13",
+      "evidence_digest": "14a8a6c5ea68d3d421b895d7f8758ca6",
+      "source_type": "direct_reply",
+      "checked_at": "2026-11-25",
+      "name": "515 Brewing"
+    },
+    {
+      "event_id": "5737334d-dd06-4ff4-879f-30117ff73dcc",
+      "evidence_digest": "805deb74aae652e1897e347a3920079f",
+      "source_type": "flyer",
+      "checked_at": "2026-12-05",
+      "name": "Open Range"
+    },
+    {
+      "event_id": "47e18b62-b3c0-48d3-97fa-29b04a9c2699",
+      "evidence_digest": "757421a65ee9f7474fc19132734f3c28",
+      "source_type": "flyer",
+      "checked_at": "2026-12-08",
+      "name": "Billy O's"
+    },
+    {
+      "event_id": "e7789abc-7f31-4e8c-b03e-9d1ab205e65d",
+      "evidence_digest": "009307e7a25f1a69c70ae0b870ea8ffb",
+      "source_type": "email",
+      "checked_at": "2026-12-03",
+      "name": "Triple B's"
+    },
+    {
+      "event_id": "a3ad95a6-10a7-4b4a-91c7-70c59a630241",
+      "evidence_digest": "e859401c8ccd71e764c9bd2c57d5a988",
+      "source_type": "official_schedule",
+      "checked_at": "2026-12-05",
+      "name": "Time Out"
+    }
+  ],
+  "held": [
+    {
+      "venue": "Elray's Live & Dive",
+      "dates": [
+        "2026-12-09",
+        "2026-12-16"
+      ],
+      "reason": "Calendar note confirms dates but does not state the stored start time; check original calendar."
+    },
+    {
+      "venue": "Hawk Heaven Tavern",
+      "dates": [
+        "2026-12-10",
+        "2026-12-17",
+        "2027-01-07",
+        "2027-01-14",
+        "2027-01-21"
+      ],
+      "reason": "Dates are documented, but hours are carried forward from Dec 3. Verify contest hours."
+    },
+    {
+      "venue": "La Bonita Mexican Grill & Cantina",
+      "dates": [
+        "2026-12-18"
+      ],
+      "reason": "Flyer note lacks date/hours; inspect original."
+    },
+    {
+      "venue": "Hometown Café",
+      "dates": [
+        "2026-12-19"
+      ],
+      "reason": "Flyer year inferred and official source identity not established; confirm current flyer."
+    }
+  ]
+}
