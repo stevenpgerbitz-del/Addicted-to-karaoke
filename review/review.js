@@ -19,14 +19,10 @@ const mic='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curre
 function paint(){for(const b of document.querySelectorAll('[data-rating]')){const selected=b.dataset.value==='na'?draft.ratings[b.dataset.rating]===null:draft.ratings[b.dataset.rating]===Number(b.dataset.value);b.setAttribute('aria-pressed',String(selected))}}
 function renderRatings(){for(const [k,q] of questions){const f=make('fieldset'),l=make('legend',q),g=make('div');g.className='rating-row';f.append(l,g);for(const val of [1,2,3,4,5,'na']){const b=make('button');b.type='button';b.dataset.rating=k;b.dataset.value=val;b.setAttribute('aria-label',val==='na'?'Not applicable':val+' out of 5');if(val==='na')b.textContent='N/A';else{b.innerHTML=mic;b.append(make('span',val))}b.addEventListener('click',()=>{draft.ratings[k]=val==='na'?null:val;save();paint()});g.append(b)}$('questions').append(f)}$('comment').value=draft.comment||'';paint()}
 function finish(){
- const r=validScores(draft.ratings),answers=ratingSummary(draft.ratings),n=Object.keys(r).length,na=answers.filter(x=>x.answer==='N/A').length;
  $('summary').textContent=label(chosen);$('summary-date').textContent=draft.date;
  $('summary-host').textContent=draft.host||'Not sure';
  $('summary-role').textContent=({singer:'I sang',spectator:'I watched',both:'I sang and watched'})[draft.role]||'Not specified';
- $('summary-count').textContent=n+' of '+questions.length+' rated'+(na?' · '+na+' N/A':'');
- const list=$('summary-ratings');list.replaceChildren();
- for(const a of answers)list.append(make('dt',a.question),make('dd',a.answer));
- $('summary-comment').textContent=draft.comment.trim();$('summary-comment-wrap').hidden=!draft.comment.trim();
+ $('summary-count').textContent=completionSummary(draft.ratings);
  $('submit-status').textContent='Submission and accounts are not connected in this testing preview.';
  go(4)
 }

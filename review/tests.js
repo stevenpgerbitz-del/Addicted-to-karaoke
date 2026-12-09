@@ -93,3 +93,11 @@ assert(rejects({ratings:{atmosphere:5,kj_host:5}}),'reject legacy/unknown rating
 assert(rejects({comment:'short'}),'reject short comment');
 assert(rejects({comment:'x'.repeat(1501)}),'reject long comment');
 console.log('18 submission contract assertions passed');
+
+// Count explicit N/A as completed, never as a numeric rating.
+function completionSummary(r){const clean=draftRatings(r),total=Object.keys(clean).length;return total+' of '+questions.length+' questions completed'}
+
+assert(completionSummary({atmosphere:5,food_price:null})==='2 of 10 questions completed','completed includes explicit N/A');
+assert(completionSummary({atmosphere:0,unknown:4})==='0 of 10 questions completed','invalid answers excluded');
+assert(completionSummary(Object.fromEntries(questions.map(([k])=>[k,5])))==='10 of 10 questions completed','all completed');
+console.log('3 completion summary checks passed');

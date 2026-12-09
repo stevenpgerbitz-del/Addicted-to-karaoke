@@ -52,3 +52,6 @@ function validateExperienceRequest(input,today=localDate()){
 function experienceRequest(draft,venueId,today=localDate()){
  return validateExperienceRequest({version:1,venue_id:venueId,attended_on:draft.date,reported_host:draft.hostUnknown?null:draft.host,experience_role:draft.role||null,ratings:draft.ratings,comment:draft.comment},today)
 }
+
+// Count explicit N/A as completed, never as a numeric rating.
+function completionSummary(r){const clean=draftRatings(r),total=Object.keys(clean).length;return total+' of '+questions.length+' questions completed'}
