@@ -210,3 +210,14 @@
 #venue-contact a { color: inherit; overflow-wrap: anywhere; }
 #venue-contact li > :last-child { min-width: 0; text-align: right; }
 #venue-description { white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Build 011 — venue tab layout, balanced desktop columns. */
+.venue-tabs { margin: 18px 0 0; }
+.venue-tabs button { font: inherit; font-weight: bold; background: var(--panel); color: var(--cream); border: 1px solid var(--dark-line); border-radius: 999px; padding: 9px 16px; min-height: 44px; cursor: pointer; }
+.venue-tabs button[aria-selected="true"] { background: var(--red); color: white; border-color: var(--red); }
+.venue-tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.venue-profile-columns { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.venue-tab-panel[hidden] { display: none; }
+#venue-amenities .feature-grid:empty { display: none; }
+#venue-amenity-note:empty { display: none; }
+@media (max-width: 800px) { .venue-profile-columns { grid-template-columns: 1fr; } }

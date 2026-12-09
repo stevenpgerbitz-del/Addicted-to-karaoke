@@ -162,5 +162,48 @@
       await Promise.all([loadShows(v),loadReviews(v),loadPhotos(v)]);
     } catch { get('venue-message').textContent='Venue details temporarily unavailable. Please refresh to try again.'; }
   }
+
+  // Keep contact details and amenities visible while switching the main panel.
+  function initVenueTabs() {
+    const buttons = [...document.querySelectorAll('.venue-tabs [role="tab"]')];
+    const panels = buttons.map(button => get(button.getAttribute('aria-controls')));
+    function activate(index, focus = false, updateHash = true) {
+      if (index < 0 || index >= buttons.length) return;
+      buttons.forEach((button,i) => {
+        button.setAttribute('aria-selected',String(i===index));
+        button.tabIndex = i===index ? 0 : -1;
+        panels[i].hidden = i!==index;
+      });
+      if (updateHash) {
+        const url = new URL(location.href);
+        url.hash = panels[index].id;
+        history.replaceState(null,'',url);
+      }
+      if (focus) buttons[index].focus();
+    }
+    const fromHash = () => {
+      const i = panels.findIndex(panel => '#'+panel.id===location.hash);
+      activate(i<0?0:i,false,false);
+    };
+    buttons.forEach((button,i) => {
+      button.addEventListener('click',()=>activate(i));
+      button.addEventListener('keydown',event=>{
+        const next = event.key==='ArrowRight' ? (i+1)%buttons.length :
+          event.key==='ArrowLeft' ? (i+buttons.length-1)%buttons.length :
+          event.key==='Home' ? 0 : event.key==='End' ? buttons.length-1 : -1;
+        if (next>=0) { event.preventDefault(); activate(next,true); }
+      });
+    });
+    document.querySelectorAll('[data-venue-open]').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const i=panels.findIndex(panel=>panel.id===button.dataset.venueOpen);
+        if(i>=0) activate(i,true);
+      });
+    });
+    window.addEventListener('hashchange',fromHash);
+    fromHash();
+  }
+  initVenueTabs();
+
   loadVenue();
 })();

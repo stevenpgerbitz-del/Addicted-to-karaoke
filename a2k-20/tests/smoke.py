@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 010" in page.locator(".build-info").inner_text()
+            assert "Build 011" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -190,6 +190,21 @@ try:
         assert "100 Test St" in page.locator("#venue-contact").inner_text()
         assert page.locator('a[href="tel:+15155550100"]').count() == 1
         assert page.locator("#venue-directions").is_visible()
+        assert page.locator("#venue-about").is_visible()
+        assert not page.locator("#venue-schedule").is_visible()
+        assert page.locator("aside #venue-amenities").is_visible()
+        for label, panel in [("Schedule", "venue-schedule"), ("Photos", "venue-photos"), ("Reviews", "venue-reviews"), ("About", "venue-about")]:
+            page.get_by_role("tab", name=label, exact=True).click()
+            assert page.locator("#" + panel).is_visible()
+            assert page.locator(".venue-tab-panel:visible").count() == 1
+            assert page.locator("aside #venue-amenities").is_visible()
+        page.get_by_role("button", name="Read reviews", exact=True).click()
+        assert page.locator("#venue-reviews").is_visible()
+        page.get_by_role("tab", name="Reviews", exact=True).press("ArrowRight")
+        assert page.locator("#venue-photos").is_visible()
+        page.reload()
+        page.locator("#venue-content").wait_for()
+        assert page.locator("#venue-photos").is_visible()
         assert page.locator("#venue-photo-note").inner_text() == "No approved venue photos yet."
         assert page.locator("#venue-review-list").inner_text() == "No approved reviews yet."
         page.goto(base + "venue.html?slug=not-a-venue")
