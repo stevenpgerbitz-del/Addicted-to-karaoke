@@ -69,7 +69,7 @@ function finish(){
  $('summary-host').textContent=draft.host||'Not sure';
  $('summary-role').textContent=({singer:'I sang',spectator:'I watched',both:'I sang and watched'})[draft.role]||'Not specified';
  $('summary-count').textContent=completionSummary(draft.ratings);
- $('submit-status').textContent=pilotCode?'Anonymous pilot submission enabled. Member accounts are not connected yet.':'Submission and accounts are not connected in this testing preview.';
+ $('submit-status').textContent=pilotCode?'Anonymous pilot submission enabled.':'Your review will be saved for moderation.';
  go(4)
 }
 $('search').addEventListener('input',()=>{venueInteraction++;const q=$('search').value.trim();displayResults(q?searchVenues(rows,q):(near.length?near:searchVenues(rows,'')),!q&&near.length>0);});
@@ -91,6 +91,6 @@ for(const b of document.querySelectorAll('[data-preview-action]'))b.onclick=()=>
   if(b.dataset.previewAction==='Anonymous submission')verifyReviewPreview(request);
  }catch(error){$('submit-status').textContent='Please check your review: '+error.message+' Nothing was submitted.'}
 };
-$('reset').onclick=()=>{if(!confirm('Clear your preview answers?'))return;try{sessionStorage.removeItem(draftKey)}catch{}location.reload()};
+$('reset').onclick=()=>{if(!confirm('Clear your review answers?'))return;try{sessionStorage.removeItem(draftKey)}catch{}location.reload()};
 renderRatings();go(1);initPilot();
 (async()=>{try{rows=await read('venues',{select:'id,name,city,state,postal_code,address_line1,latitude,longitude,karaoke_schedule,special_events_only',published:'eq.true',publication_status:'eq.published'});$('near').disabled=!rows.length;$('search').disabled=false;const initial=searchVenues(rows,'');const restored=rows.find(v=>v.id===draft.venueId);if(restored&&!initial.some(v=>v.id===restored.id))initial.unshift(restored);displayResults(initial);$('location-status').textContent=rows.length?'Use your location or search by name, city or ZIP.':'No published venues available.';if(restored)choose(restored.id);try{events=await read('karaoke_special_events',{select:'id,venue_id,host_name,start_at,timezone',status:'eq.published'})}catch{}if(step===2)suggestHosts()}catch{$('location-status').textContent='Could not load venues. Reload to try again.'}})();
