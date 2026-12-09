@@ -231,3 +231,13 @@
 .venue-week-day:focus-visible, .venue-week-link:focus-visible, .venue-show:focus-visible { outline:2px solid var(--red); outline-offset:3px; }
 .venue-week-link { border:0; padding:4px 0; color:var(--red); background:transparent; font:700 .875rem/1.4 var(--font-body); cursor:pointer; min-height:44px; }
 .venue-week-link:hover { text-decoration:underline; }
+
+/* Build 013 — opt-in hero community-rating design preview. */
+.hero-rating-preview[hidden] { display:none; }
+.hero-rating-preview { margin:0 0 18px; }
+.hero-rating-line { display:flex; align-items:center; flex-wrap:wrap; gap:7px 10px; color:var(--cream); }
+.hero-rating-line strong { font-size:1.15rem; }
+.hero-rating-line > span:last-child { font-size:.9rem; }
+.hero-rating-mics { display:inline-flex; gap:2px; align-items:center; color:var(--gold); }
+.hero-rating-mics svg { width:24px; height:24px; flex:none; }
+.hero-rating-demo { display:block; margin-top:4px; color:var(--muted); font-size:.75rem; }

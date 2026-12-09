@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 012" in page.locator(".build-info").inner_text()
+            assert "Build 013" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -215,6 +215,16 @@ try:
         assert page.locator("#venue-photos").is_visible()
         assert page.locator("#venue-photo-note").inner_text() == "No approved venue photos yet."
         assert page.locator("#venue-review-list").inner_text() == "No approved reviews yet."
+        assert not page.locator("#hero-rating-preview").is_visible()
+        venues[0]["slug"] = "chucks-italian-restaurant-des-moines"
+        page.goto(base + "venue.html?slug=chucks-italian-restaurant-des-moines&rating-preview=1")
+        page.locator("#venue-content").wait_for()
+        assert page.locator("#hero-rating-preview").is_visible()
+        assert "Sample rating" in page.locator("#hero-rating-preview").inner_text()
+        page.goto(base + "venue.html?slug=chucks-italian-restaurant-des-moines")
+        page.locator("#venue-content").wait_for()
+        assert not page.locator("#hero-rating-preview").is_visible()
+        venues[0]["slug"] = "fixture-iowa"
         page.goto(base + "venue.html?slug=not-a-venue")
         page.get_by_text("This venue is not available.").wait_for()
         assert not errors, errors

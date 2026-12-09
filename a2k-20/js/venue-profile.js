@@ -52,6 +52,8 @@
     for (const a of amenities) get('venue-features').append(element('li','',a.replace(/_/g,' ')));
     get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
     status.hidden = true;
+    // Explicit visual test only: never present invented ratings as real member feedback.
+    get('hero-rating-preview').hidden = !(v.slug === 'chucks-italian-restaurant-des-moines' && new URLSearchParams(location.search).get('rating-preview') === '1');
     get('venue-content').hidden = false;
   }
 
