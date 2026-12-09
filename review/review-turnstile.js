@@ -73,7 +73,7 @@ async function verifyReviewPreview(request){
     const result=await response.json();
     if(response.ok&&result.status==='received'&&guestUuid(result.review_id)){
      if(!isPilot){guestAttempt=null;try{sessionStorage.removeItem(guestAttemptKey)}catch{}}
-     done('Review received.');showPilotReceipt(result.review_id);return
+     done('Review received.');showPilotReceipt(result.review_id,member?result.display_name:null);return
     }
     const message=({pilot_expired_or_used:'This pilot link is expired or already used.',duplicate_or_conflict:'A duplicate or conflicting review was detected.',invalid_review:'Please check the review answers.',verification_failed:'Human verification failed. Try again.',review_limit:'Review submission limit reached. Please try again later.',sign_in_required:'Your session expired. Sign in again on the main site, then return here. Your draft is kept.',member_not_eligible:'Verified membership and a completed profile are required to submit as a member.',member_suspended:'Your review privileges are currently suspended.'})[result.status];
     done(message||'Could not confirm the save. Your draft is kept. Retry with the same answers.');

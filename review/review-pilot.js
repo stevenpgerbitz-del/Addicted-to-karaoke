@@ -18,7 +18,7 @@ function pilotRequestId(review){
  try{sessionStorage.setItem(pilotAttemptKey,JSON.stringify(pilotAttempt))}catch{}
  return pilotAttempt.id;
 }
-function showPilotReceipt(id){
+function showPilotReceipt(id,displayName){
  try{sessionStorage.removeItem(pilotStorageKey);sessionStorage.removeItem(pilotAttemptKey);sessionStorage.removeItem('atk-review-preview-v1')}catch{}
  pilotCode=null;pilotAttempt=null;
  for(const section of document.querySelectorAll('[data-step]'))section.hidden=true;
@@ -26,7 +26,10 @@ function showPilotReceipt(id){
  document.getElementById('reset').hidden=true;
  const receipt=document.getElementById('review-receipt');receipt.hidden=false;
  document.getElementById('receipt-id').textContent=id;
- receipt.querySelector('h1').focus();window.scrollTo(0,0);
+ const name=typeof displayName==='string'?displayName.trim():'';
+ const heading=receipt.querySelector('h1');
+ heading.textContent=name?'Thank you for your review, '+name+'!':'Thank you for your review!';
+ heading.focus();window.scrollTo(0,0);
 }
 function initPilot(){
  if(!pilotCode)return;
