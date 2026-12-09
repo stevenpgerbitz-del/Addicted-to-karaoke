@@ -29,3 +29,5 @@ Build 010: deployed verification-only Edge Function atk-review-verify and browse
 Build 011: Founder confirmed successful real Turnstile preview. Existing staff directory and Review Management now understand new-format pending records and separate scopes. Approval/restore disabled for these records until public readers are ready. Real admin browser test pending; no public writes yet.
 
 Build 012: one-use guest pilot added for first real pending review. Private code expires 24h, only hashed code/token stored, hourly cleanup; service-only atomic pilot wrapper with independent token uniqueness. No untrusted IP header is used; per-code limit does not solve open-public rate limiting. Regular QR remains verification preview. Member auth and public publication not enabled. End-to-end pilot test still needed.
+
+Build 014: public venue projection and reader compatibility added with explicit scope and legacy fallback. Approval still blocked. Public host and company rating integration remains unresolved; no reported-host name matching. A pending guest review and linked pilot receipt were verified in DB; author not assumed. Regular QR still preview-only.
