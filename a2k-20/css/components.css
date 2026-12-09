@@ -192,3 +192,11 @@
 .confirmation-record { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
 .confirmation-record h3 { font-size: 1rem; margin: 0 0 6px; color: #1d6fd1; }
 .verification-dialog { max-height: 85vh; overflow-y: auto; }
+
+/* Build 009: optional, accessible Near Me controls. */
+.nearby-controls { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; padding-top: 4px; }
+.nearby-controls[hidden] { display: none; }
+.nearby-controls .field { min-width: 110px; }
+.nearby-controls select:disabled { opacity: .65; }
+.nearby-controls .secondary-text { flex: 1 1 100%; margin: 0; font-size: .8rem; }
+.listing-identity .listing-distance { margin-top: 4px; font-weight: bold; color: var(--paper-muted); }

@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 008" in page.locator(".build-info").inner_text()
+            assert "Build 009" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -145,6 +145,40 @@ try:
         page.reload()
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").first.locator(".verified-show").count() == 0
+        # Simulated position only: exact distances, sort, radius, reset and denied permission.
+        venues[0].update(latitude=42.0, longitude=-93.0)
+        venues[1].update(latitude=42.10, longitude=-93.0)
+        venues[2].update(latitude=42.02, longitude=-93.0)
+        venues[3].update(latitude=43.0, longitude=-93.0)
+        page.context.grant_permissions(["geolocation"], origin=base.rstrip("/"))
+        page.context.set_geolocation({"latitude": 42.0, "longitude": -93.0, "accuracy": 20})
+        page.goto(base)
+        page.locator(".listing").first.wait_for()
+        assert page.locator(".listing-distance").count() == 0
+        assert page.locator("#nearby-radius").is_disabled()
+        page.get_by_role("button", name="Use my location").click()
+        page.get_by_role("button", name="Turn off Near Me").wait_for()
+        assert page.locator("#nearby-radius").input_value() == "25"
+        assert page.locator(".listing").count() == 3
+        assert page.locator(".listing h3").all_text_contents() == ["Fixture Iowa", "Fixture Tonight 00", "Fixture Nebraska"]
+        assert page.locator(".listing-distance").count() == 3
+        page.locator("#nearby-radius").select_option("5")
+        assert page.locator(".listing").count() == 2
+        page.get_by_role("button", name="List").click()
+        assert page.locator(".listing-distance").count() == 2
+        page.get_by_role("button", name="Clear").click()
+        assert page.locator(".listing-distance").count() == 0
+        assert page.locator("#nearby-radius").input_value() == "25"
+        page.context.clear_permissions()
+        page.add_init_script("""Object.defineProperty(navigator, 'geolocation', {
+            configurable: true, value: {getCurrentPosition: (success, failure) => failure({code: 1})}
+        })""")
+        page.reload()
+        page.locator(".listing").first.wait_for()
+        page.get_by_role("button", name="Use my location").click()
+        assert "declined" in page.locator("#nearby-status").inner_text()
+        assert page.locator(".listing-distance").count() == 0
+        assert page.locator(".listing").count() == 6
         assert not errors, errors
         browser.close()
         print("PASS: fixture-based public discovery, filtering, links, layouts, state footer and responsive widths.")

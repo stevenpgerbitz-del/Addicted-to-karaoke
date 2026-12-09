@@ -7,10 +7,10 @@
   <title>Find Karaoke | Addicted to Karaoke (preview)</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css?build=007">
+  <link rel="stylesheet" href="css/components.css?build=009">
   <script src="js/pages.js" defer></script>
-  <script src="js/public-data.js?build=004" defer></script>
-  <script src="js/discovery.js?build=008" defer></script>
+  <script src="js/public-data.js?build=009" defer></script>
+  <script src="js/discovery.js?build=009" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -47,6 +47,19 @@
         </div>
         <button class="button" type="submit">Search</button>
         <button class="button button-secondary" type="reset">Clear</button>
+        <div class="nearby-controls" id="nearby-controls" role="group" aria-label="Nearby karaoke" hidden>
+          <button class="button" id="nearby-button" type="button" aria-controls="listings" aria-pressed="false">Use my location</button>
+          <div class="field">
+            <label for="nearby-radius">Distance</label>
+            <select id="nearby-radius" name="radius" disabled>
+              <option value="5">5 miles</option>
+              <option value="10">10 miles</option>
+              <option value="25" selected>25 miles</option>
+              <option value="50">50 miles</option>
+            </select>
+          </div>
+          <p id="nearby-status" class="secondary-text" role="status" aria-live="polite">Find karaoke near you. Your location stays in this page.</p>
+        </div>
         <div class="night-filters" role="group" aria-label="Filter by karaoke night" hidden>
           <button type="button" data-night-filter="tonight" aria-pressed="true" aria-controls="listings">Tonight</button>
           <button type="button" data-night-filter="tomorrow" aria-pressed="false" aria-controls="listings">Tomorrow</button>
@@ -87,7 +100,7 @@
           <li><a href="management.html" data-page-link="management">Management portal</a></li>
         </ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 008 · <time datetime="2026-12-08">December 8, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 009 · <time datetime="2026-12-08">December 8, 2026</time></p>
     </div>
   </footer>
 </body>

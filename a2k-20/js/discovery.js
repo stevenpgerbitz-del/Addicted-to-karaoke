@@ -28,6 +28,91 @@ let loadState = 'loading';
 let eventsAvailable = true;
 let visibleLimit = initialLimit;
 
+// A visitor's position stays in memory only; never send it to the API or store it.
+let nearbyPosition = null;
+let nearbyRequest = 0;
+let nearbyPending = false;
+const nearbyButton = document.getElementById('nearby-button');
+const nearbyRadius = document.getElementById('nearby-radius');
+const nearbyStatus = document.getElementById('nearby-status');
+const nearbyControls = document.getElementById('nearby-controls');
+const allowedRadii = [5, 10, 25, 50];
+
+function validCoordinates(latitude, longitude) {
+  return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
+}
+
+function distanceMiles(origin, venue) {
+  if (!origin || !venue || !validCoordinates(origin.latitude, origin.longitude) ||
+      !validCoordinates(venue.latitude, venue.longitude)) return null;
+  const radians = degrees => degrees * Math.PI / 180;
+  const dLat = radians(venue.latitude - origin.latitude);
+  const dLon = radians(venue.longitude - origin.longitude);
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(radians(origin.latitude)) * Math.cos(radians(venue.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 3958.7613 * 2 * Math.asin(Math.sqrt(Math.max(0, Math.min(1, h))));
+}
+
+function selectedRadius() {
+  const value = Number(nearbyRadius.value);
+  return allowedRadii.includes(value) ? value : 25;
+}
+
+function setNearbyControls(message) {
+  nearbyButton.textContent = nearbyPending ? 'Cancel location request' :
+    nearbyPosition ? 'Turn off Near Me' : 'Use my location';
+  nearbyButton.setAttribute('aria-pressed', String(Boolean(nearbyPosition)));
+  nearbyRadius.disabled = !nearbyPosition;
+  nearbyStatus.textContent = message || (nearbyPosition
+    ? 'Near Me is on. Distances are approximate straight-line miles. Search and night filters still apply.'
+    : 'Find karaoke near you. Your location stays in this page.');
+}
+
+function clearNearby(resetRadius = false) {
+  nearbyRequest += 1; // Ignore late browser callbacks after Clear or Cancel.
+  nearbyPending = false;
+  nearbyPosition = null;
+  if (resetRadius) nearbyRadius.value = '25';
+  setNearbyControls();
+}
+
+function requestNearby() {
+  if (nearbyPending || nearbyPosition) {
+    clearNearby();
+    filterListings();
+    return;
+  }
+  if (!navigator.geolocation || !window.isSecureContext) {
+    setNearbyControls('Location is unavailable. You can still search by city, venue, ZIP or host.');
+    return;
+  }
+  const request = ++nearbyRequest;
+  nearbyPending = true;
+  setNearbyControls('Finding your location…');
+  const failed = error => {
+    if (request !== nearbyRequest) return;
+    nearbyPending = false;
+    nearbyPosition = null;
+    setNearbyControls(error && error.code === 1
+      ? 'Location permission was declined. Search by city or ZIP instead.'
+      : 'Location could not be found. Try again or search by city or ZIP.');
+    filterListings();
+  };
+  try {
+    navigator.geolocation.getCurrentPosition(position => {
+      if (request !== nearbyRequest) return;
+      const {latitude, longitude} = position.coords;
+      if (!validCoordinates(latitude, longitude)) { failed(); return; }
+      nearbyPosition = {latitude, longitude};
+      nearbyPending = false;
+      expandSearch();
+      setNearbyControls();
+      filterListings();
+    }, failed, { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 });
+  } catch { failed(); }
+}
+
 function element(tag, className, value) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -250,11 +335,12 @@ function verificationBadge(records, session) {
   return button;
 }
 
-function listingCard(venue, sessions) {
+function listingCard(venue, sessions, miles = null) {
   const article = element('article', 'listing');
   article.dataset.state = venue.state;
   const identity = element('div', 'listing-identity');
   identity.append(element('h3', '', venue.name), element('p', '', [venue.city,venue.state].filter(Boolean).join(', ')));
+  if (miles !== null) identity.append(element('p', 'listing-distance', miles < 0.05 ? 'Less than 0.1 mi away' : miles.toFixed(1) + ' mi away'));
   const first = sessions[0];
   const time = element('p', 'listing-time');
   const clock = element('span', 'listing-clock');
@@ -288,13 +374,19 @@ function filterListings() {
     const searchable = [venue.name, venue.city, venue.state, venue.postal_code, states.get(venue.state),
       ...matchingSessions(venue, 'all').map(night => night.host)].join(' ').toLowerCase();
     if (query && !searchable.includes(query)) continue;
-    matches.push({venue, sessions});
+    const miles = nearbyPosition ? distanceMiles(nearbyPosition, venue) : null;
+    if (nearbyPosition && (miles === null || miles > selectedRadius())) continue;
+    matches.push({venue, sessions, miles});
   }
-  results.replaceChildren(...matches.slice(0, visibleLimit).map(item => listingCard(item.venue, item.sessions)));
+  if (nearbyPosition) matches.sort((a,b) => a.miles - b.miles);
+  results.replaceChildren(...matches.slice(0, visibleLimit).map(item => listingCard(item.venue, item.sessions, item.miles)));
   const nightLabels = { tonight: ' tonight', tomorrow: ' tomorrow', weekend: ' this weekend', all: '' };
   status.textContent = matches.length + ' published ' + (matches.length === 1 ? 'venue' : 'venues') + nightLabels[selectedNight] +
+    (nearbyPosition ? ' within ' + selectedRadius() + ' miles' : '') +
     (matches.length > visibleLimit ? ' · Showing ' + visibleLimit : '');
-  emptyState.textContent = selectedNight === 'tonight' && !query && state === 'all'
+  emptyState.textContent = nearbyPosition
+    ? 'No matching venues within ' + selectedRadius() + ' miles. Try a larger distance, a different night or clear other search filters.'
+    : selectedNight === 'tonight' && !query && state === 'all'
     ? 'No karaoke nights listed for tonight. Try Tomorrow, This weekend or Any night.'
     : 'No matching published venues. Try another search or filter.';
   emptyState.hidden = matches.length !== 0;
@@ -368,9 +460,13 @@ searchInput.addEventListener('input', () => { expandSearch(); filterListings(); 
 stateInput.addEventListener('change', selectRegion);
 for (const button of nightButtons) button.addEventListener('click', () => setNight(button.dataset.nightFilter));
 nightFilters.hidden = false;
+nearbyControls.hidden = false;
+nearbyButton.addEventListener('click', requestNearby);
+nearbyRadius.addEventListener('change', () => { visibleLimit = pageSize; filterListings(); });
 form.addEventListener('reset', event => {
   event.preventDefault();
   searchInput.value = '';
+  clearNearby(true);
   nightExplicit = false;
   const regional = stateInput.value !== 'all';
   selectedNight = regional ? 'all' : 'tonight';
