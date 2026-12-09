@@ -41,3 +41,55 @@ assert(Object.keys(validScores(draftRatings({food_price:null,atmosphere:5}))).le
 assert(ratingSummary({atmosphere:5,food_price:null}).length===10,'all questions in summary');
 assert(ratingSummary({atmosphere:5,food_price:null})[0].answer==='5 / 5'&&ratingSummary({atmosphere:5,food_price:null})[6].answer==='N/A'&&ratingSummary({})[0].answer==='Skipped','summary distinctions');
 console.log('4 additional review summary checks passed');
+
+/* Versioned review request contract. No account identity, moderation status,
+   canonical host/company identity or GPS may be supplied by the client.
+   The server must independently validate the same contract. */
+function validateExperienceRequest(input,today=localDate()){
+ const fail=message=>{throw Error(message)};
+ if(!input||typeof input!=='object'||Array.isArray(input))fail('Invalid review.');
+ const fields=['version','venue_id','attended_on','reported_host','experience_role','ratings','comment'];
+ if(Object.keys(input).some(k=>!fields.includes(k))||input.version!==1)fail('Invalid review format.');
+ if(typeof input.venue_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.venue_id))fail('Choose a venue.');
+ const date=input.attended_on;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today||date<'1900-01-01')fail('Choose a valid visit date.');
+ const parsed=new Date(date+'T00:00:00Z');
+ if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)fail('Choose a valid visit date.');
+ if(input.reported_host!==null&&(typeof input.reported_host!=='string'||!input.reported_host.trim()||input.reported_host.trim().length>150))fail('Enter a host or choose “I’m not sure.”');
+ if(![null,'singer','spectator','both'].includes(input.experience_role))fail('Choose a valid experience type.');
+ if(!input.ratings||typeof input.ratings!=='object'||Array.isArray(input.ratings))fail('Choose at least one rating.');
+ const keys=new Set(questions.map(q=>q[0]));
+ for(const [k,v] of Object.entries(input.ratings))if(!keys.has(k)||!(v===null||Number.isInteger(v)&&v>=1&&v<=5))fail('One or more ratings are invalid.');
+ if(!Object.keys(validScores(input.ratings)).length)fail('Choose at least one rating.');
+ if(typeof input.comment!=='string')fail('Invalid comment.');
+ const comment=input.comment.trim();
+ if(comment.length>1500||(comment.length>0&&comment.length<10))fail('Write 10–1500 characters or leave the comment blank.');
+ return {version:1,venue_id:input.venue_id.toLowerCase(),attended_on:date,reported_host:input.reported_host===null?null:input.reported_host.trim(),experience_role:input.experience_role,ratings:draftRatings(input.ratings),comment};
+}
+function experienceRequest(draft,venueId,today=localDate()){
+ return validateExperienceRequest({version:1,venue_id:venueId,attended_on:draft.date,reported_host:draft.hostUnknown?null:draft.host,experience_role:draft.role||null,ratings:draft.ratings,comment:draft.comment},today)
+}
+
+const sample={version:1,venue_id:'d632c16b-b8cc-4906-9063-9ce59716a5ac',attended_on:'2026-12-08',reported_host:' Showtime ',experience_role:'spectator',ratings:{atmosphere:5,sound_quality:4,food_price:null},comment:' Great karaoke night! '};
+const today='2026-12-09';
+const checked=validateExperienceRequest(sample,today);
+assert(checked.reported_host==='Showtime'&&checked.comment==='Great karaoke night!','normalize text');
+assert(checked.ratings.food_price===null&&Object.keys(validScores(checked.ratings)).length===2,'preserve N/A');
+assert(validateExperienceRequest({...sample,reported_host:null,experience_role:null},today).reported_host===null,'unknown host allowed');
+assert(experienceRequest({date:sample.attended_on,host:'',hostUnknown:true,role:'',ratings:sample.ratings,comment:''},sample.venue_id,today).reported_host===null,'draft conversion');
+function rejects(patch){try{validateExperienceRequest({...sample,...patch},today);return false}catch{return true}}
+assert(rejects({status:'approved'}),'reject status injection');
+assert(rejects({reviewer_id:sample.venue_id}),'reject identity injection');
+assert(rejects({company_id:sample.venue_id}),'reject client company attribution');
+assert(rejects({venue_id:'bad'}),'reject invalid venue id');
+assert(rejects({attended_on:'2026-12-10'}),'reject future');
+assert(rejects({attended_on:'2026-02-30'}),'reject impossible date');
+assert(rejects({reported_host:''}),'reject blank host');
+assert(rejects({experience_role:'admin'}),'reject invalid role');
+assert(rejects({ratings:{atmosphere:6}}),'reject invalid score');
+assert(rejects({ratings:{atmosphere:'5'}}),'reject string score');
+assert(rejects({ratings:{food_price:null}}),'reject all N/A');
+assert(rejects({ratings:{atmosphere:5,kj_host:5}}),'reject legacy/unknown rating');
+assert(rejects({comment:'short'}),'reject short comment');
+assert(rejects({comment:'x'.repeat(1501)}),'reject long comment');
+console.log('18 submission contract assertions passed');

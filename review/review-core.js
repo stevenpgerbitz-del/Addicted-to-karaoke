@@ -24,3 +24,31 @@ function validScores(r){return Object.fromEntries(questions.filter(([k])=>Number
 // Explicit N/A is retained in a draft but never counted as a numeric score.
 function draftRatings(r){const source=r&&typeof r==='object'?r:{};return Object.fromEntries(questions.filter(([k])=>Object.prototype.hasOwnProperty.call(source,k)&&(source[k]===null||(Number.isInteger(source[k])&&source[k]>=1&&source[k]<=5))).map(([k])=>[k,source[k]]))}
 function ratingSummary(r){const clean=draftRatings(r);return questions.map(([k,q])=>({question:q,answer:!Object.prototype.hasOwnProperty.call(clean,k)?'Skipped':clean[k]===null?'N/A':clean[k]+' / 5'}))}
+
+/* Versioned review request contract. No account identity, moderation status,
+   canonical host/company identity or GPS may be supplied by the client.
+   The server must independently validate the same contract. */
+function validateExperienceRequest(input,today=localDate()){
+ const fail=message=>{throw Error(message)};
+ if(!input||typeof input!=='object'||Array.isArray(input))fail('Invalid review.');
+ const fields=['version','venue_id','attended_on','reported_host','experience_role','ratings','comment'];
+ if(Object.keys(input).some(k=>!fields.includes(k))||input.version!==1)fail('Invalid review format.');
+ if(typeof input.venue_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.venue_id))fail('Choose a venue.');
+ const date=input.attended_on;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>today||date<'1900-01-01')fail('Choose a valid visit date.');
+ const parsed=new Date(date+'T00:00:00Z');
+ if(!Number.isFinite(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)fail('Choose a valid visit date.');
+ if(input.reported_host!==null&&(typeof input.reported_host!=='string'||!input.reported_host.trim()||input.reported_host.trim().length>150))fail('Enter a host or choose “I’m not sure.”');
+ if(![null,'singer','spectator','both'].includes(input.experience_role))fail('Choose a valid experience type.');
+ if(!input.ratings||typeof input.ratings!=='object'||Array.isArray(input.ratings))fail('Choose at least one rating.');
+ const keys=new Set(questions.map(q=>q[0]));
+ for(const [k,v] of Object.entries(input.ratings))if(!keys.has(k)||!(v===null||Number.isInteger(v)&&v>=1&&v<=5))fail('One or more ratings are invalid.');
+ if(!Object.keys(validScores(input.ratings)).length)fail('Choose at least one rating.');
+ if(typeof input.comment!=='string')fail('Invalid comment.');
+ const comment=input.comment.trim();
+ if(comment.length>1500||(comment.length>0&&comment.length<10))fail('Write 10–1500 characters or leave the comment blank.');
+ return {version:1,venue_id:input.venue_id.toLowerCase(),attended_on:date,reported_host:input.reported_host===null?null:input.reported_host.trim(),experience_role:input.experience_role,ratings:draftRatings(input.ratings),comment};
+}
+function experienceRequest(draft,venueId,today=localDate()){
+ return validateExperienceRequest({version:1,venue_id:venueId,attended_on:draft.date,reported_host:draft.hostUnknown?null:draft.host,experience_role:draft.role||null,ratings:draft.ratings,comment:draft.comment},today)
+}
