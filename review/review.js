@@ -41,8 +41,9 @@ for(const b of document.querySelectorAll('[data-preview-action]'))b.onclick=()=>
   const request=experienceRequest(draft,chosen?.id);
   const count=Object.keys(validScores(request.ratings)).length;
   $('submit-status').textContent=b.dataset.previewAction==='Anonymous submission'
-   ?'Preview check passed: '+count+' ratings ready for moderation. Nothing was submitted or saved to the database.'
+   ?'Starting human verification…'
    :'Preview check passed. '+b.dataset.previewAction+' is not connected yet. Your draft remains in this tab.';
+  if(b.dataset.previewAction==='Anonymous submission')verifyReviewPreview();
  }catch(error){$('submit-status').textContent='Please check your review: '+error.message+' Nothing was submitted.'}
 };
 $('reset').onclick=()=>{if(!confirm('Clear your preview answers?'))return;try{sessionStorage.removeItem(draftKey)}catch{}location.reload()};
