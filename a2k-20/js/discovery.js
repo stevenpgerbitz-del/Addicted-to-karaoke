@@ -109,7 +109,8 @@ function specialSession(event) {
   }).format(new Date(value));
   return { day, key, time, start: clock(event.start_at),
     end: event.end_at && !Number.isNaN(new Date(event.end_at).getTime()) ? clock(event.end_at) : null,
-    host: event.host_name || '', timezone, special: true };
+    host: event.host_name || '', timezone, special: true, eventId: event.id,
+    eventVerification: event.event_verification };
 }
 
 function nextWeeklyDate(day) {
@@ -128,7 +129,7 @@ function matchingSessions(venue, mode) {
         start: night.start || '', end: night.end, time: formatTime(night.start), host: night.hostName || '' }));
   const special = (eventsByVenue.get(venue.id) || []).map(specialSession).filter(Boolean)
     .filter(session => mode === 'all' || dateKeys(mode, session.timezone).some(date => date.key === session.key));
-  return [...weekly, ...special].sort((a,b) => a.key.localeCompare(b.key) || a.start.localeCompare(b.start));
+  return [...weekly, ...special].sort((a,b) => a.key.localeCompare(b.key) || a.start.localeCompare(b.start) || Number(Boolean(b.special)) - Number(Boolean(a.special)));
 }
 
 // A check belongs to the exact displayed show, not the venue as a whole.
@@ -159,8 +160,17 @@ function normalizedEnd(value) {
   return value === undefined || value === null || value === '' ? null : String(value);
 }
 function verifiedShows(venue, session) {
-  if (!session || !session.key || !session.start || !Array.isArray(venue.schedule_verification)) return [];
-  const records = venue.schedule_verification.filter(record => {
+  if (!session || !session.key || !session.start) return [];
+  const evidence = session.special ? session.eventVerification : venue.schedule_verification;
+  if (!Array.isArray(evidence)) return [];
+  const records = evidence.filter(record => {
+    if (session.special) {
+      return Boolean(session.eventId && record && record.verified === true &&
+        verificationSources.has(record.source_type) && record.source_type !== 'profile_confirmation' &&
+        record.confirmed_by_type === 'atk' && record.scope === 'occurrence' &&
+        record.date === session.key && /^\d{4}-\d{2}-\d{2}$/.test(record.checked_at || '') &&
+        record.checked_at <= session.key);
+    }
     if (!record || !(record.verified === true || record.status === 'verified') ||
         !verificationSources.has(record.source_type) || !confirmerType(record) || !record.checked_at ||
         String(record.day || '').toLowerCase() !== session.day.toLowerCase() ||
@@ -378,7 +388,7 @@ window.addEventListener('popstate', () => {
 async function loadDirectory() {
   try {
     const specialEvents = readPublicRows('karaoke_special_events', {
-      select: 'id,venue_id,start_at,end_at,timezone,host_name',
+      select: 'id,venue_id,start_at,end_at,timezone,host_name,event_verification',
       status: 'eq.published'
     }).catch(() => { eventsAvailable = false; return []; });
     const [publicRows, events] = await Promise.all([publicVenues, specialEvents]);

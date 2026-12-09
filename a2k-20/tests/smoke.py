@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 007" in page.locator(".build-info").inner_text()
+            assert "Build 008" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -124,6 +124,27 @@ try:
                         return time.scrollWidth <= time.clientWidth + 1 &&
                             time.getBoundingClientRect().right <= name.getBoundingClientRect().left;
                     }""")
+        # Special events with an identical date/start take precedence over weekly sessions.
+        # The event must carry its own proof, even if a weekly confirmation exists.
+        event = {"id": "event-test", "venue_id": "1",
+                 "start_at": date.today().isoformat() + "T20:00:00Z",
+                 "end_at": None, "timezone": "UTC", "host_name": "Jamie",
+                 "event_verification": [{"verified": True, "confirmed_by_type": "atk",
+                    "source_type": "flyer", "scope": "occurrence",
+                    "date": date.today().isoformat(), "checked_at": date.today().isoformat()}]}
+        page.unroute("**/rest/v1/karaoke_special_events?*")
+        page.route("**/rest/v1/karaoke_special_events?*", lambda route: route.fulfill(json=[event]))
+        page.goto(base)
+        page.locator(".listing").first.wait_for()
+        assert "Special event" in page.locator(".listing").first.locator(".listing-date").inner_text()
+        assert page.locator(".listing").first.locator(".verified-show").count() == 1
+        page.locator(".listing").first.locator(".verified-show").click()
+        assert page.locator(".confirmation-record").count() == 1
+        page.get_by_role("button", name="Close", exact=True).click()
+        event["event_verification"] = []
+        page.reload()
+        page.locator(".listing").first.wait_for()
+        assert page.locator(".listing").first.locator(".verified-show").count() == 0
         assert not errors, errors
         browser.close()
         print("PASS: fixture-based public discovery, filtering, links, layouts, state footer and responsive widths.")
