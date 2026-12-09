@@ -165,3 +165,6 @@ Founder approved gold microphone placement, requested no demo and a no-ratings r
 ### Build 016 — consolidate ratings in Reviews (2026-12-09)
 
 Founder agreed redundant Community rating sidebar should be removed and requested Leave a review link in Reviews. Moved existing category breakdown and IDs into Reviews tab above individual comments, show breakdown only when valid scores exist. Added permanent red Leave a review link beside Reviews heading, including unrated venues; same production venue URL as hero invitation until native authenticated submission exists. Hero overall rating unchanged, sidebar now Details, Karaoke Nights, Amenities. No database writes, production root or review policy changes. All six footers 016, CSS/profile JS cache versions updated. JS syntax and static placement checks passed, browser fixture extended but not run. Preview deployment/owner acceptance pending.
+
+### Build 017 — Public venue review compatibility
+Read approved-only scoped projection. New-format venue scores never include host answers; legacy combined ratings shown explicitly as legacy fallback, never mixed into new venue average. Equal weight per rated review. No approval gate changes. Browser regression pending.

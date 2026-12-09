@@ -129,10 +129,11 @@
   const ratingCategories = new Map([['kj_host','Host'],['food','Food'],['venue_size','Venue size'],['song_selection','Song selection'],['wait_time','Wait time'],['sound_quality','Sound quality'],['atmosphere','Atmosphere']]);
 
   // Each rated review has equal weight; N/A and unknown categories are excluded.
-  function reviewMean(ratings) {
+  const venueCategories=new Map([['atmosphere','Atmosphere'],['staff_friendliness','Staff friendliness'],['menu_selection','Food and drink selection'],['food_taste','Food and drink taste'],['food_price','Food and drink prices'],['cleanliness','Cleanliness']]);
+  function reviewMean(ratings,categories=ratingCategories) {
     const valid = new Map();
     for (const rating of Array.isArray(ratings)?ratings:[]) {
-      if (ratingCategories.has(rating?.category) && Number.isInteger(rating.score) && rating.score>=1 && rating.score<=5) valid.set(rating.category,rating.score);
+      if (categories.has(rating?.category) && Number.isInteger(rating.score) && rating.score>=1 && rating.score<=5) valid.set(rating.category,rating.score);
     }
     const values = [...valid.values()];
     return values.length ? values.reduce((sum,n)=>sum+n,0)/values.length : null;
@@ -150,7 +151,7 @@
     svg.append(svgNode('path',{d:'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round'}));
     return svg;
   }
-  function renderHeroRating(means,failed=false) {
+  function renderHeroRating(means,failed=false,legacy=false) {
     const mics=get('hero-rating-mics'), value=get('hero-rating-value'), status=get('hero-rating-status'), link=get('hero-leave-review');
     mics.replaceChildren();
     const valid=means.filter(n=>Number.isFinite(n)&&n>=1&&n<=5);
@@ -163,7 +164,7 @@
     const avg=valid.reduce((sum,n)=>sum+n,0)/valid.length;
     const rounded=Math.round(avg*2)/2;
     for(let i=0;i<5;i++)mics.append(microphone(Math.max(0,Math.min(1,rounded-i))));
-    mics.hidden=false;value.hidden=false;value.textContent=avg.toFixed(1)+' / 5';
+    mics.hidden=false;value.hidden=false;value.textContent=avg.toFixed(1)+' / 5'+(legacy?' · Legacy rating':'');
     value.setAttribute('aria-label',avg.toFixed(1)+' out of 5 microphones');
     status.hidden=true;link.hidden=true;
   }
@@ -171,31 +172,31 @@
   async function loadReviews(v) {
     const list = get('venue-review-list'), note = get('venue-rating-note');
     try {
-      const reviews = (await readPublicRows('reviews',{select:'id,venue_id,display_name,comment,created_at',venue_id:'eq.'+v.id,status:'eq.approved'})).filter(r=>r.venue_id===v.id);
+      const reviews = (await readPublicRows('rpc/atk_public_venue_review_rows',{p_venue_id:v.id})).filter(r=>r.venue_id===v.id);
       list.replaceChildren();
       for (const r of reviews.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))) {
         const card = element('article','review');
-        card.append(element('h3','',text(r.display_name)||'Community member'));
+        card.append(element('h3','',text(r.display_name)||'Community member'),element('p','secondary-text',r.review_origin==='legacy'?'Legacy experience review':r.review_origin==='experience_guest'?'Anonymous guest · Venue review':'Member · Venue review'));
         if (text(r.comment)) card.append(element('p','secondary-text',r.comment));
         list.append(card);
       }
       if (!reviews.length) { list.textContent='No approved reviews yet.'; note.textContent='Not rated yet.'; renderHeroRating([]); return; }
-      // The child ratings have a composite key; request via the approved parent rows.
-      const parents = await readPublicRows('reviews',{select:'id,venue_id,review_ratings(category,score)',venue_id:'eq.'+v.id,status:'eq.approved'});
-      const approvedIds = new Set(reviews.map(r=>r.id));
-      const scores = new Map(), means = [];
-      for (const r of parents.filter(r=>r.venue_id===v.id&&approvedIds.has(r.id))) {
-        const mean = reviewMean(r.review_ratings);
-        if (mean !== null) means.push(mean);
-        for (const rating of Array.isArray(r.review_ratings)?r.review_ratings:[]) {
-          if (!ratingCategories.has(rating.category)||!Number.isInteger(rating.score)||rating.score<1||rating.score>5) continue;
-          const a = scores.get(rating.category)||[]; a.push(rating.score); scores.set(rating.category,a);
+      const current=reviews.filter(r=>r.review_origin!=='legacy'&&reviewMean(r.review_ratings,venueCategories)!==null);
+      const legacy=!current.length;
+      const rated=legacy?reviews.filter(r=>r.review_origin==='legacy'):current;
+      const categories=legacy?ratingCategories:venueCategories;
+      const scores=new Map(),means=[];
+      for(const r of rated){
+        const mean=reviewMean(r.review_ratings,categories);if(mean!==null)means.push(mean);
+        for(const rating of Array.isArray(r.review_ratings)?r.review_ratings:[]){
+          if(!categories.has(rating.category)||!Number.isInteger(rating.score)||rating.score<1||rating.score>5)continue;
+          const values=scores.get(rating.category)||[];values.push(rating.score);scores.set(rating.category,values);
         }
       }
-      renderHeroRating(means);
-      get('venue-review-summary').hidden = !scores.size;
-      note.textContent = reviews.length+' approved '+(reviews.length===1?'review':'reviews')+(scores.size?' · Category averages out of 5':' · No category ratings available');
-      for (const [key,label] of ratingCategories) {
+      renderHeroRating(means,false,legacy);
+      get('venue-review-summary').hidden=!scores.size;
+      note.textContent=reviews.length+' approved '+(reviews.length===1?'review':'reviews')+(scores.size?(legacy?' · Legacy experience ratings':' · Venue ratings only'):' · No category ratings available');
+      for(const [key,label] of categories){
         const a = scores.get(key);
         if (a?.length) {
           const li = element('li','');
