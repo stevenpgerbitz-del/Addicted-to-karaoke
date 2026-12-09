@@ -42,6 +42,17 @@ Deno.serve(async(req:Request)=>{
   }
   if(saved.status==="suspended")return reply(403,"member_suspended");
   if(saved.status!=="received"||!uuid(saved.review_id))return reply(503,"submission_unavailable");
-  return reply(200,"received",{review_id:saved.review_id});
+  // Optional personalization must never turn an already successful save into an error.
+  let displayName:string|null=null;
+  try{
+   const query=new URLSearchParams({select:"display_name",id:"eq."+saved.review_id,reviewer_id:"eq."+user.id,limit:"1"});
+   const nameResponse=await fetch(url+"/rest/v1/reviews?"+query.toString(),{headers:{apikey:key,Authorization:"Bearer "+key},signal:AbortSignal.timeout(3000)});
+   if(nameResponse.ok){
+    const rows=await nameResponse.json();
+    const name=rows?.[0]?.display_name;
+    if(typeof name==="string"&&name.trim())displayName=name.trim();
+   }
+  }catch{/* A generic thank-you still confirms the committed review. */}
+  return reply(200,"received",{review_id:saved.review_id,...(displayName?{display_name:displayName}:{})});
  }catch{return reply(503,"submission_unavailable")}
 });
