@@ -10,3 +10,6 @@ Founder liked the four-step flow after mobile testing and approved the proposed 
 
 ## Build 003 — Playful scale trial (2026-12-09)
 Founder requested seeing more karaoke-flavored wording on the actual website, suggested “Smashed it” or “Awesome job,” and noted the limited width. Trial labels: 1 Ouch!, 2 Meh…, 3 Not bad, 4 Rocked it!, 5 Smashed it! (provisional, not final wording). Retained numeric scale, microphones, noninteractive legend and all question/rating behavior. Allow natural two-line wrapping instead of shrinking labels further. No submission, schema, production or 2.0 changes. Static labels, placement and version checks passed; real mobile rendering and deployment not verified yet.
+
+## Build 004 — Restore neutral rating labels (2026-12-09)
+Founder requested restoring the original Build 002 labels (Poor, Fair, Good, Great, Excellent) while gathering feedback from other people and AI agents on alternative scales. The playful Build 003 labels were a trial, not an adopted decision. Retained existing guide layout and wrapping; CSS unchanged, so its existing version stays 003. Review footer now 004. No question, behavior, database, authentication, production root or 2.0 changes. Static checks verify all five original labels and footer. Deployment and real mobile rendering not verified yet. Revisit labels after feedback.
