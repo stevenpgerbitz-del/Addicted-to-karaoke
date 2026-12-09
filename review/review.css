@@ -4,3 +4,6 @@
 
 /* Build 003: room for playful two-word labels on narrow screens. */
 .rating-guide-item span{max-width:100%;text-wrap:balance;overflow-wrap:normal}.rating-guide-item{min-width:0}
+
+/* Build 005: a compact, editable check-before-submit summary. */
+.review-summary{padding:12px;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;background:#fffdf7}.review-summary .venue{margin:0 0 12px;overflow-wrap:anywhere}.summary-visit,#summary-ratings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 12px;margin:8px 0 12px;font-size:14px}.summary-visit dt,#summary-ratings dt{color:var(--muted)}.summary-visit dd,#summary-ratings dd{margin:0;font-weight:650;overflow-wrap:anywhere}.review-summary details{border-top:1px solid var(--line);margin:10px 0;padding-top:10px}.review-summary summary{cursor:pointer;font-weight:650;color:var(--red);padding:9px 0}.review-summary summary:focus-visible{outline:3px solid #165c98;outline-offset:2px}.review-summary #summary-ratings{grid-template-columns:minmax(0,1fr) auto;line-height:1.4}.review-summary #summary-comment{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;margin:6px 0}.review-summary h2{font-size:17px}.review-summary .summary-edit{min-height:44px;font-size:14px}

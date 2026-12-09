@@ -20,3 +20,7 @@ function searchVenues(rows,q){const words=norm(q).split(' ').filter(Boolean);ret
 function eventDate(e){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:e.timezone||'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(e.start_at));return ['year','month','day'].map(t=>p.find(x=>x.type===t).value).join('-')}catch{return ''}}
 function hostSuggestions(v,date,events){if(!v||!/^\d{4}-\d{2}-\d{2}$/.test(date))return [];const weekday=weekdays[new Date(date+'T12:00:00Z').getUTCDay()];const special=events.filter(e=>e.venue_id===v.id&&eventDate(e)===date).map(e=>e.host_name);const weekly=v.special_events_only?[]:(Array.isArray(v.karaoke_schedule)?v.karaoke_schedule:[]).filter(x=>x?.day===weekday).map(x=>x.hostName);return [...new Map([...special,...weekly].map(s=>String(s||'').trim()).filter(Boolean).map(s=>[norm(s),s])).values()]}
 function validScores(r){return Object.fromEntries(questions.filter(([k])=>Number.isInteger(r[k])&&r[k]>=1&&r[k]<=5).map(([k])=>[k,r[k]]))}
+
+// Explicit N/A is retained in a draft but never counted as a numeric score.
+function draftRatings(r){const source=r&&typeof r==='object'?r:{};return Object.fromEntries(questions.filter(([k])=>Object.prototype.hasOwnProperty.call(source,k)&&(source[k]===null||(Number.isInteger(source[k])&&source[k]>=1&&source[k]<=5))).map(([k])=>[k,source[k]]))}
+function ratingSummary(r){const clean=draftRatings(r);return questions.map(([k,q])=>({question:q,answer:!Object.prototype.hasOwnProperty.call(clean,k)?'Skipped':clean[k]===null?'N/A':clean[k]+' / 5'}))}

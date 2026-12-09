@@ -4,12 +4,12 @@ const key='sb_publishable_vI1It56Oimr2Sawf5ITLlw_VkECduez';
 const $=id=>document.getElementById(id), make=(tag,t)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;return n};
 const draftKey='atk-review-preview-v1';
 let rows=[],events=[],near=[],chosen=null,step=1,draft={date:localDate(),ratings:{},host:'',role:'',comment:''},locating=false;
-try{const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(saved&&typeof saved==='object'){draft={...draft,...saved,ratings:validScores(saved.ratings||{})}}}catch{}
+try{const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(saved&&typeof saved==='object'){draft={...draft,...saved,ratings:draftRatings(saved.ratings||{})}}}catch{}
 function save(){try{sessionStorage.setItem(draftKey,JSON.stringify(draft))}catch{}}
 async function read(table,params){const out=[];for(let offset=0;;offset+=200){const q=new URLSearchParams({...params,order:'id.asc',limit:'200',offset:String(offset)});const res=await fetch(api+table+'?'+q,{headers:{apikey:key,Accept:'application/json'},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Directory unavailable');const batch=await res.json();if(!Array.isArray(batch))throw Error('Invalid response');out.push(...batch);if(batch.length<200)return out}}
 function label(v){return v.name+' — '+[v.city,v.state].filter(Boolean).join(', ')}
 function displayResults(list,nearby=false){const s=$('venue-list');s.replaceChildren(new Option(nearby?'Choose a nearby venue':'Choose a venue',''));for(const v of list){const suffix=nearby?' · '+(v.distance<.1?'< 0.1':v.distance.toFixed(1))+' mi':'';s.add(new Option(label(v)+suffix,v.id))}if(chosen&&list.some(v=>v.id===chosen.id))s.value=chosen.id}
-function choose(id){const next=rows.find(v=>v.id===id);if(!next)return;if(chosen?.id!==id){draft.host='';draft.hostUnknown=false}chosen=next;draft.venueId=id;save();$('chosen').textContent=label(chosen);$('chosen-address').textContent=chosen.address_line1||'';$('confirm-venue').hidden=false;$('venue-error').textContent='';$('venue-list').value=id}
+function choose(id){const next=rows.find(v=>v.id===id);if(!next)return;if((chosen?.id||draft.venueId)!==id){draft.host='';draft.hostUnknown=false}chosen=next;draft.venueId=id;save();$('chosen').textContent=label(chosen);$('chosen-address').textContent=chosen.address_line1||'';$('confirm-venue').hidden=false;$('venue-error').textContent='';$('venue-list').value=id}
 function geo(){if(locating||!rows.length)return;if(!navigator.geolocation){$('location-status').textContent='Location is unavailable. Search below.';return}locating=true;$('near').disabled=true;$('location-status').textContent='Looking for nearby venues…';navigator.geolocation.getCurrentPosition(pos=>{locating=false;$('near').disabled=false;near=nearest(rows,pos.coords.latitude,pos.coords.longitude);$('search').value='';displayResults(near,true);$('suggestion').hidden=!near.length;if(near.length){$('suggested-name').textContent=label(near[0]);$('suggested-distance').textContent=near[0].distance.toFixed(1)+' miles away';$('location-status').textContent='Nearest '+near.length+' venues. Confirm the right one below.'}else $('location-status').textContent='No nearby venues found. Search below.'},()=>{locating=false;$('near').disabled=false;$('location-status').textContent='Location unavailable or not allowed. Search below.'},{enableHighAccuracy:false,timeout:10000,maximumAge:60000})}
 function go(n){step=n;for(const x of document.querySelectorAll('[data-step]'))x.hidden=Number(x.dataset.step)!==n;$('progress').textContent='Step '+n+' of 4';$('progress-bar').value=n;$('step-'+n).querySelector('h1').focus();window.scrollTo(0,0)}
 function suggestHosts(){const list=$('host-suggestions');list.replaceChildren();const names=hostSuggestions(chosen,draft.date,events);for(const name of names){const b=make('button',name);b.type='button';b.className='choice';b.addEventListener('click',()=>{$('host').value=name;$('unknown').checked=false;$('host').disabled=false;syncDetails()});list.append(b)}$('host-hint').textContent=names.length?'Suggested from the schedule. Confirm or enter the actual host.':'No matching public schedule found. Enter the host if you know them.'}
@@ -18,7 +18,18 @@ function initDetails(){ $('visit').max=localDate();$('visit').value=draft.date&&
 const mic='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M6 10a6 6 0 0 0 12 0M12 16v6m-4 0h8"/></svg>';
 function paint(){for(const b of document.querySelectorAll('[data-rating]')){const selected=b.dataset.value==='na'?draft.ratings[b.dataset.rating]===null:draft.ratings[b.dataset.rating]===Number(b.dataset.value);b.setAttribute('aria-pressed',String(selected))}}
 function renderRatings(){for(const [k,q] of questions){const f=make('fieldset'),l=make('legend',q),g=make('div');g.className='rating-row';f.append(l,g);for(const val of [1,2,3,4,5,'na']){const b=make('button');b.type='button';b.dataset.rating=k;b.dataset.value=val;b.setAttribute('aria-label',val==='na'?'Not applicable':val+' out of 5');if(val==='na')b.textContent='N/A';else{b.innerHTML=mic;b.append(make('span',val))}b.addEventListener('click',()=>{draft.ratings[k]=val==='na'?null:val;save();paint()});g.append(b)}$('questions').append(f)}$('comment').value=draft.comment||'';paint()}
-function finish(){const r=validScores(draft.ratings);$('summary').textContent=label(chosen)+' · '+draft.date+' · '+(draft.host||'Host not specified')+' · '+Object.keys(r).length+' ratings';go(4)}
+function finish(){
+ const r=validScores(draft.ratings),answers=ratingSummary(draft.ratings),n=Object.keys(r).length,na=answers.filter(x=>x.answer==='N/A').length;
+ $('summary').textContent=label(chosen);$('summary-date').textContent=draft.date;
+ $('summary-host').textContent=draft.host||'Not sure';
+ $('summary-role').textContent=({singer:'I sang',spectator:'I watched',both:'I sang and watched'})[draft.role]||'Not specified';
+ $('summary-count').textContent=n+' of '+questions.length+' rated'+(na?' · '+na+' N/A':'');
+ const list=$('summary-ratings');list.replaceChildren();
+ for(const a of answers)list.append(make('dt',a.question),make('dd',a.answer));
+ $('summary-comment').textContent=draft.comment.trim();$('summary-comment-wrap').hidden=!draft.comment.trim();
+ $('submit-status').textContent='Submission and accounts are not connected in this testing preview.';
+ go(4)
+}
 $('search').addEventListener('input',()=>{const q=$('search').value;displayResults(q.trim()?searchVenues(rows,q):near, !q.trim());$('suggestion').hidden=true});
 $('venue-list').addEventListener('change',e=>{if(e.target.value)choose(e.target.value)});
 $('suggested-yes').onclick=()=>{if(near[0]){choose(near[0].id);initDetails();go(2)}};
