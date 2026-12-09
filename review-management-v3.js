@@ -11,7 +11,7 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function button(label,click,cls){const n=el('button',cls,label);n.type='button';if(click)n.addEventListener('click',click);return n}
 function date(t){const d=new Date(t);return Number.isNaN(d.valueOf())?'Unknown date':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 function score(x){if(x===null||x===undefined||x==='')return 'N/A';const n=Number(x);return Number.isFinite(n)?n.toFixed(1)+' / 5':'N/A'}
-function allowed(r){if(r.can_moderate===false)return [];const possible={pending:['approve','reject','archive','spam'],approved:['hide','archive','spam'],hidden:['archive','spam','restore'],rejected:['archive','restore'],archived:['restore']}[r.status]||[];return possible.filter(x=>x!=='restore'||S.result?.can_restore)}
+function allowed(r){if(r.can_moderate===false)return [];const possible={pending:['approve','reject','archive','spam'],approved:['hide','archive','spam'],hidden:['archive','spam','restore'],rejected:['archive','restore'],archived:['restore']}[r.status]||[];return possible.filter(x=>(r.publication_ready!==false||!['approve','restore'].includes(x))&&(x!=='restore'||S.result?.can_restore))}
 function status(t){return names[t]||'Unknown'}
 function feedback(t=''){if($('mg3-feedback'))$('mg3-feedback').textContent=t}
 function build(){
@@ -93,7 +93,7 @@ function card(r){
  mid.append(el('strong','',r.reviewer_name||'Member'),el('span','mg3-venue-name',r.venue_name||'Unknown venue'),
   el('small','',date(r.created_at)+' · '+[r.venue_city,r.venue_state].filter(Boolean).join(', ')));
  const right=el('span','mg3-card-right');
- right.append(el('span','mg3-state mg3-'+r.status,status(r.status)),el('b','mg3-score',score(r.average_score)));
+ right.append(el('span','mg3-state mg3-'+r.status,status(r.status)),el('b','mg3-score',r.review_origin&&r.review_origin!=='legacy'?'Venue: '+score(r.venue_average):score(r.average_score)));
  summary.append(avatar,mid,right);
  const text=r.comment?.trim()||'No written comment.';
  details.append(summary,el('p','mg3-preview',text));
@@ -101,10 +101,16 @@ function card(r){
  inside.append(el('h3','','Review Comments'),el('p','mg3-comment',text));
  if(Number(r.pending_reports)>0)inside.append(el('p','mg3-report-alert',r.pending_reports+' pending report'+(r.pending_reports===1?'':'s')+' · See Notification Center for report decisions.'));
  else if(Number(r.report_history)>0)inside.append(el('p','mg3-muted',r.report_history+' earlier report'+(r.report_history===1?'':'s')+' on record.'));
+ const experience=r.review_origin==='experience_guest'||r.review_origin==='experience_member';
+ if(experience){
+  inside.append(el('h3','','Visit details'),el('p','mg3-muted',(r.review_origin==='experience_guest'?'Anonymous guest':'Member review')+' · '+(r.attended_on||'Unknown date')),el('p','','Reported host: '+(r.reported_host||'Not sure')+' (not verified)'),el('p','','Experience: '+({singer:'Sang',spectator:'Watched',both:'Sang and watched'}[r.experience_role]||'Not specified')),el('p','','Venue: '+score(r.venue_average)+' · Host: '+score(r.host_average)));
+  if(r.publication_ready===false)inside.append(el('p','mg3-muted','Publication is not enabled for new-format reviews yet.'));
+ }
  inside.append(el('h3','','Category Ratings'));
  const ratings=el('div','mg3-ratings');
- for(const [key,label] of cats){
-  const n=Number(r.ratings?.[key]),v=Number.isInteger(n)&&n>=1&&n<=5?n+' / 5':'N/A';
+ const categories=experience?[['atmosphere','Venue · Atmosphere'],['staff_friendliness','Venue · Staff'],['menu_selection','Venue · Menu selection'],['food_taste','Venue · Taste'],['food_price','Venue · Price'],['cleanliness','Venue · Cleanliness'],['sound_quality','Host · Sound quality'],['song_selection','Host · Song selection'],['rotation_fairness','Host · Rotation fairness'],['host_engagement','Host · Engagement']]:cats;
+ for(const [key,label] of categories){
+  const raw=r.ratings?.[key],n=Number(raw),v=Number.isInteger(n)&&n>=1&&n<=5?n+' / 5':experience&&!Object.prototype.hasOwnProperty.call(r.ratings||{},key)?'Skipped':'N/A';
   const line=el('div','mg3-rating');line.append(el('span','',label),el('b','',v));ratings.append(line);
  }
  inside.append(ratings);
