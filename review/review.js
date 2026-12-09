@@ -70,7 +70,7 @@ function finish(){
  $('summary-role').textContent=({singer:'I sang',spectator:'I watched',both:'I sang and watched'})[draft.role]||'Not specified';
  $('summary-count').textContent=completionSummary(draft.ratings);
  $('submit-status').textContent=pilotCode?'Anonymous pilot submission enabled.':'Your review will be saved for moderation.';
- go(4)
+ go(4);updateReviewIdentity();
 }
 $('search').addEventListener('input',()=>{venueInteraction++;const q=$('search').value.trim();displayResults(q?searchVenues(rows,q):(near.length?near:searchVenues(rows,'')),!q&&near.length>0);});
 $('venue-list').addEventListener('change',e=>{venueInteraction++;if(e.target.value)choose(e.target.value);else showSelection()});

@@ -35,17 +35,24 @@ function guestRequestId(review,browserId){
  guestAttempt={id:crypto.randomUUID(),payload,browserId};try{sessionStorage.setItem(guestAttemptKey,JSON.stringify(guestAttempt))}catch{}
  return guestAttempt.id;
 }
-function hasMemberSession(){
- // UX safeguard only. A signed-out visitor cannot be reliably identified as a member.
- try{const s=JSON.parse(localStorage.getItem('sb-jgddvfkufkhcputdsbez-auth-token')||'null');return !!(s&&s.access_token&&s.user)}catch{return false}
+function getMemberSession(){
+ // Local session is only a hint; the Auth server verifies the access token and supplies the identity.
+ try{const s=JSON.parse(localStorage.getItem('sb-jgddvfkufkhcputdsbez-auth-token')||'null');return s&&typeof s.access_token==='string'&&s.access_token&&guestUuid(s.user?.id)?s:null}catch{return null}
+}
+function updateReviewIdentity(){
+ const member=!pilotCode&&getMemberSession();
+ const btn=document.querySelector('[data-preview-action="Anonymous submission"]');
+ btn.textContent=member?'Submit my review':'Submit anonymously';
+ document.getElementById('review-identity-note').textContent=member?'Signed in · Your review will be linked to your member account. Verified membership is required.':'No account required. Anonymous reviews cannot be edited or claimed later.';
+ document.getElementById('review-signin-note').hidden=!!member||!!pilotCode;
 }
 async function verifyReviewPreview(request){
  if(reviewVerificationBusy)return;
  const status=document.getElementById('submit-status'),box=document.getElementById('review-turnstile');
- const isPilot=!!pilotCode;
- if(!isPilot&&hasMemberSession()){status.textContent='Member review submission is not available in this form yet.';return}
+ const isPilot=!!pilotCode,member=isPilot?null:getMemberSession();
+ updateReviewIdentity();
  let browserId,requestId;
- try{browserId=isPilot?null:getGuestId();requestId=isPilot?pilotRequestId(request):guestRequestId(request,browserId)}catch{status.textContent='Could not prepare your submission. Please try again.';return}
+ try{browserId=isPilot||member?null:getGuestId();requestId=isPilot?pilotRequestId(request):guestRequestId(request,member?'member:'+member.user.id:browserId)}catch{status.textContent='Could not prepare your submission. Please try again.';return}
  reviewVerificationBusy=true;const controls=[...document.querySelectorAll('#step-4 button,#reset')];controls.forEach(b=>b.disabled=true);
  let finished=false,sending=false;
  const done=message=>{if(finished)return;finished=true;reviewVerificationBusy=false;controls.forEach(b=>b.disabled=false);status.textContent=message;cancelReviewVerification()};
@@ -56,14 +63,21 @@ async function verifyReviewPreview(request){
   reviewWidgetId=window.turnstile.render(box,{sitekey:reviewTurnstileSiteKey,action:'review_submit',theme:'light',size:'flexible',callback:async token=>{
    if(finished||sending)return;sending=true;status.textContent='Saving your review…';
    try{
-    const response=await fetch('https://jgddvfkufkhcputdsbez.supabase.co/functions/v1/'+(isPilot?'atk-review-pilot':'atk-review-guest'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(isPilot?{token,pilot_code:pilotCode,request_id:requestId,review:request}:{token,browser_id:browserId,request_id:requestId,review:request}),signal:AbortSignal.timeout(30000)});
+    const current=isPilot?null:getMemberSession();
+    if((member?.user.id||null)!==(current?.user.id||null)){done('Your sign-in changed. Check the submission option and try again.');updateReviewIdentity();return}
+    const endpoint=isPilot?'atk-review-pilot':member?'atk-review-member':'atk-review-guest';
+    const headers={'Content-Type':'application/json'};
+    if(member)headers.Authorization='Bearer '+current.access_token;
+    const payload=isPilot?{token,pilot_code:pilotCode,request_id:requestId,review:request}:member?{token,request_id:requestId,review:request}:{token,browser_id:browserId,request_id:requestId,review:request};
+    const response=await fetch('https://jgddvfkufkhcputdsbez.supabase.co/functions/v1/'+endpoint,{method:'POST',headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
     const result=await response.json();
     if(response.ok&&result.status==='received'&&guestUuid(result.review_id)){
      if(!isPilot){guestAttempt=null;try{sessionStorage.removeItem(guestAttemptKey)}catch{}}
      done('Review received.');showPilotReceipt(result.review_id);return
     }
-    const message=({pilot_expired_or_used:'This pilot link is expired or already used.',duplicate_or_conflict:'A duplicate or conflicting review was detected.',invalid_review:'Please check the review answers.',verification_failed:'Human verification failed. Try again.',review_limit:'Review submission limit reached. Please try again later.'})[result.status];
+    const message=({pilot_expired_or_used:'This pilot link is expired or already used.',duplicate_or_conflict:'A duplicate or conflicting review was detected.',invalid_review:'Please check the review answers.',verification_failed:'Human verification failed. Try again.',review_limit:'Review submission limit reached. Please try again later.',sign_in_required:'Your session expired. Sign in again on the main site, then return here. Your draft is kept.',member_not_eligible:'Verified membership and a completed profile are required to submit as a member.',member_suspended:'Your review privileges are currently suspended.'})[result.status];
     done(message||'Could not confirm the save. Your draft is kept. Retry with the same answers.');
+    if(result.status==='sign_in_required')document.getElementById('review-signin-note').hidden=false;
    }catch{done('Could not confirm the save. Your draft is kept. Retry with the same answers.')}
   },'error-callback':()=>{if(!sending)done('Verification unavailable. Please try again.')},'expired-callback':()=>{if(!sending)done('Verification expired. Please try again.')}});
  }catch{done('Could not load human verification. Please try again.')}
