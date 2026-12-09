@@ -42,7 +42,11 @@
     contactRow('Address',address);
     contactRow('Phone',text(v.phone),phoneLink(v.phone));
     const website = safeWebsite(v.website);
-    if (website) contactRow(/(^|\.)facebook\.com$/i.test(website.hostname) ? 'Facebook' : 'Website',website.hostname,website.href);
+    if (website) {
+      const host=website.hostname.toLowerCase();
+      const social=[['facebook.com','Facebook'],['fb.com','Facebook'],['instagram.com','Instagram'],['tiktok.com','TikTok'],['youtube.com','YouTube'],['youtu.be','YouTube'],['x.com','X'],['twitter.com','X']].find(([domain])=>host===domain||host.endsWith('.'+domain));
+      contactRow(social?social[1]:'Website',social?'View '+social[1]:website.hostname,website.href);
+    }
     if (text(v.address_line1)) {
       const link = get('venue-directions');
       link.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent([v.name,address,'USA'].join(', '));
@@ -52,8 +56,7 @@
     for (const a of amenities) get('venue-features').append(element('li','',a.replace(/_/g,' ')));
     get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
     status.hidden = true;
-    // Explicit visual test only: never present invented ratings as real member feedback.
-    get('hero-rating-preview').hidden = !(v.slug === 'chucks-italian-restaurant-des-moines' && new URLSearchParams(location.search).get('rating-preview') === '1');
+    get('hero-leave-review').href = 'https://addictedtokaraoke.com/#venue/' + encodeURIComponent(v.slug);
     get('venue-content').hidden = false;
   }
 
@@ -122,6 +125,47 @@
     else if (failed) container.append(element('p','secondary-text','Special events temporarily unavailable.'));
   }
   const ratingCategories = new Map([['kj_host','Host'],['food','Food'],['venue_size','Venue size'],['song_selection','Song selection'],['wait_time','Wait time'],['sound_quality','Sound quality'],['atmosphere','Atmosphere']]);
+
+  // Each rated review has equal weight; N/A and unknown categories are excluded.
+  function reviewMean(ratings) {
+    const valid = new Map();
+    for (const rating of Array.isArray(ratings)?ratings:[]) {
+      if (ratingCategories.has(rating?.category) && Number.isInteger(rating.score) && rating.score>=1 && rating.score<=5) valid.set(rating.category,rating.score);
+    }
+    const values = [...valid.values()];
+    return values.length ? values.reduce((sum,n)=>sum+n,0)/values.length : null;
+  }
+  function microphone(fill) {
+    const ns='http://www.w3.org/2000/svg';
+    function svgNode(name,attrs) {
+      const node=document.createElementNS(ns,name);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      return node;
+    }
+    const svg=svgNode('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false'});
+    svg.append(svgNode('rect',{x:9,y:2,width:6,height:13,rx:3,fill:fill===1?'currentColor':'none',stroke:'currentColor','stroke-width':1.7}));
+    if(fill===0.5)svg.append(svgNode('path',{d:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3Z',fill:'currentColor'}));
+    svg.append(svgNode('path',{d:'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round'}));
+    return svg;
+  }
+  function renderHeroRating(means,failed=false) {
+    const mics=get('hero-rating-mics'), value=get('hero-rating-value'), status=get('hero-rating-status'), link=get('hero-leave-review');
+    mics.replaceChildren();
+    const valid=means.filter(n=>Number.isFinite(n)&&n>=1&&n<=5);
+    if(failed||!valid.length){
+      mics.hidden=true;value.hidden=true;status.hidden=false;
+      status.textContent=failed?'Ratings unavailable':'No ratings yet';
+      link.hidden=failed;
+      return;
+    }
+    const avg=valid.reduce((sum,n)=>sum+n,0)/valid.length;
+    const rounded=Math.round(avg*2)/2;
+    for(let i=0;i<5;i++)mics.append(microphone(Math.max(0,Math.min(1,rounded-i))));
+    mics.hidden=false;value.hidden=false;value.textContent=avg.toFixed(1)+' / 5';
+    value.setAttribute('aria-label',avg.toFixed(1)+' out of 5 microphones');
+    status.hidden=true;link.hidden=true;
+  }
+
   async function loadReviews(v) {
     const list = get('venue-review-list'), note = get('venue-rating-note');
     try {
@@ -133,17 +177,20 @@
         if (text(r.comment)) card.append(element('p','secondary-text',r.comment));
         list.append(card);
       }
-      if (!reviews.length) { list.textContent='No approved reviews yet.'; note.textContent='Not rated yet.'; return; }
+      if (!reviews.length) { list.textContent='No approved reviews yet.'; note.textContent='Not rated yet.'; renderHeroRating([]); return; }
       // The child ratings have a composite key; request via the approved parent rows.
       const parents = await readPublicRows('reviews',{select:'id,venue_id,review_ratings(category,score)',venue_id:'eq.'+v.id,status:'eq.approved'});
       const approvedIds = new Set(reviews.map(r=>r.id));
-      const scores = new Map();
+      const scores = new Map(), means = [];
       for (const r of parents.filter(r=>r.venue_id===v.id&&approvedIds.has(r.id))) {
+        const mean = reviewMean(r.review_ratings);
+        if (mean !== null) means.push(mean);
         for (const rating of Array.isArray(r.review_ratings)?r.review_ratings:[]) {
           if (!ratingCategories.has(rating.category)||!Number.isInteger(rating.score)||rating.score<1||rating.score>5) continue;
           const a = scores.get(rating.category)||[]; a.push(rating.score); scores.set(rating.category,a);
         }
       }
+      renderHeroRating(means);
       note.textContent = reviews.length+' approved '+(reviews.length===1?'review':'reviews')+(scores.size?' · Category averages out of 5':' · No category ratings available');
       for (const [key,label] of ratingCategories) {
         const a = scores.get(key);
@@ -153,7 +200,7 @@
           get('venue-ratings').append(li);
         }
       }
-    } catch { if (list.textContent==='Loading reviews…') list.textContent='Reviews temporarily unavailable.'; note.textContent='Ratings temporarily unavailable.'; }
+    } catch { if (list.textContent==='Loading reviews…') list.textContent='Reviews temporarily unavailable.'; note.textContent='Ratings temporarily unavailable.'; renderHeroRating([],true); }
   }
   async function signPhoto(path) {
     if (typeof path!=='string'||!path.split('/').every(p=>p&&p!=='.'&&p!=='..')) throw Error('Invalid photo path');
