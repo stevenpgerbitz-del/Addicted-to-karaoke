@@ -1,0 +1,166 @@
+'use strict';
+
+(() => {
+  const get = id => document.getElementById(id);
+  const status = get('venue-status');
+  if (!status) return;
+  const slug = new URLSearchParams(location.search).get('slug');
+  const text = value => typeof value === 'string' ? value.trim() : '';
+  function safeWebsite(value) {
+    const raw = text(value);
+    if (!raw) return null;
+    try {
+      const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : 'https://' + raw);
+      return ['http:', 'https:'].includes(url.protocol) && url.hostname.includes('.') &&
+        !url.username && !url.password ? url : null;
+    } catch { return null; }
+  }
+  function phoneLink(value) {
+    const raw = text(value), digits = raw.replace(/\D/g, '');
+    return /^\+?[\d().\s-]+$/.test(raw) && [10,11].includes(digits.length) ? 'tel:' + (digits.length === 10 ? '+1' : '+') + digits : null;
+  }
+  function contactRow(label, value, href) {
+    if (!value) return;
+    const li = element('li','');
+    const content = element(href ? 'a' : 'span','',value);
+    if (href) {
+      content.href = href;
+      if (!href.startsWith('tel:')) { content.target = '_blank'; content.rel = 'noopener noreferrer'; }
+    }
+    li.append(element('strong','',label),content);
+    get('venue-contact').append(li);
+  }
+  function renderDetails(v) {
+    get('venue-name').textContent = v.name;
+    document.title = v.name + ' | Addicted to Karaoke';
+    get('venue-location').textContent = [v.city,v.state].filter(Boolean).join(', ');
+    const tagline = text(v.tagline);
+    get('venue-tagline').textContent = tagline;
+    get('venue-tagline').hidden = !tagline;
+    get('venue-description').textContent = text(v.description) || 'No description provided yet.';
+    const address = [v.address_line1, [v.city,v.state].filter(Boolean).join(', ') + (v.postal_code ? ' ' + v.postal_code : '')].filter(Boolean).join(', ');
+    contactRow('Address',address);
+    contactRow('Phone',text(v.phone),phoneLink(v.phone));
+    const website = safeWebsite(v.website);
+    if (website) contactRow(/(^|\.)facebook\.com$/i.test(website.hostname) ? 'Facebook' : 'Website',website.hostname,website.href);
+    if (text(v.address_line1)) {
+      const link = get('venue-directions');
+      link.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent([v.name,address,'USA'].join(', '));
+      link.hidden = false;
+    }
+    const amenities = Array.isArray(v.amenities) ? v.amenities.map(text).filter(Boolean) : [];
+    for (const a of amenities) get('venue-features').append(element('li','',a.replace(/_/g,' ')));
+    get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
+    status.hidden = true;
+    get('venue-content').hidden = false;
+  }
+  async function loadShows(v) {
+    let events = [], failed = false;
+    try {
+      events = await readPublicRows('karaoke_special_events',{select:'id,venue_id,title,start_at,end_at,timezone,host_name,event_verification',venue_id:'eq.'+v.id,status:'eq.published'});
+      events = events.filter(e => e.venue_id === v.id);
+    } catch { failed = true; }
+    const container = get('venue-shows');
+    container.replaceChildren();
+    const sessions = venueSessions(v,'all',events);
+    const exactEvents = new Set(sessions.filter(s=>s.special).map(s=>s.key+'|'+s.start));
+    const visible = sessions.filter(s=>s.special || !exactEvents.has(s.key+'|'+s.start));
+    for (const s of visible) {
+      const item = element('article','venue-show');
+      const event = s.special ? events.find(e=>e.id===s.eventId) : null;
+      const date = new Date(s.key+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
+      item.append(element('h3','',s.special ? (text(event?.title)||'Special event') : 'Every '+s.day),
+        element('p','secondary-text',date+' · '+s.time+(s.end ? ' – '+(s.end==='close'?'Close':formatTime(s.end)) : '')+(s.special?' · Special event':'')),
+        element('p','',s.host ? 'Hosted by '+s.host : 'Host not listed'));
+      const records = verifiedShows(v,s);
+      if (records.length) item.append(verificationBadge(records,s));
+      container.append(item);
+    }
+    if (!visible.length) container.append(element('p','secondary-text',failed?'Special events temporarily unavailable.':'No karaoke dates listed yet.'));
+    else if (failed) container.append(element('p','secondary-text','Special events temporarily unavailable.'));
+  }
+  const ratingCategories = new Map([['kj_host','Host'],['food','Food'],['venue_size','Venue size'],['song_selection','Song selection'],['wait_time','Wait time'],['sound_quality','Sound quality'],['atmosphere','Atmosphere']]);
+  async function loadReviews(v) {
+    const list = get('venue-review-list'), note = get('venue-rating-note');
+    try {
+      const reviews = (await readPublicRows('reviews',{select:'id,venue_id,display_name,comment,created_at',venue_id:'eq.'+v.id,status:'eq.approved'})).filter(r=>r.venue_id===v.id);
+      list.replaceChildren();
+      for (const r of reviews.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))) {
+        const card = element('article','review');
+        card.append(element('h3','',text(r.display_name)||'Community member'));
+        if (text(r.comment)) card.append(element('p','secondary-text',r.comment));
+        list.append(card);
+      }
+      if (!reviews.length) { list.textContent='No approved reviews yet.'; note.textContent='Not rated yet.'; return; }
+      // The child ratings have a composite key; request via the approved parent rows.
+      const parents = await readPublicRows('reviews',{select:'id,venue_id,review_ratings(category,score)',venue_id:'eq.'+v.id,status:'eq.approved'});
+      const approvedIds = new Set(reviews.map(r=>r.id));
+      const scores = new Map();
+      for (const r of parents.filter(r=>r.venue_id===v.id&&approvedIds.has(r.id))) {
+        for (const rating of Array.isArray(r.review_ratings)?r.review_ratings:[]) {
+          if (!ratingCategories.has(rating.category)||!Number.isInteger(rating.score)||rating.score<1||rating.score>5) continue;
+          const a = scores.get(rating.category)||[]; a.push(rating.score); scores.set(rating.category,a);
+        }
+      }
+      note.textContent = reviews.length+' approved '+(reviews.length===1?'review':'reviews')+(scores.size?' · Category averages out of 5':' · No category ratings available');
+      for (const [key,label] of ratingCategories) {
+        const a = scores.get(key);
+        if (a?.length) {
+          const li = element('li','');
+          li.append(element('span','',label),element('strong','',(a.reduce((s,n)=>s+n,0)/a.length).toFixed(1)+' / 5'));
+          get('venue-ratings').append(li);
+        }
+      }
+    } catch { if (list.textContent==='Loading reviews…') list.textContent='Reviews temporarily unavailable.'; note.textContent='Ratings temporarily unavailable.'; }
+  }
+  async function signPhoto(path) {
+    if (typeof path!=='string'||!path.split('/').every(p=>p&&p!=='.'&&p!=='..')) throw Error('Invalid photo path');
+    const storage = new URL('/storage/v1/', publicApi);
+    const res = await fetch(new URL('object/sign/venue-community-photos/'+path.split('/').map(encodeURIComponent).join('/'),storage),{
+      method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},credentials:'omit',cache:'no-store',
+      body:JSON.stringify({expiresIn:1800}),signal:AbortSignal.timeout(15000)
+    });
+    if (!res.ok) throw Error('Photo unavailable');
+    const data=await res.json();
+    if (typeof data.signedURL!=='string') throw Error('Invalid signed URL');
+    const url=new URL(data.signedURL.startsWith('/object/') ? '/storage/v1'+data.signedURL : data.signedURL,storage);
+    if (url.origin!==storage.origin||!url.pathname.startsWith('/storage/v1/object/sign/venue-community-photos/')) throw Error('Invalid signed URL');
+    return url.href;
+  }
+  async function loadPhotos(v) {
+    const note=get('venue-photo-note'), gallery=get('venue-gallery'), cover=get('venue-cover');
+    try {
+      const photos=(await readPublicRows('venue_photos',{select:'id,venue_id,storage_path,caption,sort_order,is_cover',venue_id:'eq.'+v.id,published:'eq.true',moderation_status:'eq.approved'})).filter(p=>p.venue_id===v.id)
+        .sort((a,b)=>Number(Boolean(b.is_cover))-Number(Boolean(a.is_cover))||(a.sort_order??0)-(b.sort_order??0));
+      if (!photos.length) { note.textContent='No approved venue photos yet.'; return; }
+      const loaded=await Promise.allSettled(photos.map(async p=>({p,url:await signPhoto(p.storage_path)})));
+      let count=0;
+      for (const r of loaded) {
+        if (r.status!=='fulfilled') continue;
+        const {p,url}=r.value,figure=element('figure','venue-gallery-photo'),img=element('img','');
+        img.alt=text(p.caption)||'Photo of '+v.name; img.loading='lazy';
+        img.addEventListener('error',()=>{figure.remove();note.textContent='Some photos are temporarily unavailable.';});
+        img.src=url; figure.append(img);
+        if (text(p.caption)) figure.append(element('figcaption','secondary-text',p.caption));
+        gallery.append(figure);
+        if (count===0) {
+          cover.addEventListener('error',()=>{if(cover.getAttribute('src')!=='assets/venue-placeholder.webp'){cover.src='assets/venue-placeholder.webp';cover.alt='Generic venue illustration';get('venue-cover-caption').textContent='Venue illustration';}});
+          cover.src=url; cover.alt='Photo of '+v.name; get('venue-cover-caption').textContent='Venue photo';
+        }
+        count++;
+      }
+      note.textContent=count===photos.length?'':count?'Some photos are temporarily unavailable.':'Photos temporarily unavailable.';
+    } catch { note.textContent='Photos temporarily unavailable.'; }
+  }
+  async function loadVenue() {
+    if (!slug || !/^[a-z0-9][a-z0-9-]{0,249}$/i.test(slug)) { get('venue-message').textContent='Choose a venue from Find Karaoke.'; return; }
+    try {
+      const rows=await readPublicRows('venues',{select:'id,name,slug,city,state,postal_code,address_line1,phone,website,description,tagline,amenities,karaoke_schedule,special_events_only,schedule_verification',slug:'eq.'+slug,published:'eq.true',publication_status:'eq.published'});
+      const matches=rows.filter(v=>v.slug===slug);
+      if (matches.length!==1) {get('venue-message').textContent='This venue is not available.';return;}
+      const v=matches[0]; renderDetails(v);
+      await Promise.all([loadShows(v),loadReviews(v),loadPhotos(v)]);
+    } catch { get('venue-message').textContent='Venue details temporarily unavailable. Please refresh to try again.'; }
+  }
+  loadVenue();
+})();

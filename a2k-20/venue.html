@@ -7,9 +7,11 @@
   <title>Venue profile | Addicted to Karaoke (preview)</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css?build=009">
+  <link rel="stylesheet" href="css/components.css?build=010">
   <script src="js/pages.js" defer></script>
   <script src="js/public-data.js?build=009" defer></script>
+  <script src="js/show-data.js?build=010" defer></script>
+  <script src="js/venue-profile.js?build=010" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,44 +29,38 @@
     </div>
   </header>
   <main class="container" id="main" tabindex="-1">
-    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>
+    <p class="preview-notice">Development preview · Live public venue profile · Read only</p>
     <section class="preview-page" aria-labelledby="venue-title">
       <p class="back-link"><a href="find.html">← Find Karaoke</a></p>
-      <header class="profile-hero dark-panel">
-        <figure class="spotlight-photo">
-          <img src="https://storage.googleapis.com/dall-e-images/hoTCGGd9alS7O1lbshBVoJFezrx2%2Fb2964428-7a78-40b8-b4cd-817455f20904.png" data-fallback="assets/venue-placeholder.webp" alt="Illustrative vintage karaoke lounge" width="480" height="480">
-          <figcaption>Community venue spotlight</figcaption>
-        </figure>
-        <div class="profile-intro">
-          <p class="eyebrow">Singer-reviewed venue · Example</p>
-          <h1 id="venue-title">Example Stage &amp; Grill</h1>
-          <p class="profile-subtitle">Ames, Iowa · Karaoke venue</p>
-          <p class="profile-bio">A neighborhood room for big choruses, brave first songs, and cheering each other on.</p>
-          <div class="profile-meta"><span class="verified-label">✓ Verified · example</span></div>
-          <div class="profile-actions"><a class="button" href="#venue-reviews">Read reviews</a><a class="button button-light" href="#venue-schedule">Karaoke schedule</a></div>
+      <section id="venue-status" class="paper" aria-live="polite"><h1 id="venue-title">Venue profile</h1><p id="venue-message">Loading venue details…</p><a href="find.html">Browse karaoke venues</a></section>
+      <div id="venue-content" hidden>
+        <header class="profile-hero dark-panel">
+          <figure class="spotlight-photo">
+            <img id="venue-cover" src="assets/venue-placeholder.webp" alt="Generic venue illustration" width="480" height="480">
+            <figcaption id="venue-cover-caption">Venue illustration</figcaption>
+          </figure>
+          <div class="profile-intro">
+            <p class="eyebrow">Karaoke venue</p>
+            <h1 id="venue-name"></h1>
+            <p class="profile-subtitle" id="venue-location"></p>
+            <p class="profile-bio" id="venue-tagline" hidden></p>
+            <div class="profile-actions"><a class="button" href="#venue-reviews">Read reviews</a><a class="button button-light" href="#venue-schedule">Karaoke schedule</a></div>
+          </div>
+        </header>
+        <nav class="profile-navigation" aria-label="Venue sections"><a href="#venue-about">About</a><a href="#venue-reviews">Reviews</a><a href="#venue-photos">Photos</a><a href="#venue-schedule">Schedule</a></nav>
+        <div class="page-columns section">
+          <div class="panel-stack">
+            <section class="paper" id="venue-about"><h2>About this venue</h2><p class="secondary-text" id="venue-description"></p></section>
+            <section class="paper" id="venue-schedule"><h2>Karaoke schedule</h2><div id="venue-shows" aria-live="polite">Loading schedules…</div><p class="secondary-text">Schedules may change. Weekly dates use your local calendar; special events use their listed timezone.</p></section>
+            <section class="paper" id="venue-amenities"><h2>Amenities</h2><ul class="feature-grid section" id="venue-features"></ul><p class="secondary-text" id="venue-amenity-note"></p></section>
+            <section class="paper" id="venue-reviews"><h2>What singers are saying</h2><div id="venue-review-list" aria-live="polite">Loading reviews…</div></section>
+            <section class="paper" id="venue-photos"><h2>Venue photos</h2><p class="secondary-text" id="venue-photo-note" aria-live="polite">Loading photos…</p><div class="photo-grid section" id="venue-gallery"></div></section>
+          </div>
+          <aside class="panel-stack">
+            <section class="paper"><h2>Venue details</h2><ul class="detail-list" id="venue-contact"></ul><a class="button" id="venue-directions" target="_blank" rel="noopener noreferrer" hidden>Get directions</a></section>
+            <section class="paper"><h2>Community rating</h2><p id="venue-rating-note" class="secondary-text">Loading ratings…</p><ul class="detail-list" id="venue-ratings"></ul></section>
+          </aside>
         </div>
-      </header>
-      <nav class="profile-navigation" aria-label="Venue sections"><a href="#venue-about">About</a><a href="#venue-reviews">Reviews</a><a href="#venue-photos">Photos</a><a href="#venue-schedule">Schedule</a></nav>
-      <div class="page-columns section">
-        <div class="panel-stack">
-          <section class="paper" id="venue-about"><h2>About this venue</h2><p class="secondary-text">A neighborhood room for big choruses, brave first songs, and cheering each other on. Venue details can be maintained by the community and venue team.</p>
-            <ul class="feature-grid section"><li>Welcoming crowd</li><li>Good for duets</li></ul>
-            <h3 class="subheading" id="venue-schedule">Karaoke nights</h3><ul class="detail-list"><li><strong>Tuesday</strong><span>8:00 PM</span></li><li><strong>Friday</strong><span>9:00 PM</span></li></ul><p class="secondary-text">Example schedule · not a confirmed event.</p>
-            <a class="related-link" href="host.html"><strong>Hosted by Jamie</strong><span>View Host profile ›</span></a>
-          </section>
-          <section class="paper"><h2>Amenities</h2><ul class="feature-grid section"><li>Full bar</li><li>Food available</li><li>Accessible entrance</li><li>Patio seating</li><li>Free parking</li></ul><p class="secondary-text">Illustrative amenities.</p></section>
-          <section class="paper" id="venue-reviews"><h2>What singers are saying</h2><p class="secondary-text">Illustrative reviews, not published member feedback.</p>
-            <article class="review"><p class="rating">5 / 5 microphones · Example review</p><h3>First time here, already planning my next visit</h3><p class="secondary-text">The host made it easy to jump in, even as a first-timer. The room felt friendly without being too loud to enjoy the songs.</p><ul class="feature-grid section"><li>Atmosphere</li><li>Welcoming</li></ul></article>
-            <article class="review"><p class="rating">4 / 5 microphones · Example review</p><h3>Fun night and a solid song queue</h3><p class="secondary-text">Good mix of old favorites and newer songs. It gets busy, so arrive early if you want to sing more than once.</p></article>
-          </section>
-          <section class="paper" id="venue-photos"><h2>Venue photos</h2><div class="photo-grid section"><img src="https://storage.googleapis.com/dall-e-images/hoTCGGd9alS7O1lbshBVoJFezrx2%2Fb2964428-7a78-40b8-b4cd-817455f20904.png" data-fallback="assets/venue-placeholder.webp" alt="Illustrative lounge image" loading="lazy"><div class="photo-empty">Stage photo</div><div class="photo-empty">Room photo</div><div class="photo-empty">Community photo</div></div><p class="secondary-text">Preview photo layout. No actual venue photographs are connected.</p></section>
-        </div>
-        <aside class="panel-stack">
-          <section class="paper"><h2>Community rating</h2><div class="score-summary"><strong>4.6</strong><div><p class="rating">4.6 / 5 microphones</p><small>Example rating</small></div></div>
-          <ul class="detail-list"><li><span>Host</span><strong>4.8</strong></li><li><span>Food</span><strong>4.4</strong></li><li><span>Venue size</span><strong>4.5</strong></li><li><span>Song selection</span><strong>4.7</strong></li><li><span>Wait time</span><strong>4.3</strong></li><li><span>Sound quality</span><strong>4.6</strong></li><li><span>Atmosphere</span><strong>4.9</strong></li></ul></section>
-          <section class="paper"><h2>Community highlights</h2><ul class="detail-list"><li>A welcoming room for new singers</li><li>Venue information maintained by the community</li><li>Fair rotation and a varied song selection</li></ul></section>
-          <section class="paper"><h2>Venue details</h2><ul class="detail-list"><li><strong>Location</strong><span>Ames, IA</span></li><li><strong>Address</strong><span>Not connected</span></li><li><strong>Website</strong><span>Not connected</span></li></ul><p class="secondary-text">Directions and official links will use verified venue information.</p></section>
-        </aside>
       </div>
     </section>
   </main>
@@ -75,7 +71,7 @@
       <nav class="state-directory" aria-label="Karaoke listings by state">
         <ul class="state-links" id="state-links"></ul>
       </nav>
-      <p class="footer-preview-note">Development preview · Sample data</p>
+      <p class="footer-preview-note">Development preview · Live listings, sample profiles</p>
       <nav class="preview-navigation" aria-label="Design preview pages">
         <p>Design preview pages</p>
         <ul class="state-links">
@@ -87,7 +83,7 @@
           <li><a href="management.html" data-page-link="management">Management portal</a></li>
         </ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 009 · <time datetime="2026-12-08">December 8, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 010 · <time datetime="2026-12-09">December 9, 2026</time></p>
     </div>
   </footer>
 </body>

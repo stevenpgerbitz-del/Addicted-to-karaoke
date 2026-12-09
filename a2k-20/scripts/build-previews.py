@@ -31,5 +31,12 @@ for route, title in titles.items():
         page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
         page = page.replace('Development preview · Live public venue directory · Other features are examples',
                             'Development preview · Illustrative profiles and records · No live account or database access')
+    if route == "venue":
+        page = page.replace('  <script src="js/show-data.js?build=010" defer></script>',
+                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-profile.js?build=010" defer></script>')
+        page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
+                            'Development preview · Live public venue profile · Read only')
+    elif route != "find":
+        page = re.sub(r'  <script src="js/show-data\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     page = page.replace('        <noscript><p>Enable JavaScript to browse the state directory.</p></noscript>\n', '')
     (root / f"{route}.html").write_text(page, encoding="utf-8")

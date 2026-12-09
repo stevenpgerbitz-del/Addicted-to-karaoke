@@ -200,3 +200,13 @@
 .nearby-controls select:disabled { opacity: .65; }
 .nearby-controls .secondary-text { flex: 1 1 100%; margin: 0; font-size: .8rem; }
 .listing-identity .listing-distance { margin-top: 4px; font-weight: bold; color: var(--paper-muted); }
+
+/* Build 010 — real venue profile */
+#venue-content[hidden], #venue-status[hidden], #venue-tagline[hidden], #venue-directions[hidden] { display: none; }
+.venue-show { border-top: 1px solid var(--line); padding: 12px 0; }
+.venue-show h3 { margin: 0 0 5px; }
+.venue-show p { margin: 4px 0; overflow-wrap: anywhere; }
+.venue-gallery-photo { margin: 0; min-width: 0; }
+#venue-contact a { color: inherit; overflow-wrap: anywhere; }
+#venue-contact li > :last-child { min-width: 0; text-align: right; }
+#venue-description { white-space: pre-line; overflow-wrap: anywhere; }

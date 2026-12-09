@@ -91,7 +91,7 @@ try:
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 1
         assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
-        assert page.locator(".listing-link").get_attribute("href").endswith("#venue/fixture-iowa")
+        assert page.locator(".listing-link").get_attribute("href").endswith("venue.html?slug=fixture-iowa")
         page.locator("#search").fill("no match")
         assert page.locator("#empty-state").is_visible()
         page.get_by_role("button", name="Clear").click()
@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 009" in page.locator(".build-info").inner_text()
+            assert "Build 010" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -179,6 +179,21 @@ try:
         assert "declined" in page.locator("#nearby-status").inner_text()
         assert page.locator(".listing-distance").count() == 0
         assert page.locator(".listing").count() == 6
+        # Live detail fixture and missing-slug handling, with no real API calls.
+        venues[0].update(address_line1="100 Test St", phone="515-555-0100",
+                         website="https://example.com", description="Fixture description", amenities=["Patio"])
+        page.route("**/rest/v1/reviews?*", lambda route: route.fulfill(json=[]))
+        page.route("**/rest/v1/venue_photos?*", lambda route: route.fulfill(json=[]))
+        page.goto(base + "venue.html?slug=fixture-iowa")
+        page.locator("#venue-content").wait_for()
+        assert page.locator("#venue-name").inner_text() == "Fixture Iowa"
+        assert "100 Test St" in page.locator("#venue-contact").inner_text()
+        assert page.locator('a[href="tel:+15155550100"]').count() == 1
+        assert page.locator("#venue-directions").is_visible()
+        assert page.locator("#venue-photo-note").inner_text() == "No approved venue photos yet."
+        assert page.locator("#venue-review-list").inner_text() == "No approved reviews yet."
+        page.goto(base + "venue.html?slug=not-a-venue")
+        page.get_by_text("This venue is not available.").wait_for()
         assert not errors, errors
         browser.close()
         print("PASS: fixture-based public discovery, filtering, links, layouts, state footer and responsive widths.")
