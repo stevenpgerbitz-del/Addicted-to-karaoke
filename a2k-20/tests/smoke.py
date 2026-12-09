@@ -101,7 +101,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 015" in page.locator(".build-info").inner_text()
+            assert "Build 016" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -218,6 +218,11 @@ try:
         page.get_by_text("No ratings yet", exact=True).wait_for()
         assert page.locator("#hero-leave-review").is_visible()
         assert page.locator("#hero-leave-review").get_attribute("href").endswith("#venue/fixture-iowa")
+        page.get_by_role("tab", name="Reviews", exact=True).click()
+        assert page.locator("#tab-leave-review").is_visible()
+        assert page.locator("#tab-leave-review").get_attribute("href").endswith("#venue/fixture-iowa")
+        assert not page.locator("#venue-review-summary").is_visible()
+        assert page.locator("aside #venue-ratings").count() == 0
         assert page.get_by_role("heading", name="Details", exact=True).is_visible()
         page.unroute("**/rest/v1/reviews?*")
         page.route("**/rest/v1/reviews?*", lambda route: route.fulfill(json=[
@@ -227,6 +232,8 @@ try:
         page.get_by_text("4.5 / 5", exact=True).wait_for()
         assert page.locator("#hero-rating-mics svg").count() == 5
         assert not page.locator("#hero-leave-review").is_visible()
+        assert page.locator("#tab-leave-review").is_visible()
+        assert page.locator("#venue-review-summary").is_visible()
         page.goto(base + "venue.html?slug=not-a-venue")
         page.get_by_text("This venue is not available.").wait_for()
         assert not errors, errors

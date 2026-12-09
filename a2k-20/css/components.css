@@ -243,3 +243,10 @@
 .hero-review-link { color:var(--gold); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 .hero-review-link:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 #hero-rating-status { font-size:.95rem; color:var(--muted); }
+
+/* Build 016 — Reviews tab actions and rating breakdown. */
+.venue-review-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.venue-review-heading h2 { margin:0; }
+.venue-review-summary { padding:0 0 12px; margin:0 0 16px; border-bottom:1px solid var(--line); }
+.venue-review-summary[hidden] { display:none; }
+.venue-review-summary h3 { margin:0 0 6px; }

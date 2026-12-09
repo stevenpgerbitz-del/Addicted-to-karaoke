@@ -56,7 +56,9 @@
     for (const a of amenities) get('venue-features').append(element('li','',a.replace(/_/g,' ')));
     get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
     status.hidden = true;
-    get('hero-leave-review').href = 'https://addictedtokaraoke.com/#venue/' + encodeURIComponent(v.slug);
+    const reviewUrl = 'https://addictedtokaraoke.com/#venue/' + encodeURIComponent(v.slug);
+    get('hero-leave-review').href = reviewUrl;
+    get('tab-leave-review').href = reviewUrl;
     get('venue-content').hidden = false;
   }
 
@@ -191,6 +193,7 @@
         }
       }
       renderHeroRating(means);
+      get('venue-review-summary').hidden = !scores.size;
       note.textContent = reviews.length+' approved '+(reviews.length===1?'review':'reviews')+(scores.size?' · Category averages out of 5':' · No category ratings available');
       for (const [key,label] of ratingCategories) {
         const a = scores.get(key);
