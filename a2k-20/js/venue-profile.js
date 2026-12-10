@@ -301,8 +301,8 @@
         if (text(p.caption)) figure.append(element('figcaption','secondary-text',p.caption));
         gallery.append(figure);
         if (count===0) {
-          cover.addEventListener('error',()=>{if(cover.getAttribute('src')!=='assets/venue-placeholder.webp'){cover.src='assets/venue-placeholder.webp';cover.alt='Generic venue illustration';get('venue-cover-caption').textContent='Venue illustration';}});
-          cover.src=url; cover.alt='Photo of '+v.name; get('venue-cover-caption').textContent='Venue photo';
+          cover.addEventListener('error',()=>{if(cover.getAttribute('src')!=='assets/venue-placeholder.webp'){cover.src='assets/venue-placeholder.webp';cover.alt='Generic venue illustration';}});
+          cover.src=url; cover.alt='Photo of '+v.name;
         }
         count++;
       }

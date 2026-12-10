@@ -142,7 +142,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 050" in page.locator(".build-info").inner_text()
+            assert "Build 051" in page.locator(".build-info").inner_text()
             if filename == "host.html":
                 assert page.locator(".preview-notice").count() == 0
                 assert page.locator("#host-reviews #host-rating-list").count() == 1
@@ -237,6 +237,8 @@ try:
         page.route("**/rest/v1/rpc/atk_public_venue_favorite_count?*", lambda route: route.fulfill(json=3))
         page.route("**/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", lambda route: route.fulfill(content_type="application/javascript", body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})};"))
         page.goto(base + "venue.html?slug=fixture-iowa")
+        assert page.locator("#venue-cover-caption").count() == 0
+        assert page.locator("#venue-cover").get_attribute("alt")
         page.locator("#venue-content").wait_for()
         assert page.locator("#venue-name").inner_text() == "Fixture Iowa"
         page.wait_for_function("document.querySelector('#venue-favorite-count').textContent === 'Favorited by 3 members'")
