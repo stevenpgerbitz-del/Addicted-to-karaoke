@@ -264,7 +264,11 @@ function selectRegion() {
 
 for (const [code, name] of states) stateInput.add(new Option(name, code));
 initView();
-if (stateFromUrl() !== 'all') expandSearch();
+if (new URLSearchParams(location.search).get('night') === 'all') {
+  selectedNight = 'all';
+  nightExplicit = true;
+  visibleLimit = pageSize;
+} else if (stateFromUrl() !== 'all') expandSearch();
 renderRegion();
 form.addEventListener('submit', event => { event.preventDefault(); selectRegion(); });
 searchInput.addEventListener('input', () => { expandSearch(); filterListings(); });
@@ -279,9 +283,9 @@ form.addEventListener('reset', event => {
   searchInput.value = '';
   clearNearby(true);
   nightExplicit = false;
-  const regional = stateInput.value !== 'all';
-  selectedNight = regional ? 'all' : 'tonight';
-  visibleLimit = regional ? pageSize : initialLimit;
+  const browseAll = stateInput.value !== 'all' || new URLSearchParams(location.search).get('night') === 'all';
+  selectedNight = browseAll ? 'all' : 'tonight';
+  visibleLimit = browseAll ? pageSize : initialLimit;
   updateNightButtons();
   filterListings();
 });

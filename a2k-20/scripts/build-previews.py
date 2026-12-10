@@ -20,17 +20,19 @@ for route, title in titles.items():
         fragment = (root / "pages" / f"{route}.html").read_text(encoding="utf-8").strip()
         body = "    " + fragment.replace("\n", "\n    ") + "\n"
     page = home[:start] + body + home[end:]
-    page = page.replace('  <link rel="stylesheet" href="css/home.css?build=018">\n', '')
+    page = page.replace('  <link rel="stylesheet" href="css/home.css?build=019">\n', '')
     page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
     if route in ("find", "venue"):
         page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=010" defer></script>')
     if route == "find":
-        page = page.replace('  <script src="js/show-data.js?build=010" defer></script>', '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/discovery.js?build=010" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=010" defer></script>', '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/discovery.js?build=019" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
     page = page.replace('<a href="index.html" data-page-link="home" aria-current="page">',
                         '<a href="index.html" data-page-link="home">')
     page = page.replace(f'data-page-link="{route}">', f'data-page-link="{route}" aria-current="page">')
+    if route not in ("find", "venue"):
+        page = page.replace('  <main class="container" id="main" tabindex="-1">\n', '  <main class="container" id="main" tabindex="-1">\n    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>\n')
     if route != "find":
         page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
         page = page.replace('Development preview · Live public directory and community totals',

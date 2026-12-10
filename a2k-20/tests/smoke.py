@@ -48,12 +48,21 @@ try:
         assert page.locator("#hero-title").is_visible()
         assert page.locator("#discovery-form").count() == 0
         assert page.locator("#activity-title").count() == 0
+        assert page.locator(".preview-notice").count() == 0
+        assert page.locator(".stats a").count() == 3
+        assert page.locator(".stats a", has_text="Venues").get_attribute("href") == "find.html?night=all#find"
+        assert page.locator(".stats a", has_text="States").get_attribute("href") == "#state-directory"
+        assert page.locator(".stats a", has_text="Members").get_attribute("href") == "/#members"
         assert page.locator("#reviews-title").count() == 0
         assert page.locator("a[href='/review/']").is_visible()
         assert page.locator("a[href='/marketing/']").is_visible()
         page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
         assert page.locator("#live-venue-count").inner_text() == "31"
         assert page.locator("#live-review-count").inner_text() == "1"
+        page.locator(".stats a", has_text="Venues").click()
+        page.locator(".listing").first.wait_for()
+        assert page.locator(".listing").count() == 24
+        assert page.get_by_role("button", name="Any night", exact=True).get_attribute("aria-pressed") == "true"
         page.goto(base + "index.html?state=IA#find")
         page.wait_for_url("**/find.html?state=IA#find")
         assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
@@ -111,7 +120,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 018" in page.locator(".build-info").inner_text()
+            assert "Build 019" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
