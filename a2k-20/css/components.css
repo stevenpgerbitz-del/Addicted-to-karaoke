@@ -261,7 +261,7 @@
 
 /* The heart is an outline action, not another red primary button. */
 .hero-favorites { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; border-top:1px solid var(--dark-line); padding-top:16px; margin-top:18px; max-width:430px; }
-.venue-favorite-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 15px; border:1px solid var(--gold); border-radius:9px; color:var(--cream); background:transparent; font:700 .95rem var(--font-body); cursor:pointer; }
+.venue-favorite-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 15px; border:1px solid transparent; border-radius:9px; color:var(--cream); background:transparent; font:700 .95rem var(--font-body); cursor:pointer; }
 .venue-favorite-button svg { color:var(--gold); flex:none; }
 .venue-favorite-button[aria-pressed=true] svg path { fill:currentColor; }
 .venue-favorite-button:hover:not(:disabled) { background:#ffffff0a; }

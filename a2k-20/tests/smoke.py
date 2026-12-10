@@ -144,7 +144,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 042" in page.locator(".build-info").inner_text()
+            assert "Build 043" in page.locator(".build-info").inner_text()
             if filename == "host.html":
                 assert page.locator(".preview-notice").count() == 0
         page.goto(base + "find.html")
