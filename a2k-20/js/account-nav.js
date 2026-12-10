@@ -19,6 +19,28 @@ function accountNavLabel(session) {
   const name=[user.user_metadata?.display_name,user.user_metadata?.full_name].find(value=>typeof value==='string'&&value.trim());
   return name ? name.trim().replace(/\s+/g,' ').slice(0,50) : 'My Profile';
 }
+// Preserve a safe same-site page, never a credential-bearing fragment.
+function atkSafeReturn(raw){
+  if(typeof raw!=='string'||raw.length>4096||/[\r\n\\]/.test(raw))return null;
+  const m=raw.match(/^\/a2k-20\/(?:index\.html|find\.html|venue\.html|host\.html|member\.html|management\.html)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/);
+  return m&&m[0]===raw?raw:null;
+}
+function atkRememberReturn(){
+  try {
+    const url=atkSafeReturn(location.pathname+location.search+location.hash);
+    if(url)sessionStorage.setItem('atk-signin-return-v1',JSON.stringify({url,createdAt:Date.now()}));
+    else sessionStorage.removeItem('atk-signin-return-v1');
+  }catch{}
+}
+function atkTakeReturn(storage,now){
+  try {
+    const item=JSON.parse(storage.getItem('atk-signin-return-v1')||'null');
+    storage.removeItem('atk-signin-return-v1');
+    if(!item||!Number.isFinite(item.createdAt)||now-item.createdAt<0||now-item.createdAt>1800000)return null;
+    return atkSafeReturn(item.url);
+  }catch{return null}
+}
+
 (function initAccountNav(){
   const link=document.getElementById('nav-account');
   if(!link)return;
@@ -30,14 +52,7 @@ function accountNavLabel(session) {
     link.setAttribute('aria-label',signedIn?'My Profile — '+label:'Sign In');
     link.title=signedIn?'My Profile':'Sign In';
   }
-  link.addEventListener('click',()=>{
-    // Until native 2.0 auth is implemented, preserve the verified venue return flow.
-    try {
-      if(!signedIn&&location.pathname==='/a2k-20/venue.html')
-        sessionStorage.setItem('atk-signin-return-v1',JSON.stringify({url:location.pathname+location.search+location.hash,createdAt:Date.now()}));
-      else sessionStorage.removeItem('atk-signin-return-v1');
-    }catch{}
-  });
+  link.addEventListener('click',()=>{if(!signedIn&&!location.pathname.endsWith('/signin.html'))atkRememberReturn()});
   atkAccountClient().then(async client=>{
     const ticket=revision;
     client.auth.onAuthStateChange((event,session)=>{revision++;paint(session)});

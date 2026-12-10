@@ -47,7 +47,7 @@ try:
         page.route("**/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", lambda route: route.fulfill(content_type="application/javascript", body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})};"))
         page.goto(base)
         assert page.locator("#nav-account").inner_text() == "Sign In"
-        assert page.locator("#nav-account").get_attribute("href") == "/#signin"
+        assert page.locator("#nav-account").get_attribute("href") == "signin.html"
         assert page.locator("#hero-title").is_visible()
         assert page.locator("#discovery-form").count() == 0
         assert page.locator("#activity-title").count() == 0
@@ -135,7 +135,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 029" in page.locator(".build-info").inner_text()
+            assert "Build 030" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6

@@ -42,13 +42,7 @@ function initVenueFavorites(venue) {
   }
   button.addEventListener('click',async () => {
     if(!ready || busy) return;
-    if(!user) {
-      try {
-        sessionStorage.setItem('atk-signin-return-v1',JSON.stringify({url:location.pathname+location.search+location.hash,createdAt:Date.now()}));
-      } catch { /* Authentication still works if browser storage is blocked. */ }
-      location.assign('/#signin');
-      return;
-    }
+    if(!user) { atkRememberReturn(); location.assign('signin.html'); return; }
     const id = user.id, wasSaved = saved, ticket = revision;
     busy = true; paint(); inform('');
     try {

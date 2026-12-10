@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.html").read_text(encoding="utf-8")
 titles = {"find": "Find Karaoke", "venue": "Venue profile", "host": "Host profile",
-          "member": "Member dashboard", "management": "Management portal"}
+          "member": "Member dashboard", "management": "Management portal", "signin": "Sign In"}
 
 start = home.index('    <section data-home-only')
 end = home.index('  </main>', start)
@@ -31,15 +31,17 @@ for route, title in titles.items():
     page = page.replace('<a href="index.html" data-page-link="home" aria-current="page">',
                         '<a href="index.html" data-page-link="home">')
     page = page.replace(f'data-page-link="{route}">', f'data-page-link="{route}" aria-current="page">')
-    if route not in ("find", "venue"):
+    if route not in ("find", "venue", "signin"):
         page = page.replace('  <main class="container" id="main" tabindex="-1">\n', '  <main class="container" id="main" tabindex="-1">\n    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>\n')
     if route != "find":
         page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
         page = page.replace('Development preview · Live public directory and community totals',
                             'Development preview · Illustrative profiles and records · No live account or database access')
+    if route == "signin":
+        page = page.replace('  <script src="js/account-nav.js?build=030" defer></script>', '  <script src="js/account-nav.js?build=030" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=030">\n  <script src="js/signin.js?build=030" defer></script>')
     if route == "venue":
         page = page.replace('  <script src="js/show-data.js?build=010" defer></script>',
-                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=029" defer></script>\n  <script src="js/venue-profile.js?build=027" defer></script>')
+                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=030" defer></script>\n  <script src="js/venue-profile.js?build=027" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":

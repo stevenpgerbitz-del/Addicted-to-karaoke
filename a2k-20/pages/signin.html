@@ -1,0 +1,22 @@
+<section class="dark-panel auth-card" aria-labelledby="auth-title">
+  <h1 id="auth-title">Welcome Back!</h1>
+  <p class="auth-intro" id="auth-intro">Sign in to your karaoke community.</p>
+  <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+  <div id="auth-guest" hidden>
+    <div id="auth-google"><div id="google-button"></div><p id="google-message" class="auth-help">Loading Google sign-in…</p><div class="auth-or"><span>or</span></div></div>
+    <form id="auth-form" class="auth-form">
+      <div id="auth-name-field" hidden><label for="auth-name">Display name</label><input id="auth-name" autocomplete="nickname" maxlength="30"></div>
+      <label for="auth-email">Email address</label><input id="auth-email" type="email" autocomplete="email" required placeholder="Enter your email">
+      <div id="auth-password-field"><label for="auth-password">Password</label><div class="auth-password"><input id="auth-password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button id="auth-show" type="button" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+      <div id="auth-confirm-field" hidden><label for="auth-confirm">Confirm password</label><input id="auth-confirm" type="password" autocomplete="new-password"></div>
+      <button class="auth-link auth-forgot" type="button" id="auth-forgot">Forgot password?</button>
+      <button class="button" id="auth-submit" type="submit">Sign In</button>
+    </form>
+    <div class="auth-bottom"><span id="auth-switch-prompt">New here?</span> <button class="auth-link" type="button" id="auth-switch">Create an account</button></div>
+  </div>
+  <div id="auth-account" hidden>
+    <p id="auth-account-name" class="auth-name"></p><p id="auth-account-email" class="auth-help"></p>
+    <div class="auth-account-actions"><a href="find.html" class="button">Find Karaoke</a><a href="/#signin" class="auth-link">Manage my profile</a><button class="auth-link" id="auth-signout" type="button">Sign Out</button></div>
+  </div>
+  <noscript>Enable JavaScript to sign in.</noscript>
+</section>
