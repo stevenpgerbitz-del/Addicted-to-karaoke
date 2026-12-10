@@ -37,6 +37,9 @@ for route, title in titles.items():
         page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
         page = page.replace('Development preview · Live public directory and community totals',
                             'Development preview · Illustrative profiles and records · No live account or database access')
+    if route == "host":
+        page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <script src="js/host-profile.js?build=035" defer></script>')
+        page = page.replace("Development preview · Illustrative profiles and records · No live account or database access", "Development preview · Live public karaoke host directory · Read only")
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=034" defer></script>')
     if route == "venue":
