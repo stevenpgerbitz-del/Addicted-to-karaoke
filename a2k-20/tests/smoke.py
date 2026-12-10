@@ -132,7 +132,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 024" in page.locator(".build-info").inner_text()
+            assert "Build 025" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -226,6 +226,8 @@ try:
         assert not page.locator("#venue-schedule").is_visible()
         assert page.locator("aside #venue-amenities").is_visible()
         page.locator("#venue-karaoke-nights[aria-busy=false]").wait_for()
+        assert page.locator("#venue-next-show").inner_text() == "Tonight · 8 PM"
+        assert page.locator("#venue-tagline").count() == 0
         assert page.locator(".venue-week-day").all_text_contents() == ["S","M","T","W","TH","F","SA"]
         assert page.locator(".venue-week-day.has-karaoke").count() == 1
         page.locator(".venue-week-day.has-karaoke").click()

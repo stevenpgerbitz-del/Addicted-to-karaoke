@@ -34,9 +34,7 @@
     get('venue-name').textContent = v.name;
     document.title = v.name + ' | Addicted to Karaoke';
     get('venue-location').textContent = [v.city,v.state].filter(Boolean).join(', ');
-    const tagline = text(v.tagline);
-    get('venue-tagline').textContent = tagline;
-    get('venue-tagline').hidden = !tagline;
+
     get('venue-description').textContent = text(v.description) || 'No description provided yet.';
     const address = [v.address_line1, [v.city,v.state].filter(Boolean).join(', ') + (v.postal_code ? ' ' + v.postal_code : '')].filter(Boolean).join(', ');
     contactRow('Address',address);
@@ -97,6 +95,26 @@
     card.setAttribute('aria-busy','false');
   }
 
+  // Calendar-day labels match discovery: recurring shows use the visitor's local date,
+  // special events use their listed timezone. Never describe an old event as upcoming.
+  function nextShowSummary(sessions, now, failed = false) {
+    const candidates = sessions.map(s => {
+      const today = dayKey(now, s.special ? s.timezone : undefined);
+      const offset = (Date.parse(s.key + 'T12:00:00Z') - Date.parse(today + 'T12:00:00Z')) / 86400000;
+      return {s, offset};
+    }).filter(x => Number.isFinite(x.offset) && x.offset >= 0)
+      .sort((a,b) => a.offset-b.offset || a.s.start.localeCompare(b.s.start) || Number(Boolean(b.s.special))-Number(Boolean(a.s.special)));
+    if (!candidates.length) return failed ? 'Schedule temporarily unavailable' : 'No upcoming karaoke listed';
+    const {s, offset} = candidates[0];
+    const day = offset === 0 ? 'Tonight' : offset === 1 ? 'Tomorrow' :
+      new Date(s.key + 'T12:00:00Z').toLocaleDateString('en-US', {timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
+    const compactTime = value => formatTime(value).replace(/:00(?= [AP]M$)/,'');
+    const start = compactTime(s.start);
+    const end = s.end === 'close' ? 'Close' : s.end ? compactTime(s.end) : '';
+    return day + ' · ' + start + (start !== 'Time not listed' && end && end !== 'Time not listed' ? '–' + end : '') +
+      (failed ? ' · Special events unavailable' : '');
+  }
+
   async function loadShows(v) {
     let events = [], failed = false;
     try {
@@ -108,6 +126,7 @@
     const sessions = venueSessions(v,'all',events);
     const exactEvents = new Set(sessions.filter(s=>s.special).map(s=>s.key+'|'+s.start));
     const visible = sessions.filter(s=>s.special || !exactEvents.has(s.key+'|'+s.start));
+    get('venue-next-show').textContent = nextShowSummary(visible, new Date(), failed);
     const items = new Map();
     for (const s of visible) {
       const item = element('article','venue-show');
@@ -248,7 +267,7 @@
   async function loadVenue() {
     if (!slug || !/^[a-z0-9][a-z0-9-]{0,249}$/i.test(slug)) { get('venue-message').textContent='Choose a venue from Find Karaoke.'; return; }
     try {
-      const rows=await readPublicRows('venues',{select:'id,name,slug,city,state,postal_code,address_line1,phone,website,description,tagline,amenities,karaoke_schedule,special_events_only,schedule_verification',slug:'eq.'+slug,published:'eq.true',publication_status:'eq.published'});
+      const rows=await readPublicRows('venues',{select:'id,name,slug,city,state,postal_code,address_line1,phone,website,description,amenities,karaoke_schedule,special_events_only,schedule_verification',slug:'eq.'+slug,published:'eq.true',publication_status:'eq.published'});
       const matches=rows.filter(v=>v.slug===slug);
       if (matches.length!==1) {get('venue-message').textContent='This venue is not available.';return;}
       const v=matches[0]; renderDetails(v);
