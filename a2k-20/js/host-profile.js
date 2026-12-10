@@ -299,7 +299,6 @@
     set('host-bio',text(host.bio)||'No biography has been added.');
     const avatar=details.avatars.get(id)||defaultAvatar;
     setAvatar(get('host-cover'),avatar);
-    set('host-cover-caption',avatar!==defaultAvatar?'Host profile picture':'Default profile picture');
     get('host-status').hidden=true;get('host-content').hidden=false;
     initHostFavorites(id);
     if(details.prefs.get(id)?.show_kj_schedule===true)await Promise.all([venues(id),schedule(id),reviews(id)]);
