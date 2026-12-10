@@ -39,7 +39,7 @@ for route, title in titles.items():
                             'Development preview · Illustrative profiles and records · No live account or database access')
     if route == "venue":
         page = page.replace('  <script src="js/show-data.js?build=010" defer></script>',
-                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=027" defer></script>\n  <script src="js/venue-profile.js?build=027" defer></script>')
+                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=028" defer></script>\n  <script src="js/venue-profile.js?build=027" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":

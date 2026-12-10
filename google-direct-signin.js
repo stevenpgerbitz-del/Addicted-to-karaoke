@@ -89,7 +89,7 @@
    if(!data?.user?.id)throw Error('Google sign-in did not return a member account.');
    // Supabase's existing onAuthStateChange handler refreshes member identity,
    // permissions, navigation and profile using the trusted auth UUID.
-   status('Signed in with Google.');
+   if(typeof atkReturnAfterSignIn!=='function'||!atkReturnAfterSignIn(data.session)) status('Signed in with Google.');
   }catch(error){
    freshNonce=null;
    ready=false; // A used nonce must never be reused with a new credential.
