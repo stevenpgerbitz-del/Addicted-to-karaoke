@@ -39,7 +39,7 @@ for route, title in titles.items():
                             'Development preview · Illustrative profiles and records · No live account or database access')
     if route == "host":
         page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=038">\n  <script src="js/host-profile.js?build=038" defer></script>')
-        page = page.replace("Development preview · Illustrative profiles and records · No live account or database access", "Development preview · Live karaoke host directory · Profile privacy respected")
+        page = re.sub(r'    <p class="preview-notice">[^<]*</p>\n', '', page)
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=034" defer></script>')
     if route == "venue":
