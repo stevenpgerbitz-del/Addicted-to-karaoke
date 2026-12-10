@@ -174,8 +174,8 @@
       }:null;
     }
     const note=get('host-week-note');
-    note.textContent=state==='failed'?'Schedule temporarily unavailable.':'Regular weekly appearances only; dates may change.';
-    note.hidden=false;
+    note.textContent=state==='failed'?'Schedule temporarily unavailable.':'';
+    note.hidden=state!=='failed';
     section.setAttribute('aria-busy','false');
   }
   function microphone(fill) {
