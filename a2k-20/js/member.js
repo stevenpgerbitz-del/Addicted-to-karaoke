@@ -70,6 +70,22 @@
       }
     }catch{if(active()){$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';}}
   }
+  // Match the approved legacy badge artwork; do not infer awards from asset names.
+  const badgeArtwork=new Set(['song_1','song_25','song_75','song_100','favorite_1','favorite_5','favorite_10','favorite_25','review_1','review_25','review_75','review_100','venue_1','venue_10','venue_25','venue_100','founder','founding_tester','community_supporter','verified_kj','verified_venue_owner','super_admin','admin','moderator']);
+  function memberBadge(code,label){
+    const badge=document.createElement('span');
+    badge.className='member-badge'+(code==='founder'?' founder':'');
+    if(!badgeArtwork.has(code)){badge.textContent=label;return badge;}
+    const img=document.createElement('img');
+    img.alt=label;img.title=label;img.width=92;img.height=92;
+    badge.classList.add('has-artwork');
+    img.addEventListener('error',()=>{
+      badge.classList.remove('has-artwork');badge.textContent=label;
+    },{once:true});
+    img.src='/assets/badges/'+code+'.png?v=319';
+    badge.append(img);
+    return badge;
+  }
   async function membership(user,ticket){
     try{
       const {data,error}=await client.from('atk_membership_numbers').select('member_number').eq('user_id',user.id).maybeSingle();
@@ -85,7 +101,7 @@
       for(const row of data.sort((a,b)=>(a.profile_badge_types?.sort_order??100)-(b.profile_badge_types?.sort_order??100))){
         const type=row.profile_badge_types,code=row.badge_code;
         if(!type?.label||seen.has(code)||!(code==='founder'||['achievement','verification_display'].includes(type.category)))continue;
-        seen.add(code);const span=document.createElement('span');span.textContent=type.label;if(code==='founder')span.className='founder';$('member-badges').append(span);if(seen.size>=4)break;
+        seen.add(code);$('member-badges').append(memberBadge(code,type.label));if(seen.size>=4)break;
       }
       $('member-badges').hidden=!seen.size;
     }catch{}

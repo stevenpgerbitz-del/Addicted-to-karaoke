@@ -1,10 +1,10 @@
 .member-dashboard{max-width:960px;margin:18px auto 30px;padding:clamp(18px,4vw,32px)}
 .member-welcome{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,36px);padding:0 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.member-welcome img{display:block;width:100%;height:auto;aspect-ratio:1;max-width:320px;border-radius:16px;object-fit:cover;object-position:center;border:1px solid #98724e}
+.member-welcome > #member-avatar{display:block;width:100%;height:auto;aspect-ratio:1;max-width:320px;border-radius:16px;object-fit:cover;object-position:center;border:1px solid #98724e}
 .member-welcome>div{min-width:0}
 .member-welcome h1{font-size:clamp(1.5rem,4vw,2.3rem);overflow-wrap:anywhere}
 #member-number{font-size:.88rem;color:var(--paper-muted);margin-top:5px}
-.member-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.member-badges{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
 .member-badges span{font-size:.74rem;font-weight:bold;padding:3px 8px;border:1px solid #b99b5d;border-radius:5px;background:#f0e4c5;color:#57401e}
 .member-badges .founder{background:#34291b;color:#f5d78c;border-color:#98724e}
 .member-dashboard :focus-visible{outline:2px solid #85232a;outline-offset:3px}
@@ -24,7 +24,7 @@
 .member-account-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .member-text-button{border:0;background:none;min-height:44px;padding:6px 10px}
 .member-dashboard [hidden]{display:none!important}
-@media(max-width:650px){.member-profile-details{grid-template-columns:1fr}.member-welcome{grid-template-columns:minmax(0,1fr);gap:18px}.member-welcome img{width:min(100%,260px);max-width:100%;justify-self:start}}
+@media(max-width:650px){.member-profile-details{grid-template-columns:1fr}.member-welcome{grid-template-columns:minmax(0,1fr);gap:18px}.member-welcome > #member-avatar{width:min(100%,260px);max-width:100%;justify-self:start}}
 
 
 /* Reuse the profile navigation pill pattern on the cream account surface. */
@@ -35,3 +35,8 @@
 .member-tab-panel{min-height:140px;margin-bottom:16px}
 .member-own-host{display:inline-flex;min-height:44px;align-items:center;color:#85232a;font-weight:bold;margin:0 0 12px;text-decoration:underline}
 @media(max-width:460px){.member-tabs{gap:6px}.member-tabs button{padding:8px 10px;font-size:.85rem}}
+
+/* Approved badge artwork is distinct from the member's main portrait. */
+.member-badges .has-artwork{display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;border:0;border-radius:0;max-width:100%}
+.member-badges .has-artwork img{display:block;width:92px;height:92px;object-fit:contain;object-position:center}
+@media(max-width:650px){.member-badges{gap:8px}.member-badges .has-artwork img{width:72px;height:72px}}
