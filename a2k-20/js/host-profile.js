@@ -116,25 +116,91 @@
       set('host-venue-note',list.length?'Approved venue associations':'No public venue associations listed.');
     } catch { set('host-venue-note','Venue information temporarily unavailable.'); }
   }
+  function nextRegularShow(list, now) {
+    const today=now.getDay();
+    const sorted=list.map(r=>({r,offset:(days.indexOf(r.day)-today+7)%7})).sort((a,b)=>a.offset-b.offset||text(a.r.start_time).localeCompare(text(b.r.start_time))||text(a.r.venue_name).localeCompare(text(b.r.venue_name)));
+    if(!sorted.length)return 'No upcoming regular hosting nights listed';
+    const {r,offset}=sorted[0];
+    const date=new Date(now);date.setDate(date.getDate()+offset);
+    const label=offset===0?'Today':offset===1?'Tomorrow':date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+    const compact=v=>time(v).replace(/:00(?= [AP]M$)/,'');
+    const start=compact(r.start_time),end=compact(r.end_time);
+    return label+' · '+(start?start+(end?'–'+end:''):'Time not listed')+' · '+r.venue_name;
+  }
+  function renderHostWeek(list,items,state='ready') {
+    const section=get('host-hosting-nights');
+    if(state==='private'){
+      section.hidden=true;set('host-next-show','Hosting schedule not shared');return;
+    }
+    set('host-next-show',state==='failed'?'Hosting schedule temporarily unavailable':nextRegularShow(list,new Date()));
+    for(const button of get('host-week').querySelectorAll('button')){
+      const day=days[Number(button.dataset.weekday)];
+      const targets=list.filter(r=>r.day===day);
+      const target=targets[0];
+      button.disabled=!target;
+      button.classList.toggle('has-karaoke',Boolean(target));
+      button.setAttribute('aria-label',day+(target?' — '+targets.length+' regular hosting '+(targets.length===1?'appearance':'appearances')+'; view schedule':state==='failed'?' — Schedule unavailable':' — No regular hosting listed'));
+      button.onclick=target?()=>{
+        document.querySelector('[data-tab="host-schedule"]').click();
+        const item=items.get(target);
+        if(item){item.focus({preventScroll:true});item.scrollIntoView({block:'nearest'});}
+      }:null;
+    }
+    const note=get('host-week-note');
+    note.textContent=state==='failed'?'Schedule temporarily unavailable.':'Regular weekly appearances only; dates may change.';
+    note.hidden=false;
+    section.setAttribute('aria-busy','false');
+  }
+  function microphone(fill) {
+    const ns='http://www.w3.org/2000/svg';
+    function svgNode(name,attrs) {
+      const node=document.createElementNS(ns,name);
+      for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+      return node;
+    }
+    const svg=svgNode('svg',{viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false'});
+    svg.append(svgNode('rect',{x:9,y:2,width:6,height:13,rx:3,fill:fill===1?'currentColor':'none',stroke:'currentColor','stroke-width':1.7}));
+    if(fill===0.5)svg.append(svgNode('path',{d:'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3Z',fill:'currentColor'}));
+    svg.append(svgNode('path',{d:'M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8',fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round'}));
+    return svg;
+  }
+  function paintHeroRating(avg,failed=false){
+    const mics=get('host-rating-mics'),value=get('host-rating-value'),status=get('host-hero-rating');
+    mics.replaceChildren();
+    if(failed||avg===null){
+      mics.hidden=true;value.hidden=true;status.hidden=false;
+      status.textContent=failed?'Ratings unavailable':'No ratings yet';return;
+    }
+    const rounded=Math.round(avg*2)/2;
+    for(let i=0;i<5;i++)mics.append(microphone(Math.max(0,Math.min(1,rounded-i))));
+    mics.hidden=false;value.hidden=false;status.hidden=true;
+    value.textContent=avg.toFixed(1)+' / 5';
+    value.setAttribute('aria-label',avg.toFixed(1)+' out of 5 microphones');
+  }
   async function schedule(id) {
     try {
       const [rows,all]=await Promise.all([read('rpc/a2k_public_kj_schedule',{p_user_id:id},'venue_id.asc,day.asc,start_time.asc'),publicVenues]);
       const map=new Map(all.filter(v=>text(v.slug)&&text(v.name)).map(v=>[v.id,v]));
       const seen=new Set();
       const list=rows.filter(r=>map.has(r.venue_id)&&days.includes(r.day)).filter(r=>{const k=JSON.stringify([r.venue_id,r.day,r.start_time,r.end_time]);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||text(a.start_time).localeCompare(text(b.start_time)));
+      const items=new Map();
       for(const r of list) {
-        const section=node('article',undefined,'review'); const start=time(r.start_time),end=time(r.end_time);
+        r.venue_name=map.get(r.venue_id).name;
+        const section=node('article',undefined,'review');section.tabIndex=-1;
+        const start=time(r.start_time),end=time(r.end_time);
         section.append(node('h3',r.day),venueLink(map.get(r.venue_id)),node('p',start?(start+(end?' – '+end:'')):'Time not listed','secondary-text')); get('host-schedule-list').append(section);
+        items.set(r,section);
       }
-      set('host-schedule-note',list.length?'Regular public hosting schedule':'No public hosting times listed.');
-    } catch { set('host-schedule-note','Schedule temporarily unavailable.'); }
+      set('host-schedule-note',list.length?'Regular hosting schedule':'No regular hosting times listed.');
+      renderHostWeek(list,items);
+    } catch { set('host-schedule-note','Schedule temporarily unavailable.');renderHostWeek([],new Map(),'failed'); }
   }
   async function reviews(id) {
     try {
       const rows=(await read('kj_reviews',{select:'id,host_user_id,status,host_personality,rotation_fairness,sound_quality,song_selection,crowd_engagement,comment,attended_on',host_user_id:'eq.'+id,status:'eq.approved'},'id.asc')).filter(r=>r.host_user_id===id&&r.status==='approved');
       const scores=rows.map(r=>mean(categories.map(([k])=>r[k]).filter(rating))).filter(x=>x!==null);
       const avg=mean(scores); const count=rows.length+' approved review'+(rows.length===1?'':'s');
-      set('host-hero-rating',avg===null?'Not yet rated':avg.toFixed(1)+' / 5 microphones · '+count);
+      paintHeroRating(avg);
       set('host-rating-note',avg===null?'No published ratings yet.':avg.toFixed(1)+' / 5 microphones · '+count);
       set('host-review-note',rows.length?count:'No approved singer reviews yet.');
       for(const [k,label] of categories) {
@@ -146,7 +212,7 @@
         a.append(node('p',s===null?'Singer review':s.toFixed(1)+' / 5 microphones','rating'));
         if(text(r.comment))a.append(node('p',r.comment,'secondary-text')); get('host-review-list').append(a);
       }
-    } catch { for(const id of ['host-hero-rating','host-rating-note','host-review-note'])set(id,'Ratings and reviews temporarily unavailable.'); }
+    } catch { paintHeroRating(null,true);for(const id of ['host-rating-note','host-review-note'])set(id,'Ratings and reviews temporarily unavailable.'); }
   }
   async function profile(id) {
     const rows=await read('member_profiles',{select:hostFields+',bio',user_id:'eq.'+id,karaoke_interests:'cs.{kj}',directory_visible:'eq.true',profile_visibility:visibilityFilter()},'user_id.asc');
@@ -165,6 +231,7 @@
     else {
       set('host-venue-note','Hosting venues are not shared.');
       set('host-schedule-note','Hosting schedule is not shared.');
+      renderHostWeek([],new Map(),'private');
       await reviews(id);
     }
   }
