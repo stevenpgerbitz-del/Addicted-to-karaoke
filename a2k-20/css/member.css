@@ -83,3 +83,20 @@
 @media(max-width:1040px){.member-favorites:not(.is-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.member-favorites:not(.is-list){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.member-favorite-link{gap:8px;min-height:60px}.member-favorite-link img{width:60px;height:60px}.member-favorites.is-list .member-favorite-link img{width:48px;height:48px}.member-favorite-toggle button{padding:8px 10px}}
+
+/* Inline photo editing, consistent with the member profile tab. */
+.member-photo-open{margin-top:18px}
+.member-photo-editor{margin-top:18px;padding-top:18px;border-top:1px solid #a18b69}
+.member-photo-editor h3{margin-bottom:12px}
+.member-photo-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.member-photo-choices button{display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid #a18b69;border-radius:10px;background:#fff8e6;color:var(--ink);font-size:.85rem}
+.member-photo-choices button[aria-pressed="true"]{outline:2px solid #85232a;outline-offset:1px}
+.member-photo-choices img{width:80px;height:80px;max-width:100%;object-fit:cover;border-radius:8px}
+.member-photo-editor label{display:block;font-weight:bold;font-size:.9rem;margin:8px 0 4px}
+.member-photo-editor input[type=file]{max-width:100%;font-size:.9rem}
+.member-photo-preview{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center;margin:16px 0}
+.member-photo-preview canvas{width:100%;aspect-ratio:1;border:1px solid #a18b69;border-radius:10px}
+.member-photo-preview input[type=range]{width:100%;accent-color:#85232a}
+.member-photo-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.member-photo-editor button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:500px){.member-photo-preview{grid-template-columns:1fr}.member-photo-preview canvas{max-width:200px}}

@@ -64,11 +64,119 @@
     if(!active())return;
     if(ready){const img=$('member-avatar');img.src=ready;img.hidden=false;}
   }
+  // Primary photo editor: use the existing owner-scoped avatar object and profile row.
+  const photoPresets={mic:fallback,male:'/assets/a2k-avatar-male-theatrical.png',female:'/assets/a2k-avatar-female-theatrical.png'};
+  let photoOwner=null,photoSource=null,photoChoice=null,photoRequest=0,photoBusy=false;
+  const photoButtons=[...document.querySelectorAll('[data-photo-preset]')];
+  const cropIds=['member-photo-zoom','member-photo-x','member-photo-y'];
+  function photoControls(){
+    const available=!!photoOwner&&photoOwner===identity&&!leaving;
+    $('member-photo-open').hidden=!available;
+    $('member-photo-open').disabled=photoBusy;
+    $('member-photo-save').disabled=!available||photoBusy||!photoSource||!photoChoice;
+    $('member-photo-cancel').disabled=photoBusy;
+    $('member-photo-file').disabled=photoBusy;
+    for(const el of [...photoButtons,...cropIds.map($)])el.disabled=photoBusy;
+  }
+  function disposePhoto(){if(photoSource&&typeof photoSource.close==='function')photoSource.close();photoSource=null;photoChoice=null;}
+  function resetPhotoEditor(){
+    photoRequest++;photoBusy=false;photoOwner=null;disposePhoto();
+    $('member-photo-editor').hidden=true;$('member-photo-open').setAttribute('aria-expanded','false');
+    $('member-photo-preview').hidden=true;$('member-photo-crop').hidden=true;
+    $('member-photo-file').value='';$('member-photo-status').textContent='';
+    $('member-photo-canvas').getContext('2d')?.clearRect(0,0,400,400);
+    for(const button of photoButtons)button.setAttribute('aria-pressed','false');
+    photoControls();
+  }
+  function cropRect(width,height,zoom,x,y){
+    const side=Math.min(width,height)/Math.max(1,Math.min(3,zoom));
+    return [(width-side)*Math.max(0,Math.min(1,x)),(height-side)*Math.max(0,Math.min(1,y)),side,side];
+  }
+  function drawPhoto(){
+    if(!photoSource)return;
+    const width=photoSource.naturalWidth||photoSource.width,height=photoSource.naturalHeight||photoSource.height;
+    const [sx,sy,sw,sh]=cropRect(width,height,Number($('member-photo-zoom').value),Number($('member-photo-x').value)/100,Number($('member-photo-y').value)/100);
+    const ctx=$('member-photo-canvas').getContext('2d');
+    if(!ctx)throw Error('Canvas unavailable');
+    ctx.fillStyle='#fff8e6';ctx.fillRect(0,0,400,400);
+    ctx.drawImage(photoSource,sx,sy,sw,sh,0,0,400,400);
+  }
+  async function selectPhoto(choice,file){
+    if(!photoOwner||photoOwner!==identity||photoBusy||leaving)return;
+    const ticket=revision,request=++photoRequest;
+    const active=()=>ticket===revision&&request===photoRequest&&photoOwner===identity&&!leaving;
+    disposePhoto();$('member-photo-preview').hidden=true;$('member-photo-crop').hidden=true;
+    for(const button of photoButtons)button.setAttribute('aria-pressed','false');
+    $('member-photo-status').textContent='Preparing preview…';photoControls();
+    let source;
+    try{
+      if(choice==='upload'){
+        if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024)throw Error('Choose a JPEG, PNG or WebP up to 15 MB.');
+        source=await createImageBitmap(file);
+      }else{
+        if(!Object.prototype.hasOwnProperty.call(photoPresets,choice))throw Error('Invalid choice');
+        source=new Image();source.src=photoPresets[choice];await source.decode();
+      }
+      if(!active()){source.close?.();return;}
+      const w=source.naturalWidth||source.width,h=source.naturalHeight||source.height;
+      if(!w||!h||w*h>40000000)throw Error('Choose an image smaller than 40 megapixels.');
+      photoSource=source;photoChoice=choice;
+      $('member-photo-zoom').value='1';$('member-photo-x').value='50';$('member-photo-y').value='50';
+      drawPhoto();$('member-photo-preview').hidden=false;$('member-photo-crop').hidden=choice!=='upload';
+      for(const button of photoButtons)button.setAttribute('aria-pressed',String(button.dataset.photoPreset===choice));
+      $('member-photo-status').textContent='Preview ready. Save to apply.';
+    }catch(e){if(active()){if(source!==photoSource)source?.close?.();disposePhoto();$('member-photo-status').textContent=e.message||'Unable to open this picture.';}}
+    finally{if(active())photoControls();}
+  }
+  function closePhotoEditor(){
+    photoRequest++;disposePhoto();$('member-photo-file').value='';
+    $('member-photo-editor').hidden=true;$('member-photo-open').setAttribute('aria-expanded','false');
+    $('member-photo-preview').hidden=true;$('member-photo-crop').hidden=true;
+    $('member-photo-canvas').getContext('2d')?.clearRect(0,0,400,400);
+    for(const b of photoButtons)b.setAttribute('aria-pressed','false');
+    photoControls();
+  }
+  $('member-photo-open').addEventListener('click',()=>{
+    if(photoOwner!==identity||!photoOwner||photoBusy)return;
+    if(!$('member-photo-editor').hidden){closePhotoEditor();$('member-photo-status').textContent='';return;}
+    $('member-photo-editor').hidden=false;$('member-photo-open').setAttribute('aria-expanded','true');$('member-photo-status').textContent='';
+    photoButtons[0]?.focus();
+  });
+  $('member-photo-cancel').addEventListener('click',()=>{if(photoBusy)return;closePhotoEditor();$('member-photo-status').textContent='';$('member-photo-open').focus();});
+  for(const button of photoButtons)button.addEventListener('click',()=>{$('member-photo-file').value='';void selectPhoto(button.dataset.photoPreset);});
+  $('member-photo-file').addEventListener('change',()=>{const file=$('member-photo-file').files?.[0];if(file)void selectPhoto('upload',file);});
+  for(const id of cropIds)$(id).addEventListener('input',drawPhoto);
+  $('member-photo-save').addEventListener('click',async()=>{
+    if(photoBusy||!photoChoice||!photoSource||!photoOwner||photoOwner!==identity||leaving)return;
+    const id=photoOwner,ticket=revision,choice=photoChoice;
+    const active=()=>ticket===revision&&identity===id&&!leaving;
+    let uploaded=false;photoBusy=true;photoControls();$('member-photo-status').textContent='Saving picture…';
+    try{
+      let path=null;
+      if(choice!=='mic'){
+        drawPhoto();
+        const blob=await new Promise((resolve,reject)=>$('member-photo-canvas').toBlob(b=>b?resolve(b):reject(Error('Unable to prepare picture')),'image/jpeg',0.86));
+        if(!active())return;
+        if(blob.size>2097152)throw Error('Prepared picture is too large.');
+        path=id+'/avatar.jpg';
+        const result=await client.storage.from('member-avatars').upload(path,blob,{contentType:'image/jpeg',upsert:true,cacheControl:'60'});
+        if(result.error)throw result.error;uploaded=true;
+      }
+      if(!active())return;
+      const {data,error}=await client.from('member_profiles').update({avatar_path:path,updated_at:new Date().toISOString()}).eq('user_id',id).select('user_id,avatar_path,updated_at').single();
+      if(!active())return;
+      if(error||data?.user_id!==id||data.avatar_path!==path)throw Error('Profile update not confirmed');
+      const url=path?new URL('/storage/v1/object/public/member-avatars/'+path,publicApi).href+'?v='+encodeURIComponent(data.updated_at):fallback;
+      closePhotoEditor();$('member-photo-status').textContent='Profile picture updated.';
+      void showPortrait(url,ticket);
+    }catch{if(active())$('member-photo-status').textContent=uploaded?'Photo uploaded, but the profile update could not be confirmed. Retry Save Picture.':'Could not save your picture. Please try again.';}
+    finally{if(active()){photoBusy=false;photoControls();}}
+  });
   function clear() {
     revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
-    resetPortrait();$('member-host-link').hidden=true;
+    resetPortrait();resetPhotoEditor();$('member-host-link').hidden=true;
     $('member-venues-list').replaceChildren();$('member-hosts-list').replaceChildren();
     $('member-venues-note').textContent='Loading…';$('member-hosts-note').textContent='Loading…';
   }
@@ -171,6 +279,7 @@
       if(error)throw error;
       if(!active())return;
       if(!p||p.user_id!==id){$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';void showPortrait(fallback,ticket);return;}
+      photoOwner=id;photoControls();
       const name=clean(p.stage_name)||accountNavLabel({user});
       $('member-title').textContent='Welcome back, '+name+'!';$('member-name').textContent=name;
       const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff'};
