@@ -132,7 +132,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 023" in page.locator(".build-info").inner_text()
+            assert "Build 024" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -238,7 +238,8 @@ try:
             assert page.locator("#" + panel).is_visible()
             assert page.locator(".venue-tab-panel:visible").count() == 1
             assert page.locator("aside #venue-amenities").is_visible()
-        page.get_by_role("button", name="Read reviews", exact=True).click()
+        assert page.locator(".profile-hero .profile-actions").count() == 0
+        page.get_by_role("tab", name="Reviews", exact=True).click()
         assert page.locator("#venue-reviews").is_visible()
         page.get_by_role("tab", name="Reviews", exact=True).press("ArrowRight")
         assert page.locator("#venue-photos").is_visible()

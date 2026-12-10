@@ -192,3 +192,6 @@ Founder approved Find search area for now and requested seven-day circles in car
 
 ### Build 023 — Remove redundant venue back link (2026-12-09)
 Founder approved Find Karaoke Build 022 cards and list layout, and likes venue profile layout. Requested removing the standalone back text above the venue hero. Removed only that link from the generated venue page and its source fragment; main Find Karaoke navigation remains. No other visual/functional changes; all six build labels updated. Static markup checked; browser verification pending.
+
+### Build 024 — Remove duplicate venue hero actions (2026-12-09)
+Founder approved removing the Read reviews and Karaoke schedule hero buttons because both sections already have tabs. Retain the contextual View schedule link in Karaoke Nights, active day controls, and existing Leave a review links. No replacement Favorite control yet; that requires authenticated integration and real favorite counts. Updated source fragment, generated venue page, build labels and browser fixture; no JS, database, production root, review policy or other layout changes. Static markup checks passed; browser/visual verification pending.
