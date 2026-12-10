@@ -7,9 +7,9 @@
 .member-badges span{font-size:.74rem;font-weight:bold;padding:3px 8px;border:1px solid #b99b5d;border-radius:5px;background:#f0e4c5;color:#57401e}
 .member-badges .founder{background:#34291b;color:#f5d78c;border-color:#98724e}
 .member-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
-.member-tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:106px;text-align:center;padding:12px;background:#fffdf7;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}
+.member-tiles a,.member-tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:106px;text-align:center;padding:12px;background:#fffdf7;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none}
 .member-tiles svg{color:#85232a;flex:none}
-.member-tiles a:hover{background:#f0e4ce;border-color:#98724e;text-decoration:underline}
+.member-tiles a:hover,.member-tiles button:hover{background:#f0e4ce;border-color:#98724e;text-decoration:underline}
 .member-dashboard :focus-visible{outline:2px solid #85232a;outline-offset:3px}
 .member-section{border:1px solid var(--line);border-radius:10px;background:#fffdf7;padding:18px;margin-bottom:14px;scroll-margin-top:16px;min-width:0}
 .member-section h2{font-size:1.3rem;margin-bottom:10px}
@@ -17,7 +17,6 @@
 .member-profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .member-profile-details dt,.member-note{color:var(--paper-muted);font-size:.88rem}
 .member-profile-details dd{margin:2px 0 0;overflow-wrap:anywhere}
-.member-favorites-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .member-favorites{list-style:none;margin:0 0 10px;padding:0}
 .member-favorites li+li{border-top:1px solid var(--line)}
 .member-favorites a{display:flex;flex-direction:column;gap:3px;padding:9px 0;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
@@ -28,4 +27,15 @@
 .member-account-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
 .member-text-button{border:0;background:none;min-height:44px;padding:6px 10px}
 .member-dashboard [hidden]{display:none!important}
-@media(max-width:650px){.member-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.member-favorites-grid,.member-profile-details{grid-template-columns:1fr}.member-welcome{gap:12px}.member-welcome img{width:64px;height:64px}}
+@media(max-width:650px){.member-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.member-profile-details{grid-template-columns:1fr}.member-welcome{gap:12px}.member-welcome img{width:64px;height:64px}}
+
+/* Native dialogs keep dashboard tiles compact and restore keyboard focus on close. */
+.member-tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.member-tiles button{font:inherit;cursor:pointer}
+.member-dialog{width:min(560px,calc(100% - 32px));max-width:none;max-height:85dvh;margin:auto;padding:0;overflow:auto;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 64px #0007}
+.member-dialog:not([open]){display:none}
+.member-dialog::backdrop{background:#140d0ebf}
+.member-dialog-body{padding:clamp(18px,4vw,28px)}
+.member-dialog h2{font-size:1.65rem;margin-bottom:18px}
+.member-dialog-actions{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);text-align:right}
+@media(max-width:650px){.member-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.member-tiles>*:last-child:nth-child(odd){grid-column:1/-1}}

@@ -6,8 +6,15 @@
   const clean=v=>typeof v==='string'?v.trim():'';
   let client,identity,revision=0,leaving=false;
   const member=s=>s?.user&&!s.user.is_anonymous&&uuid(s.user.id)?s.user:null;
+  const dialogIds=['member-profile','member-venues','member-hosts'];
+  function closeDialogs(){for(const id of dialogIds){const dialog=$(id);if(dialog.open)dialog.close();}}
+  for(const button of document.querySelectorAll('[data-member-open]'))button.addEventListener('click',()=>{
+    if(!identity||leaving||$('member-content').hidden)return;
+    const id=button.dataset.memberOpen;if(!dialogIds.includes(id))return;
+    closeDialogs();const dialog=$(id);if(!dialog.open)dialog.showModal();
+  });
   function clear() {
-    revision++; $('member-content').hidden=true;
+    revision++; closeDialogs(); $('member-content').hidden=true;
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
     $('member-avatar').src=fallback;$('member-host-link').hidden=true;
