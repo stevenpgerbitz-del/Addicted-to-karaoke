@@ -115,12 +115,68 @@
       (failed ? ' · Special events unavailable' : '');
   }
 
+  const hostAvatarFallback='/assets/a2k-avatar-microphone-theatrical.png';
+  const hostUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  const memberIdentity=s=>s?.user&&!s.user.is_anonymous?s.user.id:null;
+  async function loadVenueHosts(v) {
+    let invalid=false,identity;
+    try {
+      const client=await atkAccountClient();
+      client.auth.onAuthStateChange((event,session)=>{
+        if(identity!==undefined&&memberIdentity(session)!==identity){
+          invalid=true;
+          get('venue-shows').replaceChildren(element('p','secondary-text','Refreshing hosting information…'));
+          location.reload();
+        }
+      });
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      identity=memberIdentity(data.session);
+      const {data:rows,error:rpcError}=await client.rpc('a2k_venue_visible_hosts',{p_venue_id:v.id});
+      if(rpcError||!Array.isArray(rows))throw Error('Host assignments unavailable');
+      return {rows,failed:false,valid:()=>!invalid};
+    }catch{return {rows:[],failed:true,valid:()=>!invalid};}
+  }
+  function matchingHosts(s,rows) {
+    if(s.special)return [];
+    const seen=new Set();
+    return rows.filter(r=>hostUuid(r.host_user_id)&&text(r.host_name)&&weekdays[r.day_of_week]===s.day&&r.start_at===s.start&&normalizedEnd(r.end_at)===normalizedEnd(s.end))
+      .filter(r=>{if(seen.has(r.host_user_id))return false;seen.add(r.host_user_id);return true;})
+      .sort((a,b)=>a.host_name.localeCompare(b.host_name));
+  }
+  function hostAvatar(r) {
+    if(!hostUuid(r.host_user_id)||r.avatar_path!==r.host_user_id+'/avatar.jpg')return hostAvatarFallback;
+    return new URL('/storage/v1/object/public/member-avatars/'+r.host_user_id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(r.avatar_updated_at||'1');
+  }
+  function scheduleHostLink(r) {
+    const a=element('a','venue-show-host');
+    a.href='host.html?id='+encodeURIComponent(r.host_user_id);
+    const img=element('img','venue-show-avatar');img.alt='';img.width=36;img.height=36;img.loading='lazy';
+    img.addEventListener('error',()=>{if(img.getAttribute('src')!==hostAvatarFallback)img.src=hostAvatarFallback;});
+    img.src=hostAvatar(r);
+    a.append(img,element('strong','',r.host_name));return a;
+  }
+  function scheduleDateLabel(s,now) {
+    const today=dayKey(now,s.special?s.timezone:undefined);
+    const offset=(Date.parse(s.key+'T12:00:00Z')-Date.parse(today+'T12:00:00Z'))/86400000;
+    if(offset===0)return Number(String(s.start).split(':')[0])>=17?'Tonight':'Today';
+    if(offset===1)return 'Tomorrow';
+    return new Date(s.key+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'});
+  }
+  function scheduleTime(s) {
+    const compact=value=>formatTime(value).replace(/:00(?= [AP]M$)/,'');
+    const start=compact(s.start),end=s.end==='close'?'Close':s.end?compact(s.end):'';
+    return start+(start!=='Time not listed'&&end&&end!=='Time not listed'?' – '+end:'');
+  }
   async function loadShows(v) {
+    const hostPromise=loadVenueHosts(v);
     let events = [], failed = false;
     try {
       events = await readPublicRows('karaoke_special_events',{select:'id,venue_id,title,start_at,end_at,timezone,host_name,event_verification',venue_id:'eq.'+v.id,status:'eq.published'});
       events = events.filter(e => e.venue_id === v.id);
     } catch { failed = true; }
+    const hosts=await hostPromise;
+    if(!hosts.valid())return;
     const container = get('venue-shows');
     container.replaceChildren();
     const sessions = venueSessions(v,'all',events);
@@ -133,17 +189,27 @@
       item.tabIndex = -1;
       items.set(s,item);
       const event = s.special ? events.find(e=>e.id===s.eventId) : null;
-      const date = new Date(s.key+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric'});
-      item.append(element('h3','',s.special ? (text(event?.title)||'Special event') : 'Every '+s.day),
-        element('p','secondary-text',date+' · '+s.time+(s.end ? ' – '+(s.end==='close'?'Close':formatTime(s.end)) : '')+(s.special?' · Special event':'')),
-        element('p','',s.host ? 'Hosted by '+s.host : 'Host not listed'));
-      const records = verifiedShows(v,s);
-      if (records.length) item.append(verificationBadge(records,s));
+      const date=new Date(s.key+'T12:00:00Z');
+      const tile=element('div','venue-show-date');tile.setAttribute('aria-hidden','true');
+      tile.append(element('span','',date.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short'}).toUpperCase()),element('strong','',String(date.getUTCDate())));
+      const info=element('div','venue-show-info');
+      item.setAttribute('aria-label',date.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})+' · '+scheduleTime(s));
+      info.append(element('p','venue-show-label',scheduleDateLabel(s,new Date())),element('strong','venue-show-time',scheduleTime(s)));
+      if(s.special)info.append(element('h3','',text(event?.title)||'Special event'));
+      const assigned=matchingHosts(s,hosts.rows);
+      for(const r of assigned)info.append(scheduleHostLink(r));
+      const original=text(s.host);
+      if(original&&!assigned.some(r=>r.host_name.toLowerCase()===original.toLowerCase()))info.append(element('p','venue-show-provider',original));
+      else if(!original&&!assigned.length)info.append(element('p','secondary-text','Host not listed'));
+      const records=verifiedShows(v,s);
+      if(records.length)info.append(verificationBadge(records,s));
+      item.append(tile,info);
       container.append(item);
     }
     renderWeek(visible,items,failed);
     if (!visible.length) container.append(element('p','secondary-text',failed?'Special events temporarily unavailable.':'No karaoke dates listed yet.'));
     else if (failed) container.append(element('p','secondary-text','Special events temporarily unavailable.'));
+    if(hosts.failed)container.append(element('p','secondary-text','Individual host information temporarily unavailable.'));
   }
   const ratingCategories = new Map([['kj_host','Host'],['food','Food'],['venue_size','Venue size'],['song_selection','Song selection'],['wait_time','Wait time'],['sound_quality','Sound quality'],['atmosphere','Atmosphere']]);
 
