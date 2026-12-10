@@ -132,7 +132,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 025" in page.locator(".build-info").inner_text()
+            assert "Build 026" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -233,7 +233,9 @@ try:
         page.locator(".venue-week-day.has-karaoke").click()
         assert page.locator("#venue-schedule").is_visible()
         page.get_by_role("tab", name="About", exact=True).click()
-        page.get_by_role("button", name="View schedule ›", exact=True).click()
+        assert page.locator(".profile-hero #venue-karaoke-nights").count() == 1
+        assert page.locator("aside #venue-karaoke-nights").count() == 0
+        page.get_by_role("tab", name="Schedule", exact=True).click()
         assert page.locator("#venue-schedule").is_visible()
         for label, panel in [("Schedule", "venue-schedule"), ("Photos", "venue-photos"), ("Reviews", "venue-reviews"), ("About", "venue-about")]:
             page.get_by_role("tab", name=label, exact=True).click()
