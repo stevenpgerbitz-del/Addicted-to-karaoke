@@ -103,24 +103,33 @@
     try{const {error}=await client.auth.signOut();if(error)throw error;try{sessionStorage.removeItem('atk-signin-return-v1')}catch{}goGuest();}
     catch{$('member-signout-note').textContent='Sign-out failed. Try again.';$('member-signout').disabled=false;}
   });
+  function applySession(session){
+    const user=member(session);
+    if(leaving)return;
+    if(!user){goGuest();return;}
+    if(identity===user.id)return;
+    clear();identity=user.id;const ticket=++revision;
+    $('member-error').hidden=true;
+    $('member-title').textContent='Welcome back, '+accountNavLabel(session)+'!';
+    $('member-name').textContent=accountNavLabel(session);$('member-email').textContent=user.email||'';
+    $('member-loading').hidden=true;$('member-content').hidden=false;
+    void Promise.all([profile(user,ticket),membership(user,ticket),favorites(user,ticket,'venues'),favorites(user,ticket,'hosts')]);
+  }
   async function start(){
     try{
       client=await atkAccountClient();
-      let authChanged=false;
+      let initializing=true,latestSession,received=false;
       client.auth.onAuthStateChange((event,session)=>{
-        if(identity===undefined){if(event!=='INITIAL_SESSION')authChanged=true;return;}
-        if(member(session)?.id!==identity){
-          clear();if(!member(session))goGuest();else location.reload();
-        }
+        if(initializing){latestSession=session;received=true;return;}
+        // Ignore same-member refreshes; clear prior account data before deferred reads.
+        latestSession=session;
+        if(member(session)?.id===identity)return;
+        clear();identity=undefined;
+        setTimeout(()=>applySession(latestSession),0);
       });
       const {data,error:e}=await client.auth.getSession();if(e)throw e;
-      if(authChanged){location.reload();return;}
-      const user=member(data.session);if(!user){goGuest();return;}
-      identity=user.id;const ticket=++revision;
-      $('member-title').textContent='Welcome back, '+accountNavLabel(data.session)+'!';
-      $('member-name').textContent=accountNavLabel(data.session);$('member-email').textContent=user.email||'';
-      $('member-loading').hidden=true;$('member-content').hidden=false;
-      await Promise.all([profile(user,ticket),membership(user,ticket),favorites(user,ticket,'venues'),favorites(user,ticket,'hosts')]);
+      initializing=false;
+      applySession(received?latestSession:data.session);
     }catch{error('Your account is temporarily unavailable. Refresh or sign in again.');}
   }
   start();

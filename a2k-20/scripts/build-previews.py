@@ -41,7 +41,7 @@ for route, title in titles.items():
         page = re.sub(r'    <p class="preview-notice">[^<]*</p>\n', '', page)
     if route == "member":
         page = page.replace('<title>My Account | Addicted to Karaoke (preview)</title>', '<title>My Account | Addicted to Karaoke</title>\n  <meta name="robots" content="noindex">')
-        page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=052">\n  <script src="js/member.js?build=052" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=052">\n  <script src="js/member.js?build=054" defer></script>')
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=052" defer></script>')
     if route == "venue":
