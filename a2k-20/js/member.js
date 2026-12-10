@@ -6,15 +6,28 @@
   const clean=v=>typeof v==='string'?v.trim():'';
   let client,identity,revision=0,leaving=false;
   const member=s=>s?.user&&!s.user.is_anonymous&&uuid(s.user.id)?s.user:null;
-  const dialogIds=['member-profile','member-venues','member-hosts'];
-  function closeDialogs(){for(const id of dialogIds){const dialog=$(id);if(dialog.open)dialog.close();}}
-  for(const button of document.querySelectorAll('[data-member-open]'))button.addEventListener('click',()=>{
-    if(!identity||leaving||$('member-content').hidden)return;
-    const id=button.dataset.memberOpen;if(!dialogIds.includes(id))return;
-    closeDialogs();const dialog=$(id);if(!dialog.open)dialog.showModal();
+  const tabs=[...document.querySelectorAll('.member-tabs [role="tab"]')];
+  const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')));
+  function activateTab(index,focus=false){
+    if(index<0||index>=tabs.length)return;
+    tabs.forEach((tab,i)=>{
+      tab.setAttribute('aria-selected',String(i===index));
+      tab.tabIndex=i===index?0:-1;
+      panels[i].hidden=i!==index;
+    });
+    if(focus)tabs[index].focus();
+  }
+  tabs.forEach((tab,i)=>{
+    tab.addEventListener('click',()=>activateTab(i));
+    tab.addEventListener('keydown',event=>{
+      const next=event.key==='ArrowRight'?(i+1)%tabs.length:
+        event.key==='ArrowLeft'?(i+tabs.length-1)%tabs.length:
+        event.key==='Home'?0:event.key==='End'?tabs.length-1:-1;
+      if(next>=0){event.preventDefault();activateTab(next,true);}
+    });
   });
   function clear() {
-    revision++; closeDialogs(); $('member-content').hidden=true;
+    revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
     $('member-avatar').src=fallback;$('member-host-link').hidden=true;
