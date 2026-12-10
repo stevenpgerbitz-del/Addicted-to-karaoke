@@ -26,11 +26,32 @@
       if(next>=0){event.preventDefault();activateTab(next,true);}
     });
   });
+  // Reserve layout, but do not display the fallback before profile lookup.
+  let portraitRequest=0;
+  function resetPortrait(){
+    portraitRequest++;
+    const img=$('member-avatar');img.hidden=true;img.removeAttribute('src');
+  }
+  async function showPortrait(url,ticket){
+    const request=++portraitRequest;
+    const active=()=>ticket===revision&&request===portraitRequest&&!leaving;
+    const load=src=>new Promise(resolve=>{
+      const img=new Image();let timer;
+      const finish=ok=>{clearTimeout(timer);img.onload=null;img.onerror=null;resolve(ok?src:null);};
+      img.onload=()=>finish(true);img.onerror=()=>finish(false);
+      timer=setTimeout(()=>finish(false),12000);img.src=src;
+    });
+    let ready=await load(url);
+    if(!active())return;
+    if(!ready&&url!==fallback)ready=await load(fallback);
+    if(!active())return;
+    if(ready){const img=$('member-avatar');img.src=ready;img.hidden=false;}
+  }
   function clear() {
     revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
-    $('member-avatar').src=fallback;$('member-host-link').hidden=true;
+    resetPortrait();$('member-host-link').hidden=true;
     $('member-venues-list').replaceChildren();$('member-hosts-list').replaceChildren();
     $('member-venues-note').textContent='Loading…';$('member-hosts-note').textContent='Loading…';
   }
@@ -57,18 +78,19 @@
       const {data:p,error}=await client.from('member_profiles').select('user_id,stage_name,avatar_path,updated_at,karaoke_interests,profile_slug,profile_visibility,directory_visible').eq('user_id',id).maybeSingle();
       if(error)throw error;
       if(!active())return;
-      if(!p||p.user_id!==id){$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';return;}
+      if(!p||p.user_id!==id){$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';void showPortrait(fallback,ticket);return;}
       const name=clean(p.stage_name)||accountNavLabel({user});
       $('member-title').textContent='Welcome back, '+name+'!';$('member-name').textContent=name;
       const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff'};
       const interests=Array.isArray(p.karaoke_interests)?p.karaoke_interests.map(x=>labels[x]).filter(Boolean):[];
       $('member-interests').textContent=[...new Set(interests)].join(', ')||'Not set';
-      if(p.avatar_path===id+'/avatar.jpg')$('member-avatar').src=new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(p.updated_at||'1');
+      const portrait=p.avatar_path===id+'/avatar.jpg'?new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(p.updated_at||'1'):fallback;
+      void showPortrait(portrait,ticket);
       if(p.karaoke_interests?.includes('kj')&&p.directory_visible===true&&['public','members'].includes(p.profile_visibility)){
         $('member-host-link').href=atkValidSlug(p.profile_slug)?atkProfileHref('hosts',p.profile_slug):'host.html?id='+encodeURIComponent(id);
         $('member-host-link').hidden=false;
       }
-    }catch{if(active()){$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';}}
+    }catch{if(active()){$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';void showPortrait(fallback,ticket);}}
   }
   // Match the approved legacy badge artwork; do not infer awards from asset names.
   const badgeArtwork=new Set(['song_1','song_25','song_75','song_100','favorite_1','favorite_5','favorite_10','favorite_25','review_1','review_25','review_75','review_100','venue_1','venue_10','venue_25','venue_100','founder','founding_tester','community_supporter','verified_kj','verified_venue_owner','super_admin','admin','moderator']);
@@ -133,7 +155,6 @@
       note.textContent=list.childElementCount?'':ids.length?'None of your saved '+kind+' are currently visible.':'No favorite '+kind+' yet.';
     }catch{if(ticket===revision){list.replaceChildren();note.textContent='Could not load your favorite '+kind+'. Refresh to try again.';}}
   }
-  $('member-avatar').addEventListener('error',()=>{if($('member-avatar').getAttribute('src')!==fallback)$('member-avatar').src=fallback;});
   $('member-signout').addEventListener('click',async()=>{
     if(!client)return;$('member-signout').disabled=true;
     try{const {error}=await client.auth.signOut();if(error)throw error;try{sessionStorage.removeItem('atk-signin-return-v1')}catch{}goGuest();}
