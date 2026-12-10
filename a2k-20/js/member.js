@@ -172,11 +172,62 @@
     }catch{if(active())$('member-photo-status').textContent=uploaded?'Photo uploaded, but the profile update could not be confirmed. Retry Save Picture.':'Could not save your picture. Please try again.';}
     finally{if(active()){photoBusy=false;photoControls();}}
   });
+  // Only edit personal fields; preserve interests, public visibility, slug and roles.
+  let infoProfile=null,infoBusy=false;
+  function infoControls(){
+    $('member-info-open').hidden=!infoProfile||infoProfile.user_id!==identity;
+    for(const id of ['member-info-open','member-edit-name','member-edit-bio','member-info-save','member-info-cancel'])$(id).disabled=infoBusy;
+  }
+  function closeInfoEditor(){
+    $('member-info-editor').hidden=true;$('member-info-display').hidden=false;
+    $('member-info-open').setAttribute('aria-expanded','false');
+    $('member-edit-name').value='';$('member-edit-bio').value='';$('member-bio-count').textContent='0 / 500';
+  }
+  function resetInfoEditor(){infoProfile=null;infoBusy=false;closeInfoEditor();$('member-info-status').textContent='';infoControls();}
+  function paintInfo(p){
+    infoProfile=p;
+    $('member-name').textContent=p.stage_name;
+    $('member-title').textContent='Welcome back, '+p.stage_name+'!';
+    $('member-bio').textContent=clean(p.bio)||'Not set';
+    const date=new Date(p.created_at);
+    $('member-since').textContent=p.created_at&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(date):'Not available';
+    infoControls();
+  }
+  function validPersonal(name,bio){return [...name].length>=3&&[...name].length<=30&&[...bio].length<=500;}
+  function countBio(){$('member-bio-count').textContent=$('member-edit-bio').value.length+' / 500';}
+  $('member-edit-bio').addEventListener('input',countBio);
+  $('member-info-open').addEventListener('click',()=>{
+    if(!infoProfile||infoProfile.user_id!==identity||infoBusy||leaving)return;
+    if(!$('member-info-editor').hidden){closeInfoEditor();$('member-info-status').textContent='';return;}
+    $('member-edit-name').value=infoProfile.stage_name||'';$('member-edit-bio').value=infoProfile.bio||'';countBio();
+    $('member-info-editor').hidden=false;$('member-info-display').hidden=true;
+    $('member-info-open').setAttribute('aria-expanded','true');$('member-info-status').textContent='';$('member-edit-name').focus();
+  });
+  $('member-info-cancel').addEventListener('click',()=>{
+    if(infoBusy)return;closeInfoEditor();$('member-info-status').textContent='';$('member-info-open').focus();
+  });
+  $('member-info-editor').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(infoBusy||!infoProfile||infoProfile.user_id!==identity||leaving)return;
+    const name=clean($('member-edit-name').value),bio=clean($('member-edit-bio').value);
+    if(!validPersonal(name,bio)){$('member-info-status').textContent='Display name must be 3–30 characters and biography no more than 500.';return;}
+    const id=identity,ticket=revision,active=()=>id===identity&&ticket===revision&&!leaving;
+    infoBusy=true;infoControls();$('member-info-status').textContent='Saving changes…';
+    try{
+      const {data,error}=await client.from('member_profiles').update({stage_name:name,bio,updated_at:new Date().toISOString()}).eq('user_id',id).select('user_id,stage_name,bio,created_at,profile_slug').single();
+      if(!active())return;
+      if(error||data?.user_id!==id||data.stage_name!==name||data.bio!==bio)throw Error('Save not confirmed');
+      paintInfo(data);
+      if(!$('member-host-link').hidden)$('member-host-link').href=atkValidSlug(data.profile_slug)?atkProfileHref('hosts',data.profile_slug):'host.html?id='+encodeURIComponent(id);
+      closeInfoEditor();$('member-info-status').textContent='Profile updated.';$('member-info-open').focus();
+    }catch{if(active())$('member-info-status').textContent='Could not save your profile. Please try again.';}
+    finally{if(active()){infoBusy=false;infoControls();}}
+  });
   function clear() {
     revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
-    resetPortrait();resetPhotoEditor();$('member-host-link').hidden=true;
+    resetPortrait();resetPhotoEditor();resetInfoEditor();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
     $('member-venues-list').replaceChildren();$('member-hosts-list').replaceChildren();
     $('member-venues-note').textContent='Loading…';$('member-hosts-note').textContent='Loading…';
   }
@@ -275,14 +326,14 @@
     const active=()=>ticket===revision;
     const id=user.id;
     try{
-      const {data:p,error}=await client.from('member_profiles').select('user_id,stage_name,avatar_path,updated_at,karaoke_interests,profile_slug,profile_visibility,directory_visible').eq('user_id',id).maybeSingle();
+      const {data:p,error}=await client.from('member_profiles').select('user_id,stage_name,bio,created_at,avatar_path,updated_at,karaoke_interests,profile_slug,profile_visibility,directory_visible').eq('user_id',id).maybeSingle();
       if(error)throw error;
       if(!active())return;
       if(!p||p.user_id!==id){$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';void showPortrait(fallback,ticket);return;}
       photoOwner=id;photoControls();
       const name=clean(p.stage_name)||accountNavLabel({user});
-      $('member-title').textContent='Welcome back, '+name+'!';$('member-name').textContent=name;
-      const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff'};
+      paintInfo({...p,stage_name:name});
+      const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff',venue_owner:'Venue staff'};
       const interests=Array.isArray(p.karaoke_interests)?p.karaoke_interests.map(x=>labels[x]).filter(Boolean):[];
       $('member-interests').textContent=[...new Set(interests)].join(', ')||'Not set';
       const portrait=p.avatar_path===id+'/avatar.jpg'?new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(p.updated_at||'1'):fallback;

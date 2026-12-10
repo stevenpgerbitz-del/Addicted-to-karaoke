@@ -115,3 +115,16 @@
 .member-layout-demo.is-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .member-layout-demo.is-list{grid-template-columns:1fr}
 .member-layout-demo i{background:#eee0c6;border:1px solid #a18b69;border-radius:4px}
+
+.member-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.member-profile-heading h2{margin:0}
+.member-info-open{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid #98724e;border-radius:50%;background:#fff8e6;color:var(--ink);cursor:pointer}
+.member-info-open:hover,.member-info-open[aria-expanded="true"]{background:#eadcc4}
+.member-info-open:disabled{opacity:.6;cursor:wait}
+.member-info-wide{grid-column:1/-1}
+#member-bio{white-space:pre-wrap;overflow-wrap:anywhere}
+.member-info-editor{max-width:680px}
+.member-info-editor label{display:block;font-weight:bold;margin:12px 0 6px}
+.member-info-editor input,.member-info-editor textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fffdf7;border:1px solid #a18b69;border-radius:8px;padding:10px 12px}
+.member-info-editor textarea{resize:vertical}
+.member-info-editor button:disabled{opacity:.6;cursor:wait}
