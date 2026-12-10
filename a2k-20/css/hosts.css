@@ -39,3 +39,11 @@
 .host-appearance-time { font-size:.92rem;font-weight:600; }
 #host-schedule-disclaimer { margin-top:14px;font-size:.85rem; }
 #host-rating-summary[hidden] { display:none; }
+
+/* Account verification belongs with the host subtitle, not the stage name. */
+.host-account-verified { display:inline; font-size:.88em; white-space:normal; }
+.host-account-verified[hidden] { display:none; }
+.host-small-check { display:inline-grid; place-items:center; vertical-align:middle; width:16px; height:16px; border-radius:50%; color:#fff; background:#1763a5; font:700 11px/1 Arial,sans-serif; margin:0 2px; }
+#host-favorite-count,#host-favorite-message { color:var(--muted); font-size:.875rem; }
+#host-favorite-message { width:100%; margin:0; }
+#host-favorite-message[hidden] { display:none; }

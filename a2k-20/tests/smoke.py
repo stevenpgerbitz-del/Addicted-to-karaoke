@@ -59,6 +59,8 @@ try:
         assert page.locator(".preview-notice").count() == 0
                 assert page.locator("#host-reviews #host-rating-list").count() == 1
                 assert page.locator("#host-schedule-list.host-appearances").count() == 1
+                assert page.locator("#host-subtitle #host-account-verified").count() == 1
+                assert page.locator("#host-favorite").count() == 1
         assert page.locator(".stats a").count() == 3
         assert page.locator(".stats a", has_text="Venues").get_attribute("href") == "find.html?night=all#find"
         assert page.locator(".stats a", has_text="States").get_attribute("href") == "#state-directory"
@@ -142,7 +144,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 041" in page.locator(".build-info").inner_text()
+            assert "Build 042" in page.locator(".build-info").inner_text()
             if filename == "host.html":
                 assert page.locator(".preview-notice").count() == 0
         page.goto(base + "find.html")

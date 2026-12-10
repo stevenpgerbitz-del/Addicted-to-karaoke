@@ -245,6 +245,49 @@
       }
     } catch { paintHeroRating(null,true);for(const id of ['host-rating-note','host-review-note'])set(id,'Ratings and reviews temporarily unavailable.'); }
   }
+  function initHostFavorites(id) {
+    const button=get('host-favorite'),count=get('host-favorite-count'),message=get('host-favorite-message');
+    let saved=false,ready=false,busy=false,countReady=false;
+    const member=signedIn()?session.user.id:null;
+    const valid=()=>!invalidated&&(signedIn()?session.user.id:null)===member;
+    const inform=value=>{if(valid()){message.textContent=value;message.hidden=!value;}};
+    const paint=()=>{if(valid()){button.setAttribute('aria-pressed',String(saved));button.querySelector('span').textContent=saved?'Favorited':'Favorite';button.disabled=!ready||busy;}};
+    async function refreshCount(){
+      try {
+        const response=await fetch(publicApi+'rpc/atk_public_host_favorite_count?'+new URLSearchParams({p_host_user_id:id}),{headers:{apikey:publicKey,Accept:'application/json',...(signedIn()?{Authorization:'Bearer '+session.access_token}:{})},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});
+        if(!response.ok)throw Error('Count unavailable');
+        const n=await response.json();
+        if(!Number.isSafeInteger(n)||n<0)throw Error('Count unavailable');
+        if(valid()){countReady=true;count.textContent='Favorited by '+n+(n===1?' member':' members');}
+      }catch{if(valid()){countReady=false;count.textContent='Favorite count unavailable';}}
+    }
+    async function refreshState(){
+      ready=false;paint();
+      if(!client){inform('Sign-in unavailable. Refresh to try again.');return;}
+      if(!member){ready=true;paint();return;}
+      try {
+        const {data,error}=await client.from('host_favorites').select('host_user_id').eq('user_id',member).eq('host_user_id',id).maybeSingle();
+        if(error)throw error;
+        if(valid()){saved=Boolean(data);ready=true;paint();}
+      }catch{inform('Could not load your favorites. Refresh to try again.');}
+    }
+    button.addEventListener('click',async()=>{
+      if(!valid()||!ready||busy)return;
+      if(!member){atkRememberReturn();location.assign('signin.html');return;}
+      busy=true;paint();inform('');
+      let failed=false;
+      try {
+        const result=saved
+          ?await client.from('host_favorites').delete().eq('user_id',member).eq('host_user_id',id)
+          :await client.from('host_favorites').upsert({user_id:member,host_user_id:id},{onConflict:'user_id,host_user_id',ignoreDuplicates:true});
+        if(result.error)throw result.error;
+      }catch{failed=true;}
+      finally{
+        if(valid()){await Promise.all([refreshState(),refreshCount()]);busy=false;paint();if(failed)inform('Unable to update favorites. Please try again.');}
+      }
+    });
+    void refreshCount();void refreshState();
+  }
   async function profile(id) {
     const rows=await read('member_profiles',{select:hostFields+',bio',user_id:'eq.'+id,karaoke_interests:'cs.{kj}',directory_visible:'eq.true',profile_visibility:visibilityFilter()},'user_id.asc');
     const host=rows.find(r=>r.user_id===id&&visibleHost(r));
@@ -252,12 +295,13 @@
     const details=await memberDetails([host]);
     if(invalidated)return;
     set('host-name',host.stage_name);document.title=host.stage_name+' | Addicted to Karaoke';
-    if(details.verified.has(id))get('host-name').append(verificationMark());
+    get('host-account-verified').hidden=!details.verified.has(id);
     set('host-bio',text(host.bio)||'No biography has been added.');
     const avatar=details.avatars.get(id)||defaultAvatar;
     setAvatar(get('host-cover'),avatar);
     set('host-cover-caption',avatar!==defaultAvatar?'Host profile picture':'Default profile picture');
     get('host-status').hidden=true;get('host-content').hidden=false;
+    initHostFavorites(id);
     if(details.prefs.get(id)?.show_kj_schedule===true)await Promise.all([venues(id),schedule(id),reviews(id)]);
     else {
       set('host-venue-note','Hosting venues are not shared.');
