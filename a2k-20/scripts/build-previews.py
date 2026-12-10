@@ -28,9 +28,6 @@ for route, title in titles.items():
         page = page.replace('  <script src="js/show-data.js?build=050" defer></script>', '  <script src="js/show-data.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=050" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
-    page = page.replace('<a href="index.html" data-page-link="home" aria-current="page">',
-                        '<a href="index.html" data-page-link="home">')
-    page = page.replace(f'data-page-link="{route}">', f'data-page-link="{route}" aria-current="page">')
     if route not in ("find", "venue", "signin", "member"):
         page = page.replace('  <main class="container" id="main" tabindex="-1">\n', '  <main class="container" id="main" tabindex="-1">\n    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>\n')
     if route != "find":
