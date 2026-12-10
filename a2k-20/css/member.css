@@ -61,6 +61,9 @@
 .member-favorite-toggle button{font:inherit;font-weight:bold;cursor:pointer}
 .member-favorites{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
 .member-favorite-card{position:relative;align-items:stretch;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px}
+/* Distinct card boundaries even without hover or color perception. */
+.member-favorites:not(.is-list) .member-favorite-card{background:#f8eed8;border-color:#a18b69;box-shadow:0 1px 2px #30201e14}
+.member-favorites:not(.is-list) .member-favorite-card:hover,.member-favorites:not(.is-list) .member-favorite-card:focus-within{border-color:#98724e;box-shadow:0 2px 5px #30201e24}
 .member-favorite-link{min-height:76px;gap:12px;padding:4px;align-self:stretch}
 .member-favorite-link img{width:76px;height:76px}
 .member-favorite-remove{align-self:center}

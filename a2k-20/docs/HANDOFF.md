@@ -318,3 +318,6 @@ Founder screenshot confirmed favorite venue photos and hearts in Build 061 and r
 
 ### Build 063 — Three-column favorites cards (2026-12-10)
 Founder screenshot confirmed both Build 062 layouts and requested three cards across. Desktop grid now three columns, two at viewport widths up to 1040px, one up to 650px. Card-only thumbnail reduced to 60px and gap tightened to preserve text space; existing List layout, heart actions, photos, privacy and local display preference unchanged. CSS only apart from cache/build metadata and documentation. Nine isolated source checks passed; deployed visual checks pending. Drive master sync outstanding.
+
+### Build 064 — Defined favorite card borders (2026-12-10)
+Founder confirmed Build 063 three-column layout and approved stronger borders. Card-only warm cream surface, darker vintage gold 1px border, subtle shadow, and clearer hover/focus-within treatment; preserve dimensions, spacing, responsive columns, List view and all behavior. Nine isolated source checks passed; deployed visual verification pending. Drive master sync outstanding.
