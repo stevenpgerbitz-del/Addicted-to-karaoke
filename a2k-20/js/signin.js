@@ -21,20 +21,83 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
    $('auth-switch').textContent=next==='login'?'Create an account':'Back to Sign In';
    password.value='';confirm.value='';password.type='password';$('auth-show').textContent='Show';$('auth-show').setAttribute('aria-label','Show password');$('auth-show').setAttribute('aria-pressed','false');status('');
  }
- function paint(session){
-   const user=session?.user;
+ let cardRevision=0;
+ const defaultAvatar='/assets/a2k-avatar-microphone-theatrical.png';
+ function providerLabel(session,method){
+   if(method==='google')return 'Signed in with Google';
+   if(method==='password')return 'Signed in with Email';
+   try{
+     const raw=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+     const claims=JSON.parse(atob(raw));
+     const methods=(claims.amr||[]).filter(m=>m&&typeof m.method==='string').sort((a,b)=>(b.timestamp||0)-(a.timestamp||0));
+     const last=methods.find(m=>['password','oauth','otp','magiclink','google','id_token'].includes(m.method))?.method;
+     if(last==='password')return 'Signed in with Email';
+     const providers=session.user.app_metadata?.providers;
+     if(last==='google'||(['oauth','id_token'].includes(last)&&Array.isArray(providers)&&providers.length===1&&providers[0]==='google'))return 'Signed in with Google';
+   }catch{}
+   return 'Signed in';
+ }
+ function clearCard(){
+   $('auth-account-name').textContent='';$('auth-account-email').textContent='';
+   $('account-number').hidden=true;$('account-number').textContent='';
+   $('account-badges').replaceChildren();$('account-badges').hidden=true;
+   $('account-provider').textContent='';$('account-google-icon').hidden=true;
+   $('account-avatar').src=defaultAvatar;
+ }
+ async function loadCard(user,revision){
+   const id=user.id, active=()=>signedIn&&revision===cardRevision;
+   try{
+     const {data,error}=await client.from('member_profiles').select('stage_name,avatar_path,updated_at').eq('user_id',id).maybeSingle();
+     if(active()&&!error&&data){
+       if(typeof data.stage_name==='string'&&data.stage_name.trim())$('auth-account-name').textContent=data.stage_name;
+       if(typeof data.avatar_path==='string'&&data.avatar_path.startsWith(id+'/')){
+         const url=client.storage.from('member-avatars').getPublicUrl(data.avatar_path).data.publicUrl;
+         if(url)$('account-avatar').src=url+'?v='+encodeURIComponent(data.updated_at||'1');
+       }
+     }
+   }catch{}
+   try{
+     const {data,error}=await client.from('atk_membership_numbers').select('member_number').eq('user_id',id).maybeSingle();
+     if(active()&&!error&&data?.member_number!=null){
+       const number=String(data.member_number);
+       if(/^\d+$/.test(number)){$('account-number').textContent='Member #'+number.padStart(6,'0');$('account-number').hidden=false;}
+     }
+   }catch{}
+   try{
+     const {data,error}=await client.from('profile_badge_awards').select('badge_code,profile_badge_types(label,category,sort_order)').eq('user_id',id);
+     if(active()&&!error&&Array.isArray(data)){
+       const seen=new Set(), badges=$('account-badges');
+       for(const item of data.sort((a,b)=>(a.profile_badge_types?.sort_order??100)-(b.profile_badge_types?.sort_order??100))){
+         const code=item.badge_code, type=item.profile_badge_types;
+         if(seen.has(code)||!type?.label||!(code==='founder'||type.category==='achievement'||type.category==='verification_display'))continue;
+         seen.add(code);const badge=document.createElement('span');badge.textContent=type.label;
+         if(code==='founder')badge.className='founder';badges.append(badge);
+         if(seen.size>=4)break;
+       }
+       badges.hidden=!badges.childElementCount;
+     }
+   }catch{}
+ }
+ $('account-avatar').addEventListener('error',()=>{const img=$('account-avatar');if(img.getAttribute('src')!==defaultAvatar)img.src=defaultAvatar;});
+ function paint(session,method){
+   const user=session?.user, revision=++cardRevision;
    signedIn=Boolean(user&&!user.is_anonymous);guest.hidden=signedIn;account.hidden=!signedIn;
+   account.closest('.auth-card').classList.toggle('is-account',signedIn);
+   $('account-card-brand').hidden=!signedIn;$('auth-intro').hidden=signedIn;
+   clearCard();
    if(signedIn){
-     $('auth-title').textContent='My Account';$('auth-intro').textContent='You are signed in.';
+     $('auth-title').textContent='My Account';
      $('auth-account-name').textContent=accountNavLabel(session);$('auth-account-email').textContent=user.email||'';
+     const label=providerLabel(session,method);$('account-provider').textContent=label;$('account-google-icon').hidden=label!=='Signed in with Google';
+     void loadCard(user,revision);
    }else renderMode('login');
  }
- function complete(session){
+ function complete(session,method){
    if(!session?.user?.id||session.user.is_anonymous)throw Error('Sign-in did not return a member session.');
    if(leaving)return;password.value='';confirm.value='';
    let target=null;try{target=atkTakeReturn(sessionStorage,Date.now())}catch{}
    if(target){leaving=true;location.replace(target);return;}
-   paint(session);status('Signed in successfully.');
+   paint(session,method);status('');
  }
  $('auth-switch').addEventListener('click',()=>renderMode(mode==='login'?'register':'login'));
  $('auth-forgot').addEventListener('click',()=>renderMode('reset'));
@@ -57,7 +120,7 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
      const result=chosenMode==='register'?await client.auth.signUp({email,password:pass,options:{data:{display_name:name.value.trim()},emailRedirectTo:callback}}):await client.auth.signInWithPassword({email,password:pass});
      if(result.error)throw result.error;
      if(chosenMode==='register'&&!result.data.session){password.value='';confirm.value='';status('Check your email for the confirmation link, then sign in.');return;}
-     complete(result.data.session);
+     complete(result.data.session,'password');
    }catch(e){status(e?.message||'Unable to complete the request. Please try again.');}
    finally{setBusy(false)}
  });
@@ -75,7 +138,7 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
    google.accounts.id.initialize({client_id:'75179673314-lknpg32ss1aakbrqoovohlvfvtld6ift.apps.googleusercontent.com',nonce:hash,ux_mode:'popup',use_fedcm_for_button:true,auto_select:false,callback:async response=>{
      if(busy||googleUsed||!rawNonce||!response?.credential)return;
      googleUsed=true;setBusy(true);status('Finishing secure Google sign-in…');
-     try{const {data,error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:rawNonce});if(error)throw error;complete(data.session);}
+     try{const {data,error}=await client.auth.signInWithIdToken({provider:'google',token:response.credential,nonce:rawNonce});if(error)throw error;complete(data.session,'google');}
      catch(e){status('Google sign-in could not complete. Refresh to retry or use email.');$('google-button').replaceChildren();}
      finally{rawNonce=null;setBusy(false)}
    }});

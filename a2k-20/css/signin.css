@@ -24,3 +24,23 @@
 /* Neutral account navigation; keep red reserved for the primary auth form action. */
 .auth-browse { display:inline-flex; justify-content:center; align-items:center; min-height:44px; padding:10px 16px; border:1px solid var(--line); border-radius:10px; background:var(--cream); color:var(--ink); font-weight:bold; text-decoration:none; }
 .auth-browse:hover { background:#fff; text-decoration:underline; }
+
+/* Cream membership card, read-only account view. */
+.auth-card.is-account { background:var(--cream); color:var(--ink); border-color:var(--line); padding:0; overflow:hidden; }
+.account-card-brand { padding:22px 20px 2px; background:#e9dcc0; color:#85232a; font-weight:bold; font-size:.72rem; letter-spacing:.16em; text-align:center; }
+.is-account h1 { background:#e9dcc0; padding:6px 20px 20px; border-bottom:1px solid #d5c6a5; }
+.is-account #auth-account { padding:24px clamp(18px,5vw,36px) 26px; text-align:center; }
+.is-account .auth-status { color:#85232a; padding:0 16px; }
+.account-avatar { width:88px; height:88px; border-radius:50%; border:3px solid #98724e; background:var(--wine); overflow:hidden; margin:0 auto 12px; }
+.account-avatar img { width:100%; height:100%; object-fit:cover; }
+.is-account .auth-name { font-size:1.65rem; overflow-wrap:anywhere; }
+.is-account .auth-help,.account-detail,.account-provider { color:var(--paper-muted); font-size:.88rem; }
+.account-detail { margin:4px 0; }
+.account-provider { display:flex; gap:7px; align-items:center; justify-content:center; margin:16px 0 0; }
+.account-badges { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:8px 0 10px; }
+.account-badges span { font-size:.74rem; font-weight:bold; padding:3px 8px; border:1px solid #b99b5d; border-radius:5px; background:#f0e4c5; color:#57401e; }
+.account-badges .founder { background:#34291b; color:#f5d78c; border-color:#98724e; }
+.is-account .auth-account-actions { grid-template-columns:1fr 1fr; border-top:1px solid var(--line); padding-top:16px; }
+.is-account .auth-account-actions .auth-link { display:inline-flex; align-items:center; justify-content:center; gap:6px; color:#85232a; min-height:44px; font-size:.9rem; text-decoration:none; }
+.is-account .auth-account-actions .auth-link:hover { text-decoration:underline; }
+.is-account :focus-visible { outline-color:#85232a; }
