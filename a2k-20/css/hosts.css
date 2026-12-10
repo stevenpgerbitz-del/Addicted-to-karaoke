@@ -1,0 +1,13 @@
+/* Host directory only. Reuse Find Karaoke's responsive .listings grid and result toggle. */
+.host-listings .host-card .listing-identity { display:flex; align-items:center; gap:14px; min-width:0; padding:0 0 18px; }
+.host-card-title { min-width:0; }
+.host-card-mark { display:grid; place-items:center; flex:0 0 60px; width:60px; height:60px; border:1px solid var(--line); border-radius:12px; color:#85232a; background:var(--cream); }
+.host-card-mark svg { width:30px; height:30px; }
+.host-listings .host-card .listing-link { margin-top:auto; }
+.host-browse { margin-top:16px; }
+.host-listings.list .host-card { grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:9px 14px; }
+.host-listings.list .host-card .listing-identity { grid-column:1; grid-row:1; padding:0; gap:10px; }
+.host-listings.list .host-card-mark { width:40px; height:40px; flex-basis:40px; border-radius:8px; }
+.host-listings.list .host-card-mark svg { width:22px; height:22px; }
+.host-listings.list .host-card .listing-link { grid-column:2; grid-row:1; max-width:none; margin:0; padding:0; }
+@media(max-width:380px) { .host-listings.list .host-card .listing-link { max-width:86px; } }

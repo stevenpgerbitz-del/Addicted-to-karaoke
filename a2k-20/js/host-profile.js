@@ -24,11 +24,45 @@
   }
   function link(label, href, detail) { const a=node('a',undefined,'related-link'); a.href=href; a.append(node('strong',label)); if(detail) a.append(node('span',detail)); return a; }
   function venueLink(v) { return link(v.name,'venue.html?slug='+encodeURIComponent(v.slug),[v.city,v.state].filter(Boolean).join(', ')); }
+  function hostCard(h) {
+    const card=node('article',undefined,'listing host-card');
+    const identity=node('div',undefined,'listing-identity');
+    const mark=node('span',undefined,'host-card-mark');
+    mark.setAttribute('aria-hidden','true');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d','M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M8 22h8');
+    svg.append(path);mark.append(svg);
+    const title=node('div',undefined,'host-card-title');
+    title.append(node('h3',h.stage_name),node('p','Karaoke host'));
+    identity.append(mark,title);
+    const action=node('a','View host profile','listing-details listing-link');
+    action.href='host.html?id='+encodeURIComponent(h.user_id);
+    action.setAttribute('aria-label','View host profile: '+h.stage_name);
+    card.append(identity,action);
+    return card;
+  }
+  function initDirectoryViews() {
+    const grid=get('host-directory');
+    const toggle=get('host-view-toggle');
+    const buttons=[...toggle.querySelectorAll('[data-host-view]')];
+    function select(view) {
+      grid.classList.toggle('list',view==='list');
+      for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.hostView===view));
+    }
+    for(const b of buttons)b.addEventListener('click',()=>select(b.dataset.hostView));
+    select('cards');
+    toggle.hidden=false;
+  }
   async function directory() {
     const rows=await read('kj_review_hosts',{select:'user_id,stage_name',enabled:'eq.true'},'stage_name.asc,user_id.asc');
     const visible=rows.filter(h=>uuid(h.user_id)&&text(h.stage_name));
-    set('host-message',visible.length?'Choose a host to view their profile.':'No public host listings yet.');
-    for (const h of visible) get('host-directory').append(link(h.stage_name,'host.html?id='+encodeURIComponent(h.user_id),'View host profile'));
+    const grid=get('host-directory');
+    set('host-message',visible.length?visible.length+' public karaoke '+(visible.length===1?'host':'hosts'):'No public host listings yet.');
+    grid.replaceChildren(...visible.map(hostCard));
+    grid.hidden=visible.length===0;
+    if(visible.length)initDirectoryViews();
   }
   async function bio(id) {
     try {

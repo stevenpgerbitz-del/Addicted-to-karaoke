@@ -1,6 +1,15 @@
 <section class="preview-page" aria-label="Karaoke host profile">
   <section class="paper" id="host-status" aria-live="polite">
-    <h1>Karaoke Hosts</h1><p id="host-message">Loading hosts…</p><div id="host-directory"></div><p><a href="find.html">Find Karaoke</a></p>
+    <h1>Karaoke Hosts</h1>
+    <div class="results-toolbar">
+      <p class="result-status" id="host-message" role="status" aria-live="polite">Loading hosts…</p>
+      <div class="view-toggle" id="host-view-toggle" role="group" aria-label="Host result layout" hidden>
+        <button type="button" data-host-view="cards" aria-pressed="true" aria-controls="host-directory">▦ Cards</button>
+        <button type="button" data-host-view="list" aria-pressed="false" aria-controls="host-directory">☰ List</button>
+      </div>
+    </div>
+    <div class="listings host-listings" id="host-directory" hidden></div>
+    <p class="host-browse"><a href="find.html">Find Karaoke</a></p>
   </section>
   <div id="host-content" hidden data-tab-set>
     <p class="back-link"><a href="host.html">← All karaoke hosts</a></p>
