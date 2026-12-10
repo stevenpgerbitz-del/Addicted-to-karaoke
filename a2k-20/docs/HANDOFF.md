@@ -300,3 +300,6 @@ Founder verified Build 055 pop-ups worked but rejected their navigation style as
 
 ### Build 057 — Larger member profile photo (2026-12-10)
 Founder screenshot confirmed inline member tabs in Build 056 and requested bigger photo. Increased existing circular avatar from 84 to 128 CSS pixels on desktop and 64 to 88 on screens up to 650px; matching intrinsic dimensions, preserve cover crop, border and fallback. Header text flex child can shrink for narrow screens. No JS, data, privacy or other layout changes. Nine isolated source checks passed; live and mobile visual verification pending. Drive master sync outstanding.
+
+### Build 058 — Member photo as profile hero (2026-12-10)
+Founder viewed Build 057 and requested trying a larger picture like the public profile page. Chose a 320px maximum square portrait with 16px rounded corners, consistent with host/venue spotlight treatment rather than a small circular avatar. Header uses two-column grid on desktop and stacks on screens up to 650px with image capped at 260px. Existing photo source, accessibility, account tabs, badge data and authentication unchanged. Ten isolated source checks passed; live desktop/mobile visual approval pending. Drive master sync outstanding.
