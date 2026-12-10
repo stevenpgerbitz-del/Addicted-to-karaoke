@@ -26,6 +26,23 @@
       if(next>=0){event.preventDefault();activateTab(next,true);}
     });
   });
+  // One browser-local display preference for both favorites tabs.
+  function initFavoriteViews(){
+    const buttons=[...document.querySelectorAll('[data-favorite-view]')];
+    const lists=['member-venues-list','member-hosts-list'].map($);
+    const key='a2k.member.favorites.view';
+    function select(value,remember=false){
+      const view=value==='list'?'list':'cards';
+      for(const list of lists)list.classList.toggle('is-list',view==='list');
+      for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.favoriteView===view));
+      if(remember)try{localStorage.setItem(key,view);}catch{}
+    }
+    let preferred='cards';
+    try{preferred=localStorage.getItem(key)||preferred;}catch{}
+    select(preferred);
+    for(const button of buttons)button.addEventListener('click',()=>select(button.dataset.favoriteView,true));
+  }
+  initFavoriteViews();
   // Reserve layout, but do not display the fallback before profile lookup.
   let portraitRequest=0;
   function resetPortrait(){
