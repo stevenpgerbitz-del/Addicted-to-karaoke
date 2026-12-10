@@ -20,7 +20,7 @@ for route, title in titles.items():
         fragment = (root / "pages" / f"{route}.html").read_text(encoding="utf-8").strip()
         body = "    " + fragment.replace("\n", "\n    ") + "\n"
     page = home[:start] + body + home[end:]
-    page = page.replace('  <link rel="stylesheet" href="css/home.css?build=019">\n', '')
+    page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
     page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
     if route in ("find", "venue"):
         page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=010" defer></script>')
