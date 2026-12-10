@@ -59,7 +59,7 @@
 .member-favorite-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .member-favorite-toolbar h2{margin:0}
 .member-favorite-toggle button{font:inherit;font-weight:bold;cursor:pointer}
-.member-favorites{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:10px}
+.member-favorites{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
 .member-favorite-card{position:relative;align-items:stretch;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px}
 .member-favorite-link{min-height:76px;gap:12px;padding:4px;align-self:stretch}
 .member-favorite-link img{width:76px;height:76px}
@@ -74,5 +74,9 @@
 .member-favorites.is-list .member-favorite-card+.member-favorite-card{border-top:1px solid var(--line)}
 .member-favorites.is-list .member-favorite-link{min-height:56px}
 .member-favorites.is-list .member-favorite-link img{width:56px;height:56px}
-@media(max-width:760px){.member-favorites{grid-template-columns:minmax(0,1fr)}}
+/* Keep three columns comfortable within the dashboard's maximum width. */
+.member-favorites:not(.is-list) .member-favorite-link{gap:8px;min-height:60px}
+.member-favorites:not(.is-list) .member-favorite-link img{width:60px;height:60px}
+@media(max-width:1040px){.member-favorites:not(.is-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.member-favorites:not(.is-list){grid-template-columns:minmax(0,1fr)}}
 @media(max-width:460px){.member-favorite-link{gap:8px;min-height:60px}.member-favorite-link img{width:60px;height:60px}.member-favorites.is-list .member-favorite-link img{width:48px;height:48px}.member-favorite-toggle button{padding:8px 10px}}
