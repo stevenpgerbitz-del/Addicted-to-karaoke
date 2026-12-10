@@ -84,9 +84,11 @@ try:
         page.get_by_role("button",name="Cards").click()
         page.locator(".listing h3").nth(1).evaluate("(el) => el.textContent = 'A long venue name that wraps over several lines to exercise row alignment'")
         assert page.locator(".listing").nth(1).locator(".listing-time").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-time').getBoundingClientRect().top) < 1")
-        assert page.locator(".listing").nth(1).locator(".listing-details").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-details').getBoundingClientRect().top) < 1")
+        assert page.locator(".listing .listing-details").count() == 0
+        assert page.locator(".listing h3 .listing-venue-link").count() == 6
         page.get_by_role("button",name="List").click()
         assert page.locator(".listing-week:visible").count() == 0
+        assert page.locator(".listing h3 .listing-venue-link").count() == 6
         page.get_by_role("button",name="Cards").click()
 
         assert page.locator(".verified-show").count() == 1
@@ -130,7 +132,7 @@ try:
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 1
         assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
-        assert page.locator(".listing-link").get_attribute("href").endswith("venue.html?slug=fixture-iowa")
+        assert page.locator(".listing-venue-link").get_attribute("href").endswith("venue.html?slug=fixture-iowa")
         page.locator("#search").fill("no match")
         assert page.locator("#empty-state").is_visible()
         page.get_by_role("button", name="Clear").click()
@@ -140,7 +142,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 048" in page.locator(".build-info").inner_text()
+            assert "Build 049" in page.locator(".build-info").inner_text()
             if filename == "host.html":
                 assert page.locator(".preview-notice").count() == 0
                 assert page.locator("#host-reviews #host-rating-list").count() == 1

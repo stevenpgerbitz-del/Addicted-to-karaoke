@@ -220,7 +220,14 @@ function listingCard(venue, sessions, miles = null) {
   const article = element('article', 'listing');
   article.dataset.state = venue.state;
   const identity = element('div', 'listing-identity');
-  identity.append(element('h3', '', venue.name), element('p', '', [venue.city,venue.state].filter(Boolean).join(', ')));
+  const heading=element('h3','');
+  if(venue.slug){
+    const link=element('a','listing-venue-link listing-link',venue.name);
+    link.href='venue.html?slug='+encodeURIComponent(venue.slug);
+    heading.append(link);
+    article.classList.add('listing-navigable');
+  }else heading.textContent=venue.name;
+  identity.append(heading,element('p','',[venue.city,venue.state].filter(Boolean).join(', ')));
   if (miles !== null) identity.append(element('p', 'listing-distance', miles < 0.05 ? 'Less than 0.1 mi away' : miles.toFixed(1) + ' mi away'));
   const first = sessions[0];
   const time = element('p', 'listing-time');
@@ -238,12 +245,6 @@ function listingCard(venue, sessions, miles = null) {
   else if(!provider&&!assigned.length)host.append(element('p','','Host not listed'));
   if (records.length) host.append(verificationBadge(records, first));
   article.append(identity, listingWeek(venue), time, host);
-  if (venue.slug) {
-    const link = element('a', 'listing-details listing-link', 'Venue details');
-    // Link to the live read-only 2.0 venue profile.
-    link.href = 'venue.html?slug=' + encodeURIComponent(venue.slug);
-    article.append(link);
-  }
   return article;
 }
 

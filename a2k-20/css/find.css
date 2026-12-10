@@ -17,12 +17,11 @@
 .listing-week .venue-week-day.has-karaoke:hover { background:var(--red); }
 .listings.list .listing-week { display:none; }
 .listings:not(.list) .listing-time { margin-top:12px; }
-.listings:not(.list) .listing-details { margin-top:auto; }
 @supports (grid-template-rows: subgrid) {
   .listings:not(.list) { row-gap:7px; }
   .listings:not(.list) .listing {
     display:grid;
-    grid-row:span 5;
+    grid-row:span 4;
     grid-template-rows:subgrid;
     row-gap:0;
   }
@@ -30,7 +29,6 @@
   .listings:not(.list) .listing-week { grid-row:2; }
   .listings:not(.list) .listing-time { grid-row:3; align-self:stretch; }
   .listings:not(.list) .listing-host { grid-row:4; }
-  .listings:not(.list) .listing-details { grid-row:5; margin-top:0; align-self:stretch; }
 }
 
 /* Shared host avatar/link treatment on discovery, preserving the card grid. */
@@ -39,3 +37,17 @@
 .listing-host .listing-provider { margin:2px 0 0; }
 .listings.list .listing-host .venue-show-host { min-height:36px; }
 .listings.list .listing-host .venue-show-avatar { width:28px;height:28px;flex-basis:28px; }
+
+/* Stretch the native venue-name link across the card. Separate host and confirmation controls remain on top. */
+#listings .listing { position:relative; isolation:isolate; }
+#listings .listing-navigable { cursor:pointer; }
+#listings .listing-navigable:hover { border-color:#b8a68b; background:#faf5e9; }
+#listings .listing-venue-link { display:inline; min-height:0; max-width:none; font:inherit; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+#listings .listing-venue-link::after { content:""; position:absolute; inset:0; z-index:1; border-radius:inherit; }
+#listings .listing-venue-link:focus-visible { outline:2px solid #85232a; outline-offset:3px; border-radius:2px; }
+#listings .listing-venue-link:focus-visible::after { outline:2px solid #85232a; outline-offset:-3px; border-radius:12px; }
+#listings .listing-host a, #listings .listing-host button { position:relative; z-index:2; }
+#listings.list .listing { grid-template-columns:minmax(120px,.65fr) minmax(0,1.6fr) minmax(0,.9fr); }
+@media(max-width:650px){
+  #listings.list .listing { grid-template-columns:minmax(72px,.8fr) minmax(0,2fr); }
+}
