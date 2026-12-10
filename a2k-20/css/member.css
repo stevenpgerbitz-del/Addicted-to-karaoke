@@ -16,9 +16,9 @@
 .member-profile-details dt,.member-note{color:var(--paper-muted);font-size:.88rem}
 .member-profile-details dd{margin:2px 0 0;overflow-wrap:anywhere}
 .member-favorites{list-style:none;margin:0 0 10px;padding:0}
-.member-favorites li+li{border-top:1px solid var(--line)}
-.member-favorites a{display:flex;flex-direction:column;gap:3px;padding:9px 0;min-height:44px;text-decoration:none;overflow-wrap:anywhere}
-.member-favorites a:hover{text-decoration:underline}
+
+
+
 .member-favorites span{color:var(--paper-muted);font-size:.85rem;font-weight:normal}
 .member-note:empty,#member-signout-note:empty{display:none}
 .member-note{margin:8px 0}
@@ -41,3 +41,16 @@
 .member-badges .has-artwork{display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;border:0;border-radius:0;max-width:100%}
 .member-badges .has-artwork img{display:block;width:92px;height:92px;object-fit:contain;object-position:center}
 @media(max-width:650px){.member-badges{gap:8px}.member-badges .has-artwork img{width:72px;height:72px}}
+
+/* Favorite links cover the card content; the heart is a separate native button. */
+.member-favorites{display:grid;gap:10px;margin:0 0 16px}
+.member-favorite-card{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--cream);padding:8px;min-width:0}
+.member-favorite-link{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px;min-height:64px;text-decoration:none!important;overflow-wrap:anywhere}
+.member-favorite-link:hover strong{text-decoration:underline}
+.member-favorite-link img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:8px;flex:none}
+.member-favorite-card.is-host img{border-radius:50%}
+.member-favorite-link div{min-width:0;display:grid;gap:3px}
+.member-favorite-remove{display:grid;place-items:center;flex:none;width:44px;height:44px;background:none;border:0;color:#85232a;border-radius:50%;cursor:pointer}
+.member-favorite-remove:hover{background:#eadcc4}
+.member-favorite-remove:disabled{opacity:.55;cursor:wait}
+@media(max-width:460px){.member-favorite-link{gap:8px}.member-favorite-link img{width:48px;height:48px}}

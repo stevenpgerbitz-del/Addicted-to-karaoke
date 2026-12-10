@@ -57,11 +57,86 @@
   }
   function goGuest(){if(leaving)return;leaving=true;clear();location.replace('signin.html');}
   function error(msg){clear();$('member-loading').hidden=true;$('member-error-message').textContent=msg;$('member-error').hidden=false;}
-  function item(list,name,detail,href) {
+  const venueFallback='assets/venue-placeholder.webp';
+  function favoriteHostPhoto(row,preference){
+    if(!uuid(row.user_id)||row.directory_visible!==true||!['public','members'].includes(row.profile_visibility)||
+      !row.karaoke_interests?.includes('kj')||preference?.user_id!==row.user_id||preference.show_photo!==true||
+      row.avatar_path!==row.user_id+'/avatar.jpg')return fallback;
+    return new URL('/storage/v1/object/public/member-avatars/'+row.user_id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(row.updated_at||'1');
+  }
+  async function signPhoto(path) {
+    if (typeof path!=='string'||!path.split('/').every(p=>p&&p!=='.'&&p!=='..')) throw Error('Invalid photo path');
+    const storage = new URL('/storage/v1/', publicApi);
+    const res = await fetch(new URL('object/sign/venue-community-photos/'+path.split('/').map(encodeURIComponent).join('/'),storage),{
+      method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},credentials:'omit',cache:'no-store',
+      body:JSON.stringify({expiresIn:1800}),signal:AbortSignal.timeout(15000)
+    });
+    if (!res.ok) throw Error('Photo unavailable');
+    const data=await res.json();
+    if (typeof data.signedURL!=='string') throw Error('Invalid signed URL');
+    const url=new URL(data.signedURL.startsWith('/object/') ? '/storage/v1'+data.signedURL : data.signedURL,storage);
+    if (url.origin!==storage.origin||!url.pathname.startsWith('/storage/v1/object/sign/venue-community-photos/')) throw Error('Invalid signed URL');
+    return url.href;
+  }
+
+  async function favoritePhotos(rows,hosts,ticket){
+    const result=new Map();
+    for(let i=0;i<rows.length;i+=100){
+      if(ticket!==revision)return result;
+      const chunk=rows.slice(i,i+100),ids=chunk.map(r=>hosts?r.user_id:r.id).filter(uuid);
+      if(!ids.length)continue;
+      try{
+        if(hosts){
+          const prefs=await readPages(()=>client.from('member_public_preferences').select('user_id,show_photo').in('user_id',ids).order('user_id',{ascending:true}));
+          if(ticket!==revision)return result;
+          const map=new Map(prefs.filter(x=>ids.includes(x.user_id)).map(x=>[x.user_id,x]));
+          for(const r of chunk)result.set(r.user_id,favoriteHostPhoto(r,map.get(r.user_id)));
+        }else{
+          const photos=await readPublicRows('venue_photos',{select:'id,venue_id,storage_path,sort_order,is_cover,published,moderation_status',venue_id:'in.('+ids.join(',')+')',published:'eq.true',moderation_status:'eq.approved'});
+          if(ticket!==revision)return result;
+          const sorted=photos.filter(x=>ids.includes(x.venue_id)&&x.published===true&&x.moderation_status==='approved')
+            .sort((a,b)=>Number(Boolean(b.is_cover))-Number(Boolean(a.is_cover))||(a.sort_order??0)-(b.sort_order??0)||String(a.id).localeCompare(String(b.id)));
+          for(let j=0;j<ids.length;j+=8){
+            if(ticket!==revision)return result;
+            await Promise.all(ids.slice(j,j+8).map(async id=>{
+              for(const photo of sorted.filter(x=>x.venue_id===id)){
+                if(ticket!==revision)return;
+                try{const url=await signPhoto(photo.storage_path);if(ticket===revision)result.set(id,url);break;}catch{}
+              }
+            }));
+          }
+        }
+      }catch{ /* Missing preferences or approved photos use the generic illustration. */ }
+    }
+    return result;
+  }
+  function item(list,name,detail,href,photo,defaultPhoto,user,ticket,kind,id){
     const li=document.createElement('li'),a=document.createElement('a'),strong=document.createElement('strong');
-    a.href=href;strong.textContent=name;a.append(strong);
-    if(detail){const p=document.createElement('span');p.textContent=detail;a.append(p);}
-    li.append(a);list.append(li);
+    const img=document.createElement('img'),copy=document.createElement('div'),button=document.createElement('button');
+    li.className='member-favorite-card'+(kind==='hosts'?' is-host':'');
+    a.href=href;a.className='member-favorite-link';img.alt='';img.width=64;img.height=64;img.loading='lazy';
+    img.addEventListener('error',()=>{if(img.getAttribute('src')!==defaultPhoto)img.src=defaultPhoto;else img.hidden=true;});
+    img.src=photo||defaultPhoto;strong.textContent=name;copy.append(strong);
+    if(detail){const sub=document.createElement('span');sub.textContent=detail;copy.append(sub);}
+    a.append(img,copy);
+    button.type='button';button.className='member-favorite-remove';button.setAttribute('aria-label','Remove '+name+' from favorites');button.title='Remove from favorites';button.setAttribute('aria-pressed','true');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('aria-hidden','true');
+    path.setAttribute('d','M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l7.78-7.78a5.5 5.5 0 0 0 0-7.78Z');path.setAttribute('fill','currentColor');svg.append(path);button.append(svg);
+    button.addEventListener('click',async()=>{
+      if(ticket!==revision||identity!==user.id||leaving||button.disabled)return;
+      button.disabled=true;const note=$('member-'+kind+'-note');note.textContent='';
+      try{
+        const hosts=kind==='hosts',column=hosts?'host_user_id':'venue_id',table=hosts?'host_favorites':'venue_favorites';
+        const {data,error}=await client.from(table).delete().eq('user_id',user.id).eq(column,id).select(column);
+        if(ticket!==revision||identity!==user.id)return;
+        if(error||!Array.isArray(data)||!data.some(r=>r[column]===id))throw Error('Removal not confirmed');
+        const next=li.nextElementSibling||li.previousElementSibling;li.remove();
+        note.textContent=list.childElementCount?name+' removed from favorites.':'No visible favorite '+kind+' remaining.';
+        if(next)next.querySelector('button')?.focus();else $('member-tab-'+kind).focus();
+      }catch{if(ticket===revision&&identity===user.id){note.textContent='Could not remove '+name+'. Please try again.';button.disabled=false;}}
+    });
+    li.append(a,button);list.append(li);
   }
   async function readPages(make) {
     const rows=[];
@@ -138,19 +213,21 @@
         if(ticket!==revision)return;
         const chunk=ids.slice(i,i+100);
         const {data,error}=await (hosts
-          ?client.from('member_profiles').select('user_id,stage_name,profile_slug,karaoke_interests,profile_visibility,directory_visible').in('user_id',chunk).eq('directory_visible',true).in('profile_visibility',['public','members']).contains('karaoke_interests',['kj'])
+          ?client.from('member_profiles').select('user_id,stage_name,profile_slug,karaoke_interests,profile_visibility,directory_visible,avatar_path,updated_at').in('user_id',chunk).eq('directory_visible',true).in('profile_visibility',['public','members']).contains('karaoke_interests',['kj'])
           :client.from('venues').select('id,name,slug,city,state,published,publication_status').in('id',chunk).eq('published',true).eq('publication_status','published'));
         if(error||!Array.isArray(data))throw Error('Unavailable');
         visible.push(...data.filter(r=>chunk.includes(hosts?r.user_id:r.id)));
       }
       if(ticket!==revision)return;
       visible.sort((a,b)=>clean(hosts?a.stage_name:a.name).localeCompare(clean(hosts?b.stage_name:b.name)));
+      const photos=await favoritePhotos(visible,hosts,ticket);
+      if(ticket!==revision)return;
       list.replaceChildren();
       for(const r of visible){
         if(hosts&&r.directory_visible===true&&['public','members'].includes(r.profile_visibility)&&r.karaoke_interests?.includes('kj')&&clean(r.stage_name))
-          item(list,r.stage_name,'',atkValidSlug(r.profile_slug)?atkProfileHref('hosts',r.profile_slug):'host.html?id='+encodeURIComponent(r.user_id));
+          item(list,r.stage_name,'Karaoke host',atkValidSlug(r.profile_slug)?atkProfileHref('hosts',r.profile_slug):'host.html?id='+encodeURIComponent(r.user_id),photos.get(r.user_id),fallback,user,ticket,kind,r.user_id);
         if(!hosts&&r.published===true&&r.publication_status==='published'&&atkValidSlug(r.slug)&&clean(r.name))
-          item(list,r.name,[r.city,r.state].filter(Boolean).join(', '),atkProfileHref('venues',r.slug));
+          item(list,r.name,[r.city,r.state].filter(Boolean).join(', '),atkProfileHref('venues',r.slug),photos.get(r.id),venueFallback,user,ticket,kind,r.id);
       }
       note.textContent=list.childElementCount?'':ids.length?'None of your saved '+kind+' are currently visible.':'No favorite '+kind+' yet.';
     }catch{if(ticket===revision){list.replaceChildren();note.textContent='Could not load your favorite '+kind+'. Refresh to try again.';}}
