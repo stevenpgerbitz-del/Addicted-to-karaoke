@@ -40,7 +40,6 @@
       for(const id of ['member-venues-layout-status','member-hosts-layout-status'])$(id).textContent=state.message;
     });
   }
-  $('member-settings-open').addEventListener('click',()=>activateTab(tabs.indexOf($('member-tab-settings')),true));
   initFavoriteViews();
   // Reserve layout, but do not display the fallback before profile lookup.
   let portraitRequest=0;
