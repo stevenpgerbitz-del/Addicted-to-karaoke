@@ -48,6 +48,11 @@ try:
         page.goto(base)
         assert page.locator("#nav-account").inner_text() == "Sign In"
         assert page.locator("#nav-account").get_attribute("href") == "signin.html"
+        assert page.locator('a[href="member.html"]').count() == 0
+        page.goto(base + "member.html")
+        page.wait_for_url("**/signin.html")
+        assert page.locator('a[href="/#signin"]').count() == 0
+        page.goto(base)
         assert page.locator("#hero-title").is_visible()
         assert page.locator("#discovery-form").count() == 0
         assert page.locator("#activity-title").count() == 0
@@ -130,12 +135,12 @@ try:
         assert page.locator("#empty-state").is_visible()
         page.get_by_role("button", name="Clear").click()
         assert page.locator(".listing").count() == 1
-        for filename in ["find.html", "venue.html", "host.html", "member.html", "management.html"]:
+        for filename in ["find.html", "venue.html", "host.html", "management.html", "signin.html"]:
             page.goto(base + filename)
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 030" in page.locator(".build-info").inner_text()
+            assert "Build 031" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6

@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.html").read_text(encoding="utf-8")
 titles = {"find": "Find Karaoke", "venue": "Venue profile", "host": "Host profile",
-          "member": "Member dashboard", "management": "Management portal", "signin": "Sign In"}
+          "management": "Management portal", "signin": "Sign In"}
 
 start = home.index('    <section data-home-only')
 end = home.index('  </main>', start)
@@ -38,7 +38,7 @@ for route, title in titles.items():
         page = page.replace('Development preview · Live public directory and community totals',
                             'Development preview · Illustrative profiles and records · No live account or database access')
     if route == "signin":
-        page = page.replace('  <script src="js/account-nav.js?build=030" defer></script>', '  <script src="js/account-nav.js?build=030" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=030">\n  <script src="js/signin.js?build=030" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=030">\n  <script src="js/signin.js?build=030" defer></script>')
     if route == "venue":
         page = page.replace('  <script src="js/show-data.js?build=010" defer></script>',
                             '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=030" defer></script>\n  <script src="js/venue-profile.js?build=027" defer></script>')

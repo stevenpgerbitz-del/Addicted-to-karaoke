@@ -17,7 +17,7 @@ function accountNavLabel(session) {
   const user=session?.user;
   if(!user||user.is_anonymous) return 'Sign In';
   const name=[user.user_metadata?.display_name,user.user_metadata?.full_name].find(value=>typeof value==='string'&&value.trim());
-  return name ? name.trim().replace(/\s+/g,' ').slice(0,50) : 'My Profile';
+  return name ? name.trim().replace(/\s+/g,' ').slice(0,50) : 'My Account';
 }
 // Preserve a safe same-site page, never a credential-bearing fragment.
 function atkSafeReturn(raw){
@@ -49,8 +49,8 @@ function atkTakeReturn(storage,now){
     signedIn=Boolean(session?.user&&!session.user.is_anonymous);
     const label=accountNavLabel(session);
     link.querySelector('span').textContent=label;
-    link.setAttribute('aria-label',signedIn?'My Profile — '+label:'Sign In');
-    link.title=signedIn?'My Profile':'Sign In';
+    link.setAttribute('aria-label',signedIn?'My Account — '+label:'Sign In');
+    link.title=signedIn?'My Account':'Sign In';
   }
   link.addEventListener('click',()=>{if(!signedIn&&!location.pathname.endsWith('/signin.html'))atkRememberReturn()});
   atkAccountClient().then(async client=>{
