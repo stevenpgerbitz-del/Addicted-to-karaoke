@@ -23,9 +23,9 @@ for route, title in titles.items():
     page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
     page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
     if route in ("find", "venue"):
-        page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=010" defer></script>')
+        page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=048" defer></script>')
     if route == "find":
-        page = page.replace('  <script src="js/show-data.js?build=010" defer></script>', '  <script src="js/show-data.js?build=010" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=022">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=022" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=048" defer></script>', '  <script src="js/show-data.js?build=048" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=048">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=048" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
     page = page.replace('<a href="index.html" data-page-link="home" aria-current="page">',
@@ -43,8 +43,8 @@ for route, title in titles.items():
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=031" defer></script>', '  <script src="js/account-nav.js?build=031" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=034" defer></script>')
     if route == "venue":
-        page = page.replace('  <script src="js/show-data.js?build=010" defer></script>',
-                            '  <script src="js/show-data.js?build=010" defer></script>\n  <script src="js/venue-favorites.js?build=030" defer></script>\n  <script src="js/venue-profile.js?build=046" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=048" defer></script>',
+                            '  <script src="js/show-data.js?build=048" defer></script>\n  <script src="js/venue-favorites.js?build=030" defer></script>\n  <script src="js/venue-profile.js?build=048" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":

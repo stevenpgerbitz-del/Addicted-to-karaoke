@@ -175,6 +175,47 @@ function listingWeek(venue) {
   return week;
 }
 
+
+// Read visible assignments in bounded batches; the same server projection powers venue details.
+let visibleHostsByVenue=new Map(),hostAssignmentsAvailable=true,hostAuthInvalidated=false;
+async function loadDiscoveryHosts(publicRows) {
+  let identity;
+  try {
+    const client=await atkAccountClient();
+    client.auth.onAuthStateChange((event,session)=>{
+      if(identity!==undefined&&memberIdentity(session)!==identity){
+        hostAuthInvalidated=true;visibleHostsByVenue.clear();results.replaceChildren();location.reload();
+      }
+    });
+    const {data,error}=await client.auth.getSession();
+    if(error)throw error;
+    identity=memberIdentity(data.session);
+    const token=identity?data.session.access_token:null;
+    if(identity&&!token)throw Error('Session unavailable');
+    const ids=[...new Set(publicRows.map(v=>v.id).filter(hostUuid))],index=new Map();
+    for(let i=0;i<ids.length;i+=100){
+      const chunk=ids.slice(i,i+100),allowed=new Set(chunk);
+      for(let offset=0;;offset+=200){
+        if(hostAuthInvalidated)return;
+        const q=new URLSearchParams({order:'venue_id.asc,day_of_week.asc,start_at.asc,end_at.asc,host_user_id.asc',limit:'200',offset:String(offset)});
+        const response=await fetch(publicApi+'rpc/a2k_visible_hosts_for_venues?'+q,{
+          method:'POST',headers:{apikey:publicKey,Accept:'application/json','Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},
+          body:JSON.stringify({p_venue_ids:chunk}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)
+        });
+        if(!response.ok)throw Error('Host assignments unavailable');
+        const rows=await response.json();
+        if(!Array.isArray(rows))throw Error('Invalid host assignments');
+        for(const r of rows){if(!allowed.has(r.venue_id))continue;if(!index.has(r.venue_id))index.set(r.venue_id,[]);index.get(r.venue_id).push(r);}
+        if(rows.length<200)break;
+      }
+    }
+    if(!hostAuthInvalidated)visibleHostsByVenue=index;
+  }catch{hostAssignmentsAvailable=false;visibleHostsByVenue.clear();}
+}
+function listingAssignedHosts(venue,session){
+  return session?matchingHosts(session,visibleHostsByVenue.get(venue.id)||[]):[];
+}
+
 function listingCard(venue, sessions, miles = null) {
   const article = element('article', 'listing');
   article.dataset.state = venue.state;
@@ -188,9 +229,13 @@ function listingCard(venue, sessions, miles = null) {
   clock.append(element('span', 'listing-clock-text', first?.time || 'Check schedule'));
   const label = element('span', 'listing-date', first ? first.day + (first.special ? ' · Special event' : '') : 'No night listed');
   time.append(clock, label);
-  const hostNames = [...new Set(sessions.map(session => session.host).filter(Boolean))];
   const host = element('div', 'listing-host');
-  host.append(element('p', '', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed'));
+  const assigned=listingAssignedHosts(venue,first);
+  const provider=typeof first?.host==='string'?first.host.trim():'';
+  for(const r of assigned)host.append(scheduleHostLink(r));
+  if(provider&&!assigned.some(r=>r.host_name.toLowerCase()===provider.toLowerCase()))
+    host.append(element('p','listing-provider',assigned.length?provider:'Hosted by '+provider));
+  else if(!provider&&!assigned.length)host.append(element('p','','Host not listed'));
   if (records.length) host.append(verificationBadge(records, first));
   article.append(identity, listingWeek(venue), time, host);
   if (venue.slug) {
@@ -203,13 +248,15 @@ function listingCard(venue, sessions, miles = null) {
 }
 
 function filterListings() {
-  if (loadState !== 'ready') return;
+  if (loadState !== 'ready'||hostAuthInvalidated) return;
   const query = searchInput.value.trim();
   const matches = [];
   for (const venue of venues) {
     const sessions = matchingSessions(venue, selectedNight);
     if (selectedNight !== 'all' && !sessions.length) continue;
-    if (!matchesKaraokeSearch(venue, query, matchingSessions(venue, 'all').map(night => night.host))) continue;
+    const allSessions=matchingSessions(venue,'all');
+    const searchableHosts=allSessions.flatMap(night=>[night.host,...listingAssignedHosts(venue,night).map(r=>r.host_name)]);
+    if (!matchesKaraokeSearch(venue, query, searchableHosts)) continue;
     const miles = nearbyPosition ? distanceMiles(nearbyPosition, venue) : null;
     if (nearbyPosition && (miles === null || miles > selectedRadius())) continue;
     matches.push({venue, sessions, miles});
@@ -232,7 +279,8 @@ function filterListings() {
 
 function updateDateNote() {
   dateNote.textContent = 'Recurring nights use your local calendar date; special events use their listed timezone. Schedules may change. ' +
-    (eventsAvailable ? '' : 'Special events are temporarily unavailable. ');
+    (eventsAvailable ? '' : 'Special events are temporarily unavailable. ') +
+    (hostAssignmentsAvailable ? '' : 'Individual host information temporarily unavailable.');
 }
 
 function updateNightButtons() {
@@ -340,6 +388,8 @@ async function loadDirectory() {
       if (!eventsByVenue.has(event.venue_id)) eventsByVenue.set(event.venue_id, []);
       eventsByVenue.get(event.venue_id).push(event);
     }
+    await loadDiscoveryHosts(publicRows);
+    if(hostAuthInvalidated)return;
     loadState = 'ready';
     const venueCount = document.getElementById('live-venue-count');
     const stateCount = document.getElementById('live-state-count');

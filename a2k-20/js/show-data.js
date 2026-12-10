@@ -194,3 +194,27 @@ function verificationBadge(records, session) {
   return button;
 }
 
+
+// Shared approved host attribution. The server enforces profile and photo visibility.
+const hostAvatarFallback='/assets/a2k-avatar-microphone-theatrical.png';
+const hostUuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const memberIdentity=s=>s?.user&&!s.user.is_anonymous?s.user.id:null;
+function matchingHosts(s,rows) {
+  if(s.special)return [];
+  const seen=new Set();
+  return rows.filter(r=>hostUuid(r.host_user_id)&&(typeof r.host_name==='string'&&r.host_name.trim())&&weekdays[r.day_of_week]===s.day&&r.start_at===s.start&&normalizedEnd(r.end_at)===normalizedEnd(s.end))
+    .filter(r=>{if(seen.has(r.host_user_id))return false;seen.add(r.host_user_id);return true;})
+    .sort((a,b)=>a.host_name.localeCompare(b.host_name));
+}
+function hostAvatar(r) {
+  if(!hostUuid(r.host_user_id)||r.avatar_path!==r.host_user_id+'/avatar.jpg')return hostAvatarFallback;
+  return new URL('/storage/v1/object/public/member-avatars/'+r.host_user_id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(r.avatar_updated_at||'1');
+}
+function scheduleHostLink(r) {
+  const a=element('a','venue-show-host');
+  a.href='host.html?id='+encodeURIComponent(r.host_user_id);
+  const img=element('img','venue-show-avatar');img.alt='';img.width=36;img.height=36;img.loading='lazy';
+  img.addEventListener('error',()=>{if(img.getAttribute('src')!==hostAvatarFallback)img.src=hostAvatarFallback;});
+  img.src=hostAvatar(r);
+  a.append(img,element('strong','',r.host_name));return a;
+}

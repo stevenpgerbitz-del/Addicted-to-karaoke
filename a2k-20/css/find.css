@@ -32,3 +32,10 @@
   .listings:not(.list) .listing-host { grid-row:4; }
   .listings:not(.list) .listing-details { grid-row:5; margin-top:0; align-self:stretch; }
 }
+
+/* Shared host avatar/link treatment on discovery, preserving the card grid. */
+.listing-host .venue-show-host { display:flex; width:fit-content; color:#85232a; line-height:1.25; overflow-wrap:anywhere; }
+.listing-host .venue-show-avatar { width:36px;height:36px;flex-basis:36px; }
+.listing-host .listing-provider { margin:2px 0 0; }
+.listings.list .listing-host .venue-show-host { min-height:36px; }
+.listings.list .listing-host .venue-show-avatar { width:28px;height:28px;flex-basis:28px; }
