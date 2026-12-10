@@ -28,20 +28,19 @@
   });
   // One browser-local display preference for both favorites tabs.
   function initFavoriteViews(){
-    const buttons=[...document.querySelectorAll('[data-favorite-view]')];
+    const buttons=[...document.querySelectorAll('[data-favorite-view],[data-settings-view]')];
     const lists=['member-venues-list','member-hosts-list'].map($);
-    const key='a2k.member.favorites.view';
-    function select(value,remember=false){
-      const view=value==='list'?'list':'cards';
+    const read=b=>b.dataset.favoriteView||b.dataset.settingsView;
+    function select(view){
       for(const list of lists)list.classList.toggle('is-list',view==='list');
-      for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.favoriteView===view));
-      if(remember)try{localStorage.setItem(key,view);}catch{}
+      for(const button of buttons)button.setAttribute('aria-pressed',String(read(button)===view));
     }
-    let preferred='cards';
-    try{preferred=localStorage.getItem(key)||preferred;}catch{}
-    select(preferred);
-    for(const button of buttons)button.addEventListener('click',()=>select(button.dataset.favoriteView,true));
+    atkLayout.bind(buttons,read,select,$('member-layout-status'));
+    atkLayout.subscribe((view,state)=>{
+      for(const id of ['member-venues-layout-status','member-hosts-layout-status'])$(id).textContent=state.message;
+    });
   }
+  $('member-settings-open').addEventListener('click',()=>activateTab(tabs.indexOf($('member-tab-settings')),true));
   initFavoriteViews();
   // Reserve layout, but do not display the fallback before profile lookup.
   let portraitRequest=0;

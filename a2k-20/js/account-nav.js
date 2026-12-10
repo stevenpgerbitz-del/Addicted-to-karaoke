@@ -61,3 +61,73 @@ function atkTakeReturn(storage,now){
     if(!error&&ticket===revision)paint(data.session);
   }).catch(()=>{/* The ordinary sign-in link remains available. */});
 })();
+
+/* One non-security display preference, saved to the account or guest browser. */
+const atkLayout=(()=>{
+  const key='a2k.layout.guest.v1',field='a2k_layout_v1';
+  const valid=v=>v==='cards'||v==='list';
+  const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+  const put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+  const guest=()=>[get(key),get('a2k.discovery.view'),get('a2k.member.favorites.view')].find(valid)||'cards';
+  const who=user=>user&&!user.is_anonymous&&typeof user.id==='string'?user.id:null;
+  const listeners=new Set();
+  let value=guest(),owner,client,ready=false,busy=false,revision=0,message='';
+  function emit(){for(const fn of listeners)fn(value,{ready,busy,message,account:!!owner});}
+  function subscribe(fn){listeners.add(fn);fn(value,{ready,busy,message,account:!!owner});return()=>listeners.delete(fn);}
+  function apply(user){
+    const id=who(user);
+    if(owner===id&&ready)return;
+    const ticket=++revision;owner=id;busy=false;message='';
+    if(!id){value=guest();ready=true;emit();return;}
+    ready=false;value=valid(user.user_metadata?.[field])?user.user_metadata[field]:'cards';emit();
+    // Fetch fresh account metadata rather than relying solely on a cached token.
+    setTimeout(async()=>{
+      try{
+        const {data,error}=await client.auth.getUser();
+        if(ticket!==revision)return;
+        if(error||who(data?.user)!==id)throw Error('Account unavailable');
+        value=valid(data.user.user_metadata?.[field])?data.user.user_metadata[field]:'cards';
+      }catch{if(ticket===revision)message='Could not refresh your saved preference.';}
+      finally{if(ticket===revision){ready=true;emit();}}
+    },0);
+  }
+  async function choose(next){
+    if(!valid(next)||!ready||busy)return;
+    if(!owner){value=next;put(key,next);message='Saved in this browser.';emit();return;}
+    const id=owner,ticket=revision,previous=value;busy=true;value=next;message='Saving preference…';emit();
+    try{
+      const {data:session,error:sessionError}=await client.auth.getSession();
+      if(ticket!==revision)return;
+      if(sessionError||who(session?.session?.user)!==id)throw Error('Account changed');
+      const {data,error}=await client.auth.updateUser({data:{[field]:next}});
+      if(ticket!==revision)return;
+      if(error||who(data?.user)!==id||data.user.user_metadata?.[field]!==next)throw Error('Save not confirmed');
+      message='Saved to your account.';
+    }catch{if(ticket===revision){value=previous;message='Could not save your preference. Please try again.';}}
+    finally{if(ticket===revision){busy=false;emit();}}
+  }
+  function bind(buttons,read,paint,status){
+    subscribe((view,state)=>{
+      paint(view);
+      for(const b of buttons)b.disabled=!state.ready||state.busy;
+      if(status)status.textContent=state.message;
+    });
+    for(const b of buttons)b.addEventListener('click',()=>void choose(read(b)));
+  }
+  atkAccountClient().then(async c=>{
+    client=c;let starting=true,received=false,latest;
+    c.auth.onAuthStateChange((event,session)=>{
+      if(starting){received=true;latest=session;return;}
+      if(who(session?.user)!==owner){apply(session?.user);return;}
+      if(event==='USER_UPDATED'&&ready&&!busy&&owner){
+        const next=session?.user?.user_metadata?.[field];
+        if(valid(next)){value=next;message='';emit();}
+      }
+    });
+    const {data,error}=await c.auth.getSession();starting=false;
+    if(error)throw error;
+    apply((received?latest:data.session)?.user);
+  }).catch(()=>{if(owner===undefined){owner=null;ready=true;value=guest();message='Account unavailable; using browser preference.';emit();}});
+  window.addEventListener('storage',e=>{if(!owner&&ready&&e.key===key){value=guest();emit();}});
+  return {subscribe,choose,bind};
+})();

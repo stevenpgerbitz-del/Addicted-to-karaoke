@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css?build=046">
-  <link rel="stylesheet" href="css/member.css?build=066">
+  <link rel="stylesheet" href="css/member.css?build=067">
   <script src="js/pages.js?build=050" defer></script>
   <script src="js/public-data.js?build=018" defer></script>
-  <script src="js/account-nav.js?build=052" defer></script>
-  <script src="js/member.js?build=066" defer></script>
+  <script src="js/account-nav.js?build=067" defer></script>
+  <script src="js/member.js?build=067" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,9 +38,9 @@
       <div id="member-content" hidden>
         <header class="member-welcome">
           <div class="member-portrait"><img id="member-avatar" alt="" width="320" height="320" hidden><button type="button" class="member-photo-open" id="member-photo-open" aria-label="Change profile picture" title="Change profile picture" aria-controls="member-photo-editor" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
-          <div><h1 id="member-title">My Account</h1><p id="member-number" hidden></p><div class="member-badges" id="member-badges" hidden></div></div>
+          <div><div class="member-title-row"><h1 id="member-title">My Account</h1><button type="button" id="member-settings-open" class="member-settings-open" aria-label="Settings" title="Settings" aria-controls="member-settings"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2 3 3.5-.2 1.7 3 3.3 1.2v3.5l-3.3 1.2-1.7 3 .2 3.5-3 1.7-3-2-3 2-3-1.7.2-3.5-1.7-3L2 12V8.5l3.3-1.2 1.7-3L10.5 4z"/><circle cx="12" cy="11.5" r="3.5"/></svg></button></div><p id="member-number" hidden></p><div class="member-badges" id="member-badges" hidden></div></div>
         </header>
-        <div class="profile-navigation venue-tabs member-tabs" role="tablist" aria-label="Member sections"><button type="button" role="tab" id="member-tab-profile" aria-controls="member-profile" aria-selected="true" tabindex="0">My Profile</button><button type="button" role="tab" id="member-tab-venues" aria-controls="member-venues" aria-selected="false" tabindex="-1">Favorite Venues</button><button type="button" role="tab" id="member-tab-hosts" aria-controls="member-hosts" aria-selected="false" tabindex="-1">Favorite Hosts</button></div>
+        <div class="profile-navigation venue-tabs member-tabs" role="tablist" aria-label="Member sections"><button type="button" role="tab" id="member-tab-profile" aria-controls="member-profile" aria-selected="true" tabindex="0">My Profile</button><button type="button" role="tab" id="member-tab-venues" aria-controls="member-venues" aria-selected="false" tabindex="-1">Favorite Venues</button><button type="button" role="tab" id="member-tab-hosts" aria-controls="member-hosts" aria-selected="false" tabindex="-1">Favorite Hosts</button><button type="button" role="tab" id="member-tab-settings" aria-controls="member-settings" aria-selected="false" tabindex="-1">Settings</button></div>
         <a class="member-own-host" id="member-host-link" href="host.html" hidden>My Host Profile</a>
         <section id="member-profile" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-profile" tabindex="0">
           <h2 id="member-profile-title">My Profile</h2>
@@ -64,9 +64,18 @@
       </section>
       <p id="member-photo-status" class="member-note" role="status"></p>
         </section>
-          <section id="member-venues" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-venues" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-venues-title">Favorite Venues</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Venues layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-venues-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-venues-list">☰ List</button></div></div><p id="member-venues-note" class="member-note" role="status">Loading…</p><ul id="member-venues-list" class="member-favorites"></ul><a href="find.html">Find Karaoke</a></section>
-          <section id="member-hosts" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-hosts" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-hosts-title">Favorite Hosts</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Hosts layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-hosts-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-hosts-list">☰ List</button></div></div><p id="member-hosts-note" class="member-note" role="status">Loading…</p><ul id="member-hosts-list" class="member-favorites"></ul><a href="host.html">Browse hosts</a></section>
-        <div class="member-account-actions"><button type="button" id="member-signout" class="member-text-button">Sign Out</button><p id="member-signout-note" role="status"></p></div>
+          <section id="member-venues" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-venues" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-venues-title">Favorite Venues</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Venues layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-venues-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-venues-list">☰ List</button></div></div><p id="member-venues-layout-status" class="member-note" role="status"></p><p id="member-venues-note" class="member-note" role="status">Loading…</p><ul id="member-venues-list" class="member-favorites"></ul><a href="find.html">Find Karaoke</a></section>
+          <section id="member-hosts" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-hosts" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-hosts-title">Favorite Hosts</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Hosts layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-hosts-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-hosts-list">☰ List</button></div></div><p id="member-hosts-layout-status" class="member-note" role="status"></p><p id="member-hosts-note" class="member-note" role="status">Loading…</p><ul id="member-hosts-list" class="member-favorites"></ul><a href="host.html">Browse hosts</a></section>
+        <section id="member-settings" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-settings" tabindex="0" hidden>
+      <h2>Settings</h2><h3 class="member-settings-heading">Display Preferences</h3>
+      <p>Choose your preferred layout throughout Addicted to Karaoke.</p>
+      <div class="member-layout-choices" role="group" aria-label="Preferred layout">
+        <button type="button" data-settings-view="cards" aria-pressed="false"><span class="member-layout-demo is-cards" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Cards</strong></button>
+        <button type="button" data-settings-view="list" aria-pressed="false"><span class="member-layout-demo is-list" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>List</strong></button>
+      </div>
+      <p id="member-layout-status" class="member-note" role="status"></p>
+    </section>
+    <div class="member-account-actions"><button type="button" id="member-signout" class="member-text-button">Sign Out</button><p id="member-signout-note" role="status"></p></div>
       </div>
       <noscript>Enable JavaScript to view your member dashboard.</noscript>
     </section>
@@ -78,7 +87,7 @@
       <nav class="state-directory" id="state-directory" aria-label="Karaoke listings by state" tabindex="-1">
         <ul class="state-links" id="state-links"></ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 066 · <time datetime="2026-12-10">December 10, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 067 · <time datetime="2026-12-10">December 10, 2026</time></p>
     </div>
   </footer>
 </body>

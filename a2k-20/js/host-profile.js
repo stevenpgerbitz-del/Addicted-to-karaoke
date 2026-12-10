@@ -104,8 +104,8 @@
       grid.classList.toggle('list',view==='list');
       for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.hostView===view));
     }
-    for(const b of buttons)b.addEventListener('click',()=>select(b.dataset.hostView));
-    select('cards');
+    const status=node('span','', 'secondary-text');status.setAttribute('role','status');toggle.after(status);
+    atkLayout.bind(buttons,b=>b.dataset.hostView,select,status);
     toggle.hidden=false;
   }
   async function directory() {

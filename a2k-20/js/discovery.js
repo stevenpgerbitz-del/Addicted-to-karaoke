@@ -112,26 +112,14 @@ function requestNearby() {
   } catch { failed(); }
 }
 
-function setView(view, remember = false) {
-  const selected = view === 'list' ? 'list' : 'cards';
-  results.classList.toggle('list', selected === 'list');
-  for (const button of viewButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.view === selected));
-  }
-  if (remember) {
-    try { localStorage.setItem('a2k.discovery.view', selected); }
-    catch { /* Browsing still works when storage is unavailable. */ }
-  }
+function setView(view) {
+  results.classList.toggle('list', view === 'list');
+  for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.view === view));
 }
-
 function initView() {
-  let preferred = 'cards';
-  try { preferred = localStorage.getItem('a2k.discovery.view') || preferred; }
-  catch { /* Use the default when storage is unavailable. */ }
-  setView(preferred);
-  for (const button of viewButtons) {
-    button.addEventListener('click', () => setView(button.dataset.view, true));
-  }
+  const status=document.createElement('span');status.className='secondary-text';status.setAttribute('role','status');
+  viewToggle.after(status);
+  atkLayout.bind(viewButtons,b=>b.dataset.view,setView,status);
   viewToggle.hidden = false;
 }
 
