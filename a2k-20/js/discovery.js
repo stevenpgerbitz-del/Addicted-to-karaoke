@@ -146,6 +146,35 @@ function matchingSessions(venue, mode) {
   return venueSessions(venue, mode, eventsByVenue.get(venue.id) || []);
 }
 
+// Match the venue profile's Sunday–Saturday calendar convention.
+function listingWeekTargets(sessions, today) {
+  const start = new Date(today + 'T12:00:00Z');
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  return weekdays.map((day, i) => {
+    const date = new Date(start);
+    date.setUTCDate(start.getUTCDate() + i);
+    const key = date.toISOString().slice(0,10);
+    return sessions.some(s => s.special ? s.key === key : s.day === day);
+  });
+}
+
+function listingWeek(venue) {
+  const week = element('div', 'listing-week');
+  week.setAttribute('role', 'group');
+  week.setAttribute('aria-label', 'Karaoke nights this week');
+  const targets = listingWeekTargets(matchingSessions(venue, 'all'), dayKey(new Date()));
+  ['S','M','T','W','TH','F','SA'].forEach((label, i) => {
+    const active = targets[i];
+    const day = element('span', 'venue-week-day' + (active ? ' has-karaoke' : ''), label);
+    const description = weekdays[i] + (active ? ': karaoke scheduled' : eventsAvailable ? ': no karaoke listed' : ': schedule incomplete');
+    day.setAttribute('role', 'img');
+    day.setAttribute('aria-label', description);
+    day.title = description;
+    week.append(day);
+  });
+  return week;
+}
+
 function listingCard(venue, sessions, miles = null) {
   const article = element('article', 'listing');
   article.dataset.state = venue.state;
@@ -163,10 +192,10 @@ function listingCard(venue, sessions, miles = null) {
   const host = element('div', 'listing-host');
   host.append(element('p', '', hostNames.length ? 'Hosted by ' + hostNames.join(', ') : 'Host not listed'));
   if (records.length) host.append(verificationBadge(records, first));
-  article.append(identity, time, host);
+  article.append(identity, listingWeek(venue), time, host);
   if (venue.slug) {
-    const link = element('a', 'listing-details listing-link', 'Venue details ›');
-    // Until the real 2.0 profile is connected, use the existing public venue page.
+    const link = element('a', 'listing-details listing-link', 'Venue details');
+    // Link to the live read-only 2.0 venue profile.
     link.href = 'venue.html?slug=' + encodeURIComponent(venue.slug);
     article.append(link);
   }

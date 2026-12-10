@@ -69,6 +69,18 @@ try:
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
+        assert page.locator(".listing-week:visible").count() == 6
+        assert page.locator(".listing").first.locator(".listing-week .venue-week-day").all_text_contents() == ["S","M","T","W","TH","F","SA"]
+        assert page.locator(".listing").first.locator(".listing-week .has-karaoke").count() == 1
+        page.set_viewport_size({"width":1280,"height":900})
+        page.get_by_role("button",name="Cards").click()
+        page.locator(".listing h3").nth(1).evaluate("(el) => el.textContent = 'A long venue name that wraps over several lines to exercise row alignment'")
+        assert page.locator(".listing").nth(1).locator(".listing-time").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-time').getBoundingClientRect().top) < 1")
+        assert page.locator(".listing").nth(1).locator(".listing-details").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-details').getBoundingClientRect().top) < 1")
+        page.get_by_role("button",name="List").click()
+        assert page.locator(".listing-week:visible").count() == 0
+        page.get_by_role("button",name="Cards").click()
+
         assert page.locator(".verified-show").count() == 1
         assert page.locator(".listing-host > .verified-show").count() == 1
         assert page.locator(".listing-time .verified-show").count() == 0
@@ -120,7 +132,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 021" in page.locator(".build-info").inner_text()
+            assert "Build 022" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
