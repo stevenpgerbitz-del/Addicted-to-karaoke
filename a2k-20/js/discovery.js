@@ -223,7 +223,7 @@ function listingCard(venue, sessions, miles = null) {
   const heading=element('h3','');
   if(venue.slug){
     const link=element('a','listing-venue-link listing-link',venue.name);
-    link.href='venue.html?slug='+encodeURIComponent(venue.slug);
+    link.href=atkProfileHref('venues',venue.slug);
     heading.append(link);
     article.classList.add('listing-navigable');
   }else heading.textContent=venue.name;

@@ -22,7 +22,7 @@ function accountNavLabel(session) {
 // Preserve a safe same-site page, never a credential-bearing fragment.
 function atkSafeReturn(raw){
   if(typeof raw!=='string'||raw.length>4096||/[\r\n\\]/.test(raw))return null;
-  const m=raw.match(/^\/a2k-20\/(?:index\.html|find\.html|venue\.html|host\.html|member\.html|management\.html)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/);
+  const m=raw.match(/^\/a2k-20\/(?:index\.html|find\.html|venue\.html|host\.html|member\.html|management\.html|hosts\/|(?:hosts|venues)\/[a-z0-9][a-z0-9-]{0,249}\/?)?(?:\?[^#]*)?(?:#[a-zA-Z0-9_-]+)?$/);
   return m&&m[0]===raw?raw:null;
 }
 function atkRememberReturn(){

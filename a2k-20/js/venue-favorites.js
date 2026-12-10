@@ -42,7 +42,7 @@ function initVenueFavorites(venue) {
   }
   button.addEventListener('click',async () => {
     if(!ready || busy) return;
-    if(!user) { atkRememberReturn(); location.assign('signin.html'); return; }
+    if(!user) { atkRememberReturn(); location.assign(atkPreviewRoot+'signin.html'); return; }
     const id = user.id, wasSaved = saved, ticket = revision;
     busy = true; paint(); inform('');
     try {

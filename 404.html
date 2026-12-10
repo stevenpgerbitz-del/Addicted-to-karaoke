@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Addicted to Karaoke</title>
+<script>(function(){
+  const match=location.pathname.match(/^\/a2k-20\/(hosts|venues)(?:\/([a-z0-9][a-z0-9-]{0,249}))?\/?$/);
+  if(!match)return;
+  const [,kind,slug]=match;
+  if(!slug&&kind!=='hosts')return;
+  const page=kind==='hosts'?'host.html':'venue.html';
+  const hash=/^#[a-zA-Z0-9_-]+$/.test(location.hash)?location.hash:'';
+  location.replace('/a2k-20/'+page+(slug?'?slug='+encodeURIComponent(slug):'')+hash);
+})();</script></head>
+<body><main><h1>Page not found</h1><p>This page could not be found. <a href="/">Return to Addicted to Karaoke</a>.</p><p><a href="/a2k-20/host.html">Browse karaoke hosts</a> · <a href="/a2k-20/find.html">Find Karaoke</a></p></main></body></html>

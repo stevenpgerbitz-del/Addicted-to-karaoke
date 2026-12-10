@@ -212,7 +212,7 @@ function hostAvatar(r) {
 }
 function scheduleHostLink(r) {
   const a=element('a','venue-show-host');
-  a.href='host.html?id='+encodeURIComponent(r.host_user_id);
+  a.href=atkPreviewRoot+'host.html?id='+encodeURIComponent(r.host_user_id);
   const img=element('img','venue-show-avatar');img.alt='';img.width=36;img.height=36;img.loading='lazy';
   img.addEventListener('error',()=>{if(img.getAttribute('src')!==hostAvatarFallback)img.src=hostAvatarFallback;});
   img.src=hostAvatar(r);

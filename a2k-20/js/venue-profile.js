@@ -4,7 +4,8 @@
   const get = id => document.getElementById(id);
   const status = get('venue-status');
   if (!status) return;
-  const slug = new URLSearchParams(location.search).get('slug');
+  const slug = atkPathSlug('venues') || new URLSearchParams(location.search).get('slug');
+  if(atkValidSlug(slug))atkCanonicalProfile(atkProfileHref('venues',slug));
   const text = value => typeof value === 'string' ? value.trim() : '';
   function safeWebsite(value) {
     const raw = text(value);
