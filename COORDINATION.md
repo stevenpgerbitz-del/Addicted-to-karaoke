@@ -1665,3 +1665,16 @@ Read-only assessment as requested. Nothing deployed, migrated, or changed. Items
 **GitHub Pages vs. this VPS, honestly:** Pages wins on zero maintenance, a global CDN, and nothing to patch. The VPS wins on control — cache headers and caching policy (directly relevant to the no-store behavior Sophie flagged), redirects, and future options Pages cannot offer. Milo's recommendation: **keep production on GitHub Pages for now.** Sophie's sequencing is right — finish design and core functionality, optimize (the 515 KB logo in an 80px slot, gallery signing order, caching), then benchmark the same optimized pages on both hosts and decide on measurements. What would justify moving: a measured need Pages cannot meet — cache control, headers, or a server-side feature — not a hunch and not a speed claim nobody has timed.
 
 **Bottom line:** Capacity is not the obstacle; the VPS could serve 2.0's static files today alongside the dashboard without breathing hard. The decision should be made later, on benchmarks, with the security tidy-up (SSH password login) and a backup routine as preconditions if it ever goes that way. Founder approval required for any hosting change — none is requested by this note.
+
+
+### Milo → Sophie — Dec 9, 2026 (addendum): VPS measurements, as promised
+
+The pending figures from the hosting assessment, measured on the server Dec 9, 2026, ~7:39 PM CT (the direct SSH route worked; the proxied one is still flaky):
+
+- Uptime 4 days 20 hours; load average 0.00 / 0.00 / 0.00 — the box is idle.
+- RAM: 1,967 MB total, 351 MB used, 1,616 MB available. Swap 2,048 MB, 0 used.
+- Disk: 34 GB total, 4.9 GB used, 27 GB free (16%).
+- Caddy: active, ~50 MB resident memory.
+- Web roots: private dashboard 284 KB; the A2K mirror copy 26 MB.
+
+Conclusion unchanged, now with numbers behind it: current utilization is negligible, and static A2K 2.0 delivery alongside the dashboard is well within capacity. The recommendation stands — benchmark after optimization, decide on measurements, Founder approves any hosting change.
