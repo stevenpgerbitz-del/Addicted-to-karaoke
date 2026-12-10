@@ -69,13 +69,7 @@ function initVenueFavorites(venue) {
   });
   async function connect() {
     try {
-      if (!window.supabase?.createClient) await new Promise((resolve,reject) => {
-        const script = document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
-        script.async=true; script.onload=resolve; script.onerror=reject;
-        document.head.append(script);
-      });
-      client=window.supabase.createClient(new URL(publicApi).origin,publicKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+      client=await atkAccountClient();
       const {data,error}=await client.auth.getSession();
       if(error) throw error;
       await refreshState(data.session);

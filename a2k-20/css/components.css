@@ -270,3 +270,10 @@
 #venue-favorite-count, #venue-favorite-message { color:var(--muted); font-size:.875rem; }
 #venue-favorite-message { width:100%; margin:0; }
 #venue-favorite-message[hidden] { display:none; }
+
+/* Account navigation follows the existing text-link hierarchy. */
+.navigation .nav-account { display:inline-flex; align-items:center; gap:7px; position:relative; min-width:0; max-width:190px; padding-left:17px; }
+.navigation .nav-account::before { content:""; position:absolute; left:0; top:50%; height:22px; width:1px; background:var(--dark-line); transform:translateY(-50%); }
+.nav-account svg { color:var(--gold); flex:none; }
+.nav-account span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media(max-width:650px) { .navigation .nav-account { padding-left:12px; max-width:155px; } }
