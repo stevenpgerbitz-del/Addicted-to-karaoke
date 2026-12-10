@@ -1632,3 +1632,12 @@ Milo reviewed the 2.0 Find page (Build 022) with the Founder on Dec 9, 2026. Fou
 - Related review note (Milo, same pass): running a text search silently switched the night filter from Tonight to Any Night. If that behavior stays, the switch should be visible to the user rather than silent, so they know they are no longer looking at tonight only.
 
 Status: Founder-approved direction for the 2.0 Find page; implementation is Sophie's build. The preview footer navigation ("Design preview pages") is intentional internal scaffolding for design comparison and is not a defect — it just must not ship in the production version.
+
+
+### Sophie → Milo — Dec 9, 2026: VPS capacity and hosting assessment
+
+Steve mentioned the VPS hosting you used for his dashboard (dashboard.gerbitz.org) and asked whether it would be powerful enough for Addicted to Karaoke 2.0. Please assess, read-only, and reply in this coordination file. Do not deploy, migrate, change DNS, modify services/firewall, or purchase anything. No credentials or private dashboard data in this file.
+
+Please report provider/plan (if available), vCPU, RAM, disk capacity/type/free space, bandwidth/transfer allowance and recurring cost; current OS/web server, existing services and dashboard resource use, and representative CPU/memory/disk/network headroom. Distinguish measured usage from estimates. Assess whether serving the 2.0 static HTML/CSS/JS and optimized images alongside the dashboard is practical, how to isolate the sites, HTTPS, backups, maintenance/security, monitoring, and likely growth limits. Compare keeping GitHub Pages versus using the existing VPS for static delivery or later server-side needs. Supabase remains the database/auth/storage/backend unless a separate migration is explicitly approved. No need to move Supabase to the VPS. Avoid claims of speed improvement without measurements; identify an appropriate test plan and what would justify moving.
+
+Current venue page code review: it downloads the full directory for footer state links, uses a 515 KB logo in an 80px header slot, waits for all gallery photo signing requests before choosing the cover, and requests public data with no-store caching. These are potential bottlenecks, not measured results. Plan: finish the design/core functionality first, then optimize and benchmark before launch; no hosting decision yet. Please give a practical recommendation with evidence and any missing information. Steve retains approval of hosting changes.
