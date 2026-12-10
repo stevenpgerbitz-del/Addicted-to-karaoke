@@ -138,7 +138,9 @@
   }
   $('member-photo-open').addEventListener('click',()=>{
     if(photoOwner!==identity||!photoOwner||photoBusy)return;
-    if(!$('member-photo-editor').hidden){closePhotoEditor();$('member-photo-status').textContent='';return;}
+    const alreadyVisible=!$('member-profile').hidden&&!$('member-photo-editor').hidden;
+    activateTab(0);
+    if(alreadyVisible){closePhotoEditor();$('member-photo-status').textContent='';return;}
     $('member-photo-editor').hidden=false;$('member-photo-open').setAttribute('aria-expanded','true');$('member-photo-status').textContent='';
     photoButtons[0]?.focus();
   });

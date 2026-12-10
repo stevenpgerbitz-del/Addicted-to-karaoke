@@ -85,7 +85,11 @@
 @media(max-width:460px){.member-favorite-link{gap:8px;min-height:60px}.member-favorite-link img{width:60px;height:60px}.member-favorites.is-list .member-favorite-link img{width:48px;height:48px}.member-favorite-toggle button{padding:8px 10px}}
 
 /* Inline photo editing, consistent with the member profile tab. */
-.member-photo-open{margin-top:18px}
+.member-welcome > .member-portrait{position:relative}
+.member-photo-open{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #98724e;border-radius:50%;background:#fff8e6;color:#30201e;box-shadow:0 2px 6px #140d0e50;cursor:pointer}
+.member-photo-open:hover,.member-photo-open[aria-expanded="true"]{background:#eadcc4}
+.member-photo-open:focus-visible{outline:3px solid #85232a;outline-offset:2px}
+.member-photo-open:disabled{opacity:.6;cursor:wait}
 .member-photo-editor{margin-top:18px;padding-top:18px;border-top:1px solid #a18b69}
 .member-photo-editor h3{margin-bottom:12px}
 .member-photo-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}

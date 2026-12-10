@@ -3,7 +3,7 @@
   <div id="member-error" hidden><p id="member-error-message" role="status"></p><a href="signin.html">Sign in</a></div>
   <div id="member-content" hidden>
     <header class="member-welcome">
-      <div class="member-portrait"><img id="member-avatar" alt="" width="320" height="320" hidden></div>
+      <div class="member-portrait"><img id="member-avatar" alt="" width="320" height="320" hidden><button type="button" class="member-photo-open" id="member-photo-open" aria-label="Change profile picture" title="Change profile picture" aria-controls="member-photo-editor" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
       <div><h1 id="member-title">My Account</h1><p id="member-number" hidden></p><div class="member-badges" id="member-badges" hidden></div></div>
     </header>
     <div class="profile-navigation venue-tabs member-tabs" role="tablist" aria-label="Member sections"><button type="button" role="tab" id="member-tab-profile" aria-controls="member-profile" aria-selected="true" tabindex="0">My Profile</button><button type="button" role="tab" id="member-tab-venues" aria-controls="member-venues" aria-selected="false" tabindex="-1">Favorite Venues</button><button type="button" role="tab" id="member-tab-hosts" aria-controls="member-hosts" aria-selected="false" tabindex="-1">Favorite Hosts</button></div>
@@ -12,7 +12,7 @@
       <h2 id="member-profile-title">My Profile</h2>
       <dl class="member-profile-details"><div><dt>Display name</dt><dd id="member-name"></dd></div><div><dt>Email</dt><dd id="member-email"></dd></div><div><dt>Karaoke interests</dt><dd id="member-interests">Loading…</dd></div></dl>
       <p class="member-note" id="member-profile-note" role="status"></p>
-      <button type="button" class="button member-photo-open" id="member-photo-open" aria-controls="member-photo-editor" aria-expanded="false" hidden>Change Profile Picture</button>
+      
       <section id="member-photo-editor" class="member-photo-editor" aria-labelledby="member-photo-title" hidden>
         <h3 id="member-photo-title">Change Profile Picture</h3>
         <div class="member-photo-choices" role="group" aria-label="Default pictures">
