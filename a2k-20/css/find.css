@@ -1,0 +1,12 @@
+/* Compact Find controls; no changes to the homepage. */
+.search-form { grid-template-columns:minmax(0, 480px) auto auto; justify-content:start; gap:10px; }
+.search-form .search-field { grid-column:auto; }
+.search-form .nearby-controls { padding-top:0; }
+#nearby-distance[hidden], #nearby-status[hidden] { display:none; }
+.search-terms { grid-column:1 / -1; font-size:.875rem; color:var(--paper-muted); }
+.search-terms summary { width:fit-content; cursor:pointer; list-style:none; text-decoration:underline; text-underline-offset:3px; padding:5px 0; }
+.search-terms summary::-webkit-details-marker { display:none; }
+.search-terms dl { display:grid; grid-template-columns:minmax(80px,auto) minmax(0,1fr); gap:8px 16px; margin:8px 0; max-width:650px; }
+.search-terms dt { font-weight:700; }
+.search-terms dd { margin:0; }
+@media(max-width:650px){ .search-form { grid-template-columns:minmax(0,1fr) auto; } .search-form .search-field { grid-column:1 / -1; } }

@@ -120,11 +120,11 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 020" in page.locator(".build-info").inner_text()
+            assert "Build 021" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
-        page.locator("#state").select_option("NE")
+        page.locator("#search").fill("Nebraska")
         assert page.locator(".listing").count() == 24
         assert page.get_by_role("button", name="Any night", exact=True).get_attribute("aria-pressed") == "true"
         for width in [320, 390, 768, 1280]:
@@ -175,7 +175,8 @@ try:
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing-distance").count() == 0
         assert page.locator("#nearby-radius").is_disabled()
-        page.get_by_role("button", name="Use my location").click()
+        assert not page.locator("#nearby-distance").is_visible()
+        page.get_by_role("button", name="Near Me").click()
         page.get_by_role("button", name="Turn off Near Me").wait_for()
         assert page.locator("#nearby-radius").input_value() == "25"
         assert page.locator(".listing").count() == 3
@@ -194,7 +195,7 @@ try:
         })""")
         page.reload()
         page.locator(".listing").first.wait_for()
-        page.get_by_role("button", name="Use my location").click()
+        page.get_by_role("button", name="Near Me").click()
         assert "declined" in page.locator("#nearby-status").inner_text()
         assert page.locator(".listing-distance").count() == 0
         assert page.locator(".listing").count() == 6

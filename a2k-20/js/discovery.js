@@ -3,7 +3,7 @@
 // Both result layouts render the same published venue records.
 const form = document.getElementById('discovery-form');
 const searchInput = document.getElementById('search');
-const stateInput = document.getElementById('state');
+const nearbyDistance = document.getElementById('nearby-distance');
 const nightFilters = document.querySelector('.night-filters');
 const nightButtons = [...nightFilters.querySelectorAll('[data-night-filter]')];
 const status = document.getElementById('result-status');
@@ -60,12 +60,12 @@ function selectedRadius() {
 
 function setNearbyControls(message) {
   nearbyButton.textContent = nearbyPending ? 'Cancel location request' :
-    nearbyPosition ? 'Turn off Near Me' : 'Use my location';
+    nearbyPosition ? 'Turn off Near Me' : 'Near Me';
   nearbyButton.setAttribute('aria-pressed', String(Boolean(nearbyPosition)));
   nearbyRadius.disabled = !nearbyPosition;
-  nearbyStatus.textContent = message || (nearbyPosition
-    ? 'Near Me is on. Distances are approximate straight-line miles. Search and night filters still apply.'
-    : 'Find karaoke near you. Your location stays in this page.');
+  nearbyDistance.hidden = !nearbyPosition;
+  nearbyStatus.textContent = message || '';
+  nearbyStatus.hidden = !message;
 }
 
 function clearNearby(resetRadius = false) {
@@ -175,16 +175,12 @@ function listingCard(venue, sessions, miles = null) {
 
 function filterListings() {
   if (loadState !== 'ready') return;
-  const query = searchInput.value.trim().toLowerCase();
-  const state = stateInput.value;
+  const query = searchInput.value.trim();
   const matches = [];
   for (const venue of venues) {
-    if (state !== 'all' && venue.state !== state) continue;
     const sessions = matchingSessions(venue, selectedNight);
     if (selectedNight !== 'all' && !sessions.length) continue;
-    const searchable = [venue.name, venue.city, venue.state, venue.postal_code, states.get(venue.state),
-      ...matchingSessions(venue, 'all').map(night => night.host)].join(' ').toLowerCase();
-    if (query && !searchable.includes(query)) continue;
+    if (!matchesKaraokeSearch(venue, query, matchingSessions(venue, 'all').map(night => night.host))) continue;
     const miles = nearbyPosition ? distanceMiles(nearbyPosition, venue) : null;
     if (nearbyPosition && (miles === null || miles > selectedRadius())) continue;
     matches.push({venue, sessions, miles});
@@ -197,7 +193,7 @@ function filterListings() {
     (matches.length > visibleLimit ? ' · Showing ' + visibleLimit : '');
   emptyState.textContent = nearbyPosition
     ? 'No matching venues within ' + selectedRadius() + ' miles. Try a larger distance, a different night or clear other search filters.'
-    : selectedNight === 'tonight' && !query && state === 'all'
+    : selectedNight === 'tonight' && !query
     ? 'No karaoke nights listed for tonight. Try Tomorrow, This weekend or Any night.'
     : 'No matching published venues. Try another search or filter.';
   emptyState.hidden = matches.length !== 0;
@@ -234,9 +230,8 @@ function expandSearch() {
 
 function renderRegion() {
   const state = stateFromUrl();
-  const regional = state !== 'all';
+  const regional = state !== 'all' && normalizeSearch(searchInput.value) === normalizeSearch(states.get(state));
   const dedicated = location.pathname.endsWith('/find.html') || new URLSearchParams(location.search).get('page') === 'find';
-  stateInput.value = state;
   for (const section of homeSections) section.hidden = regional || dedicated;
   title.hidden = regional || dedicated;
   regionTitle.hidden = !regional && !dedicated;
@@ -254,25 +249,29 @@ function renderRegion() {
 
 function selectRegion() {
   const url = new URL(location.href);
-  if (stateInput.value === 'all') url.searchParams.delete('state');
-  else url.searchParams.set('state', stateInput.value);
+  const query = searchInput.value.trim();
+  if (normalizeSearch(query) !== normalizeSearch(states.get(stateFromUrl()))) url.searchParams.delete('state');
+  if (query) url.searchParams.set('q',query); else url.searchParams.delete('q');
   url.hash = 'find';
   if (url.href !== location.href) history.pushState(null, '', url);
   expandSearch();
   renderRegion();
 }
 
-for (const [code, name] of states) stateInput.add(new Option(name, code));
+function restoreQuery() {
+  searchInput.value = new URLSearchParams(location.search).get('q') ?? (states.get(stateFromUrl()) || '');
+}
+restoreQuery();
+renderSearchTerms();
 initView();
 if (new URLSearchParams(location.search).get('night') === 'all') {
   selectedNight = 'all';
   nightExplicit = true;
   visibleLimit = pageSize;
-} else if (stateFromUrl() !== 'all') expandSearch();
+} else if (searchInput.value.trim()) expandSearch();
 renderRegion();
 form.addEventListener('submit', event => { event.preventDefault(); selectRegion(); });
-searchInput.addEventListener('input', () => { expandSearch(); filterListings(); });
-stateInput.addEventListener('change', selectRegion);
+searchInput.addEventListener('input', () => { expandSearch(); renderRegion(); });
 for (const button of nightButtons) button.addEventListener('click', () => setNight(button.dataset.nightFilter));
 nightFilters.hidden = false;
 nearbyControls.hidden = false;
@@ -280,18 +279,20 @@ nearbyButton.addEventListener('click', requestNearby);
 nearbyRadius.addEventListener('change', () => { visibleLimit = pageSize; filterListings(); });
 form.addEventListener('reset', event => {
   event.preventDefault();
-  searchInput.value = '';
+  searchInput.value = states.get(stateFromUrl()) || '';
+  const url = new URL(location.href); url.searchParams.delete('q'); history.replaceState(null,'',url);
   clearNearby(true);
   nightExplicit = false;
-  const browseAll = stateInput.value !== 'all' || new URLSearchParams(location.search).get('night') === 'all';
+  const browseAll = stateFromUrl() !== 'all' || new URLSearchParams(location.search).get('night') === 'all';
   selectedNight = browseAll ? 'all' : 'tonight';
   visibleLimit = browseAll ? pageSize : initialLimit;
   updateNightButtons();
-  filterListings();
+  renderRegion();
 });
 moreButton.addEventListener('click', () => { visibleLimit += pageSize; filterListings(); });
 window.addEventListener('popstate', () => {
-  if (stateFromUrl() !== 'all' || searchInput.value.trim()) expandSearch();
+  restoreQuery();
+  if (searchInput.value.trim()) expandSearch();
   else if (!nightExplicit) { selectedNight = 'tonight'; visibleLimit = initialLimit; }
   renderRegion();
 });
