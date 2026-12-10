@@ -271,6 +271,7 @@
       const matches=rows.filter(v=>v.slug===slug);
       if (matches.length!==1) {get('venue-message').textContent='This venue is not available.';return;}
       const v=matches[0]; renderDetails(v);
+      initVenueFavorites(v);
       await Promise.all([loadShows(v),loadReviews(v),loadPhotos(v)]);
     } catch { get('venue-message').textContent='Venue details temporarily unavailable. Please refresh to try again.'; }
   }

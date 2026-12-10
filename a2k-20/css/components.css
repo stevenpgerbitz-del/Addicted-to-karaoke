@@ -258,3 +258,15 @@
 .hero-karaoke-nights .venue-week-day:not(.has-karaoke) { background:#504340; border-color:#8a7770; color:var(--cream); }
 .hero-karaoke-nights .venue-week-day:focus-visible { outline-color:var(--gold); }
 .hero-karaoke-nights .secondary-text { color:var(--muted); margin-top:8px; }
+
+/* The heart is an outline action, not another red primary button. */
+.hero-favorites { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; border-top:1px solid var(--dark-line); padding-top:16px; margin-top:18px; max-width:430px; }
+.venue-favorite-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px 15px; border:1px solid var(--gold); border-radius:9px; color:var(--cream); background:transparent; font:700 .95rem var(--font-body); cursor:pointer; }
+.venue-favorite-button svg { color:var(--gold); flex:none; }
+.venue-favorite-button[aria-pressed=true] svg path { fill:currentColor; }
+.venue-favorite-button:hover:not(:disabled) { background:#ffffff0a; }
+.venue-favorite-button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.venue-favorite-button:disabled { cursor:wait; opacity:.65; }
+#venue-favorite-count, #venue-favorite-message { color:var(--muted); font-size:.875rem; }
+#venue-favorite-message { width:100%; margin:0; }
+#venue-favorite-message[hidden] { display:none; }

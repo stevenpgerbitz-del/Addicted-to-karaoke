@@ -7,11 +7,12 @@
   <title>Venue profile | Addicted to Karaoke (preview)</title>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
-  <link rel="stylesheet" href="css/components.css?build=026">
+  <link rel="stylesheet" href="css/components.css?build=027">
   <script src="js/pages.js" defer></script>
   <script src="js/public-data.js?build=018" defer></script>
   <script src="js/show-data.js?build=010" defer></script>
-  <script src="js/venue-profile.js?build=025" defer></script>
+  <script src="js/venue-favorites.js?build=027" defer></script>
+  <script src="js/venue-profile.js?build=027" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -43,6 +44,7 @@
             <div class="hero-rating" id="hero-rating" aria-live="polite"><div class="hero-rating-line"><span id="hero-rating-mics" class="hero-rating-mics" aria-hidden="true" hidden></span><strong id="hero-rating-value" hidden></strong><span id="hero-rating-status">Loading ratings…</span><a id="hero-leave-review" class="hero-review-link" title="Open the current site to leave a review" hidden>Leave a review</a></div></div>
             <p class="profile-bio" id="venue-next-show" aria-live="polite">Loading schedule…</p>
             <section class="hero-karaoke-nights" id="venue-karaoke-nights" aria-labelledby="venue-nights-title" aria-busy="true"><h2 id="venue-nights-title" class="hero-week-label">Karaoke Nights</h2><div class="venue-week" id="venue-week" role="group" aria-label="Karaoke nights this week"><button type="button" class="venue-week-day" data-weekday="0" disabled aria-label="Sunday — loading schedule">S</button><button type="button" class="venue-week-day" data-weekday="1" disabled aria-label="Monday — loading schedule">M</button><button type="button" class="venue-week-day" data-weekday="2" disabled aria-label="Tuesday — loading schedule">T</button><button type="button" class="venue-week-day" data-weekday="3" disabled aria-label="Wednesday — loading schedule">W</button><button type="button" class="venue-week-day" data-weekday="4" disabled aria-label="Thursday — loading schedule">TH</button><button type="button" class="venue-week-day" data-weekday="5" disabled aria-label="Friday — loading schedule">F</button><button type="button" class="venue-week-day" data-weekday="6" disabled aria-label="Saturday — loading schedule">SA</button></div><p class="secondary-text" id="venue-week-note" hidden></p></section>
+            <div class="hero-favorites"><button type="button" class="venue-favorite-button" id="venue-favorite" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>Favorite</span></button><span id="venue-favorite-count" aria-live="polite">Loading favorites…</span><p id="venue-favorite-message" role="status" hidden></p></div>
           </div>
         </header>
         <div class="profile-navigation venue-tabs" role="tablist" aria-label="Venue sections"><button type="button" role="tab" id="venue-tab-about" aria-controls="venue-about" aria-selected="true" tabindex="0">About</button><button type="button" role="tab" id="venue-tab-reviews" aria-controls="venue-reviews" aria-selected="false" tabindex="-1">Reviews</button><button type="button" role="tab" id="venue-tab-photos" aria-controls="venue-photos" aria-selected="false" tabindex="-1">Photos</button><button type="button" role="tab" id="venue-tab-schedule" aria-controls="venue-schedule" aria-selected="false" tabindex="-1">Schedule</button></div>
@@ -79,7 +81,7 @@
           <li><a href="management.html" data-page-link="management">Management portal</a></li>
         </ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 026 · <time datetime="2026-12-09">December 9, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 027 · <time datetime="2026-12-09">December 9, 2026</time></p>
     </div>
   </footer>
 </body>

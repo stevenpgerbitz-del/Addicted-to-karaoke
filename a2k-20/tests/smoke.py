@@ -132,7 +132,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 026" in page.locator(".build-info").inner_text()
+            assert "Build 027" in page.locator(".build-info").inner_text()
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 6
@@ -216,9 +216,14 @@ try:
                          website="https://example.com", description="Fixture description", amenities=["Patio"])
         page.route("**/rest/v1/reviews?*", lambda route: route.fulfill(json=[]))
         page.route("**/rest/v1/venue_photos?*", lambda route: route.fulfill(json=[]))
+        page.route("**/rest/v1/rpc/atk_public_venue_favorite_count?*", lambda route: route.fulfill(json=3))
+        page.route("**/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", lambda route: route.fulfill(content_type="application/javascript", body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})};"))
         page.goto(base + "venue.html?slug=fixture-iowa")
         page.locator("#venue-content").wait_for()
         assert page.locator("#venue-name").inner_text() == "Fixture Iowa"
+        page.wait_for_function("document.querySelector('#venue-favorite-count').textContent === 'Favorited by 3 members'")
+        page.wait_for_function("!document.querySelector('#venue-favorite').disabled")
+        assert page.locator("#venue-favorite").get_attribute("aria-pressed") == "false"
         assert "100 Test St" in page.locator("#venue-contact").inner_text()
         assert page.locator('a[href="tel:+15155550100"]').count() == 1
         assert page.locator("#venue-directions").is_visible()
