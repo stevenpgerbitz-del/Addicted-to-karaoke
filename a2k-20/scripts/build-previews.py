@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.html").read_text(encoding="utf-8")
 titles = {"find": "Find Karaoke", "venue": "Venue profile", "host": "Host profile",
-          "management": "Management portal", "signin": "Sign In"}
+          "management": "Management portal", "signin": "Sign In", "member": "My Account"}
 
 start = home.index('    <section data-home-only')
 end = home.index('  </main>', start)
@@ -31,7 +31,7 @@ for route, title in titles.items():
     page = page.replace('<a href="index.html" data-page-link="home" aria-current="page">',
                         '<a href="index.html" data-page-link="home">')
     page = page.replace(f'data-page-link="{route}">', f'data-page-link="{route}" aria-current="page">')
-    if route not in ("find", "venue", "signin"):
+    if route not in ("find", "venue", "signin", "member"):
         page = page.replace('  <main class="container" id="main" tabindex="-1">\n', '  <main class="container" id="main" tabindex="-1">\n    <p class="preview-notice">Development preview · Illustrative profiles and records · No live account or database access</p>\n')
     if route != "find":
         page = re.sub(r'  <script src="js/discovery\.js(?:\?[^"]*)?" defer></script>\n', '', page)
@@ -40,10 +40,13 @@ for route, title in titles.items():
     if route in ("host", "venue"):
         page = page.replace('  <meta name="theme-color"', "  <script>if(location.pathname.startsWith('/a2k-20/')){const b=document.createElement('base');b.href='/a2k-20/';document.head.append(b);}</script>\n  <meta name=\"theme-color\"")
     if route == "host":
-        page = page.replace('  <script src="js/account-nav.js?build=050" defer></script>', '  <script src="js/account-nav.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <script src="js/host-profile.js?build=050" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <script src="js/host-profile.js?build=050" defer></script>')
         page = re.sub(r'    <p class="preview-notice">[^<]*</p>\n', '', page)
+    if route == "member":
+        page = page.replace('<title>My Account | Addicted to Karaoke (preview)</title>', '<title>My Account | Addicted to Karaoke</title>\n  <meta name="robots" content="noindex">')
+        page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=052">\n  <script src="js/member.js?build=052" defer></script>')
     if route == "signin":
-        page = page.replace('  <script src="js/account-nav.js?build=050" defer></script>', '  <script src="js/account-nav.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=034" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=052" defer></script>', '  <script src="js/account-nav.js?build=052" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=052" defer></script>')
     if route == "venue":
         page = page.replace('  <script src="js/show-data.js?build=050" defer></script>',
                             '  <script src="js/show-data.js?build=050" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=051" defer></script>')

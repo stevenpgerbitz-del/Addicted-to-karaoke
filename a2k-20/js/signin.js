@@ -97,7 +97,7 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
    if(leaving)return;password.value='';confirm.value='';
    let target=null;try{target=atkTakeReturn(sessionStorage,Date.now())}catch{}
    if(target){leaving=true;location.replace(target);return;}
-   paint(session,method);status('');
+   leaving=true;location.replace('member.html');
  }
  $('auth-switch').addEventListener('click',()=>renderMode(mode==='login'?'register':'login'));
  $('auth-forgot').addEventListener('click',()=>renderMode('reset'));

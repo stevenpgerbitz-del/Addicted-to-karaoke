@@ -1,11 +1,28 @@
-<section class="preview-page" aria-labelledby="member-title">
-  <header class="dark-panel page-heading"><p class="eyebrow">Member space</p><h1 id="member-title">Welcome back, Mr Steve</h1><p class="profile-subtitle">Your profile, karaoke favorites and community tools — organized in one place.</p><nav class="profile-navigation member-navigation" aria-label="Member sections"><a href="#member-overview">Overview</a><a href="#member-karaoke">My Karaoke</a><a href="#member-profile">My Profile</a><a href="#member-management">Management</a><a href="#member-settings">Account settings</a></nav></header>
-  <div class="dashboard-grid section">
-    <section class="dark-panel" id="member-overview"><h2>Overview</h2><p class="profile-subtitle">Good to see you. Here's what needs your attention.</p><div class="member-task"><strong>Pending venue submission</strong><p>Example venue · Cedar Rapids, IA · Waiting for review</p></div><details class="dashboard-detail"><summary>Review submission status</summary><p>Sample submission is waiting for moderation.</p></details></section>
-    <section class="dark-panel"><h2>Recent activity</h2><ul class="dashboard-items"><li><details><summary>Songs saved <strong>5</strong></summary><p>Example saved-song collection.</p></details></li><li><details><summary>Favorites <strong>2</strong></summary><p>Example favorite songs.</p></details></li><li><details><summary>Reviews <strong>2</strong></summary><p>Example reviews.</p></details></li></ul><a class="dark-link" href="#member-karaoke">Go to My Karaoke <span>›</span></a></section>
-    <section class="dark-panel" id="member-karaoke"><h2>My Karaoke</h2><p class="profile-subtitle">Keep your karaoke life together.</p><ul class="dashboard-items"><li><details><summary>My songs <strong>5</strong></summary><p>Sample saved song collection.</p></details></li><li><details><summary>Favorite songs <strong>2</strong></summary><p>Sample favorites.</p></details></li><li><details><summary>Want to sing <strong>1</strong></summary><p>Sample song shortlist.</p></details></li><li><details><summary>Duets <strong>0</strong></summary><p>No sample duets yet.</p></details></li></ul><a class="dark-link" href="venue.html">Favorite venue: Example Stage &amp; Grill <span>›</span></a></section>
-    <section class="dark-panel" id="member-profile"><h2>My Profile</h2><div class="member-identity"><span class="member-avatar" aria-hidden="true">S</span><div><strong>Mr Steve</strong><p>Singer · Example member</p></div></div><p class="profile-subtitle">Tell the karaoke community about yourself and manage the details people see on your public profile.</p><details class="dashboard-detail"><summary>Profile &amp; story</summary><p>Display name, biography, location and public photo.</p></details><details class="dashboard-detail"><summary>Awards &amp; achievements</summary><p>Sample achievements: Karaoke Scout and Favorite Finder.</p></details></section>
-    <section class="dark-panel" id="member-management"><h2>Management</h2><p class="profile-subtitle">Tools for your active community roles.</p><details class="dashboard-detail"><summary>Venue submissions &amp; review status</summary><p>Sample submission awaiting moderation.</p></details><p class="profile-subtitle">Host and venue staff tools appear only when authorized. This sample has no management privileges.</p></section>
-    <section class="dark-panel" id="member-settings"><h2>Account settings</h2><p class="profile-subtitle">Login, privacy, notifications and account preferences.</p><details class="dashboard-detail"><summary>Privacy &amp; visibility</summary><p>Profile visibility and contact preferences.</p></details><details class="dashboard-detail"><summary>Notifications</summary><p>Preferences will connect to your account later.</p></details></section>
+<section class="paper member-dashboard" aria-labelledby="member-title">
+  <div id="member-loading" role="status">Loading your account…</div>
+  <div id="member-error" hidden><p id="member-error-message" role="status"></p><a href="signin.html">Sign in</a></div>
+  <div id="member-content" hidden>
+    <header class="member-welcome">
+      <img id="member-avatar" src="/assets/a2k-avatar-microphone-theatrical.png" alt="" width="84" height="84">
+      <div><h1 id="member-title">My Account</h1><p id="member-number" hidden></p><div class="member-badges" id="member-badges" hidden></div></div>
+    </header>
+    <nav class="member-tiles" aria-label="Your account">
+      <a href="#member-profile"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><strong>My Profile</strong></a>
+      <a href="#member-venues"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><strong>Favorite Venues</strong></a>
+      <a href="#member-hosts"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg><strong>Favorite Hosts</strong></a>
+      <a href="find.html"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><strong>Find Karaoke</strong></a>
+      <a id="member-host-link" href="host.html" hidden><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg><strong>My Host Profile</strong></a>
+    </nav>
+    <section id="member-profile" class="member-section" aria-labelledby="member-profile-title">
+      <h2 id="member-profile-title">My Profile</h2>
+      <dl class="member-profile-details"><div><dt>Display name</dt><dd id="member-name"></dd></div><div><dt>Email</dt><dd id="member-email"></dd></div><div><dt>Karaoke interests</dt><dd id="member-interests">Loading…</dd></div></dl>
+      <p class="member-note" id="member-profile-note" role="status"></p>
+    </section>
+    <div class="member-favorites-grid">
+      <section id="member-venues" class="member-section" aria-labelledby="member-venues-title"><h2 id="member-venues-title">Favorite Venues</h2><p id="member-venues-note" class="member-note" role="status">Loading…</p><ul id="member-venues-list" class="member-favorites"></ul><a href="find.html">Find Karaoke</a></section>
+      <section id="member-hosts" class="member-section" aria-labelledby="member-hosts-title"><h2 id="member-hosts-title">Favorite Hosts</h2><p id="member-hosts-note" class="member-note" role="status">Loading…</p><ul id="member-hosts-list" class="member-favorites"></ul><a href="host.html">Browse hosts</a></section>
+    </div>
+    <div class="member-account-actions"><button type="button" id="member-signout" class="member-text-button">Sign Out</button><p id="member-signout-note" role="status"></p></div>
   </div>
+  <noscript>Enable JavaScript to view your member dashboard.</noscript>
 </section>

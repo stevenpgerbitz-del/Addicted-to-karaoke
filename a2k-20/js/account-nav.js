@@ -51,6 +51,7 @@ function atkTakeReturn(storage,now){
     link.querySelector('span').textContent=label;
     link.setAttribute('aria-label',signedIn?'My Account — '+label:'Sign In');
     link.title=signedIn?'My Account':'Sign In';
+    link.href=atkPreviewRoot+(signedIn?'member.html':'signin.html');
   }
   link.addEventListener('click',()=>{if(!signedIn&&!location.pathname.endsWith('/signin.html'))atkRememberReturn()});
   atkAccountClient().then(async client=>{
