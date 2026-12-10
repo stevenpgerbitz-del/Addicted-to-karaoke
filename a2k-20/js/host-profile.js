@@ -24,16 +24,47 @@
   }
   function link(label, href, detail) { const a=node('a',undefined,'related-link'); a.href=href; a.append(node('strong',label)); if(detail) a.append(node('span',detail)); return a; }
   function venueLink(v) { return link(v.name,'venue.html?slug='+encodeURIComponent(v.slug),[v.city,v.state].filter(Boolean).join(', ')); }
-  function hostCard(h) {
+  const defaultAvatar='/assets/a2k-avatar-microphone-theatrical.png';
+  function avatarSource(profile, preferences, id) {
+    // Fail closed: only an explicitly public profile and photo preference.
+    if (!uuid(id)||profile?.user_id!==id||profile.profile_visibility!=='public'||
+        preferences?.user_id!==id||preferences.show_photo!==true||
+        profile.avatar_path!==id+'/avatar.jpg') return defaultAvatar;
+    return new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+
+      '?v='+encodeURIComponent(profile.updated_at||'1');
+  }
+  function setAvatar(img, src) {
+    img.addEventListener('error',()=>{if(img.getAttribute('src')!==defaultAvatar)img.src=defaultAvatar;});
+    img.src=src;
+  }
+  async function publicAvatars(ids) {
+    const sources=new Map();
+    // Bound query length; never request private/member-only profile rows.
+    for(let i=0;i<ids.length;i+=100) {
+      const chunk=ids.slice(i,i+100).filter(uuid);
+      if(!chunk.length)continue;
+      const filter='in.('+chunk.join(',')+')';
+      try {
+        const [profiles,prefs]=await Promise.all([
+          read('member_profiles',{select:'user_id,profile_visibility,avatar_path,updated_at',user_id:filter,profile_visibility:'eq.public'},'user_id.asc'),
+          read('member_public_preferences',{select:'user_id,show_photo',user_id:filter},'user_id.asc')
+        ]);
+        const byId=new Map(profiles.map(p=>[p.user_id,p]));
+        const byPref=new Map(prefs.map(p=>[p.user_id,p]));
+        for(const id of chunk)sources.set(id,avatarSource(byId.get(id),byPref.get(id),id));
+      } catch { /* Keep the generic image if privacy settings cannot be read. */ }
+    }
+    return sources;
+  }
+  function hostCard(h, avatars) {
     const card=node('article',undefined,'listing host-card');
     const identity=node('div',undefined,'listing-identity');
     const mark=node('span',undefined,'host-card-mark');
     mark.setAttribute('aria-hidden','true');
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.6');svg.setAttribute('stroke-linecap','round');
-    const path=document.createElementNS(svg.namespaceURI,'path');
-    path.setAttribute('d','M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M8 22h8');
-    svg.append(path);mark.append(svg);
+    const photo=node('img');
+    photo.alt='';photo.loading='lazy';photo.decoding='async';photo.width=60;photo.height=60;
+    setAvatar(photo,avatars.get(h.user_id)||defaultAvatar);
+    mark.append(photo);
     const title=node('div',undefined,'host-card-title');
     title.append(node('h3',h.stage_name),node('p','Karaoke host'));
     identity.append(mark,title);
@@ -60,7 +91,8 @@
     const visible=rows.filter(h=>uuid(h.user_id)&&text(h.stage_name));
     const grid=get('host-directory');
     set('host-message',visible.length?visible.length+' public karaoke '+(visible.length===1?'host':'hosts'):'No public host listings yet.');
-    grid.replaceChildren(...visible.map(hostCard));
+    const avatars=await publicAvatars(visible.map(h=>h.user_id));
+    grid.replaceChildren(...visible.map(h=>hostCard(h,avatars)));
     grid.hidden=visible.length===0;
     if(visible.length)initDirectoryViews();
   }
@@ -118,7 +150,10 @@
     if(!host){set('host-message','This host profile is not available.');return;}
     set('host-name',host.stage_name);document.title=host.stage_name+' | Addicted to Karaoke';
     get('host-status').hidden=true;get('host-content').hidden=false;
-    await Promise.all([bio(id),venues(id),schedule(id),reviews(id)]);
+    await Promise.all([bio(id),venues(id),schedule(id),reviews(id),publicAvatars([id]).then(avatars=>{
+      setAvatar(get('host-cover'),avatars.get(id)||defaultAvatar);
+      set('host-cover-caption',avatars.get(id)&&avatars.get(id)!==defaultAvatar?'Host profile picture':'Default profile picture');
+    })]);
   }
   if(hostId===null) directory().catch(()=>set('host-message','Host directory temporarily unavailable.'));
   else if(!uuid(hostId)) set('host-message','This host profile is not available.');

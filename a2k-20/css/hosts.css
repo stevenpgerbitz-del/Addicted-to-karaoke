@@ -11,3 +11,8 @@
 .host-listings.list .host-card-mark svg { width:22px; height:22px; }
 .host-listings.list .host-card .listing-link { grid-column:2; grid-row:1; max-width:none; margin:0; padding:0; }
 @media(max-width:380px) { .host-listings.list .host-card .listing-link { max-width:86px; } }
+
+/* Reuse the member avatar artwork; no layout changes. */
+.host-card-mark { overflow:hidden; }
+.host-card-mark img { width:100%;height:100%;object-fit:cover;display:block; }
+#host-cover { object-position:center; }
