@@ -10,8 +10,17 @@
   const signedIn=()=>Boolean(session?.access_token&&session?.user&&!session.user.is_anonymous);
   const visibilityFilter=()=>signedIn()?'in.(public,members)':'eq.public';
   function visibleHost(h) { return uuid(h?.user_id)&&text(h.stage_name)&&h.directory_visible===true&&Array.isArray(h.karaoke_interests)&&h.karaoke_interests.includes('kj')&&(h.profile_visibility==='public'||(signedIn()&&h.profile_visibility==='members')); }
-  const hostFields='user_id,stage_name,profile_visibility,directory_visible,karaoke_interests,avatar_path,updated_at';
-  const hostId = new URLSearchParams(location.search).get('id');
+  const hostFields='user_id,stage_name,profile_visibility,directory_visible,karaoke_interests,avatar_path,updated_at,profile_slug';
+  const profileSlug=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9-]{0,249}$/.test(v);
+  function hostRoute(params) {
+    if(params.has('slug'))return profileSlug(params.get('slug'))?{key:'profile_slug',value:params.get('slug')}:false;
+    if(params.has('id'))return uuid(params.get('id'))?{key:'user_id',value:params.get('id')}:false;
+    return null;
+  }
+  function hostHref(h) {
+    return profileSlug(h.profile_slug)?'host.html?slug='+encodeURIComponent(h.profile_slug):'host.html?id='+encodeURIComponent(h.user_id);
+  }
+  const route=hostRoute(new URLSearchParams(location.search));
   const categories = [['host_personality','Host personality'],['rotation_fairness','Rotation fairness'],['sound_quality','Sound quality'],['song_selection','Song selection'],['crowd_engagement','Crowd engagement']];
   const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const rating = v => typeof v === 'number' && Number.isInteger(v) && v >= 1 && v <= 5;
@@ -79,7 +88,7 @@
     title.append(name,node('p','Karaoke host'));
     identity.append(mark,title);
     const action=node('a','View host profile','listing-details listing-link');
-    action.href='host.html?id='+encodeURIComponent(h.user_id);
+    action.href=hostHref(h);
     action.setAttribute('aria-label','View host profile: '+h.stage_name);
     card.append(identity,action);
     return card;
@@ -288,12 +297,15 @@
     });
     void refreshCount();void refreshState();
   }
-  async function profile(id) {
-    const rows=await read('member_profiles',{select:hostFields+',bio',user_id:'eq.'+id,karaoke_interests:'cs.{kj}',directory_visible:'eq.true',profile_visibility:visibilityFilter()},'user_id.asc');
-    const host=rows.find(r=>r.user_id===id&&visibleHost(r));
+  async function profile(target) {
+    const rows=await read('member_profiles',{select:hostFields+',bio',[target.key]:'eq.'+target.value,karaoke_interests:'cs.{kj}',directory_visible:'eq.true',profile_visibility:visibilityFilter()},'user_id.asc');
+    const host=rows.find(r=>r[target.key]===target.value&&visibleHost(r));
     if(!host){set('host-message','This host profile is not available.');return;}
     const details=await memberDetails([host]);
     if(invalidated)return;
+    const id=host.user_id;
+    // Only canonicalize after the viewer is allowed to see the host.
+    try{history.replaceState(null,'',hostHref(host)+location.hash);}catch{}
     set('host-name',host.stage_name);document.title=host.stage_name+' | Addicted to Karaoke';
     get('host-account-verified').hidden=!details.verified.has(id);
     set('host-bio',text(host.bio)||'No biography has been added.');
@@ -326,9 +338,9 @@
       });
     } catch { session=null;client=null; }
     if(invalidated)return;
-    if(hostId===null)await directory();
-    else if(!uuid(hostId))set('host-message','This host profile is not available.');
-    else await profile(hostId);
+    if(route===null)await directory();
+    else if(!route)set('host-message','This host profile is not available.');
+    else await profile(route);
   }
   init().catch(()=>{if(!invalidated)set('host-message','Host information temporarily unavailable. Please refresh to try again.');});
 })();
