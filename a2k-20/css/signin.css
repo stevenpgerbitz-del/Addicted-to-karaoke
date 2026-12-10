@@ -20,3 +20,7 @@
 .auth-bottom { text-align:center; border-top:1px solid var(--dark-line); margin-top:22px; padding-top:16px; font-size:.9rem; }
 .auth-name { font:bold 1.4rem var(--font-heading); text-align:center; }
 .auth-account-actions { display:grid; gap:12px; text-align:center; margin-top:20px; }
+
+/* Neutral account navigation; keep red reserved for the primary auth form action. */
+.auth-browse { display:inline-flex; justify-content:center; align-items:center; min-height:44px; padding:10px 16px; border:1px solid var(--line); border-radius:10px; background:var(--cream); color:var(--ink); font-weight:bold; text-decoration:none; }
+.auth-browse:hover { background:#fff; text-decoration:underline; }

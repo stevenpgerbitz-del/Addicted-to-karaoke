@@ -219,3 +219,6 @@ Founder confirmed native sign-in works and requested removing the unfinished pro
 
 ### Build 032 — Simplify signed-in account action (2026-12-09)
 Founder approved Build 031 except the large red button. Interpreted as the signed-in account screen's full-width Find Karaoke button; replaced with a plain gold text link consistent with Sign Out in generated page and source fragment. Kept primary form submit button and all authentication behavior unchanged. Static markup checks passed; visual confirmation pending. No root/database changes.
+
+### Build 033 — Cream-white account button (2026-12-09)
+Founder clarified Find Karaoke should be a white box instead of red, not a plain link. Applied existing cream/ink palette to this account navigation action only. Sign Out remains a gold text link and authentication submit unchanged. Cache-busted sign-in CSS, updated source fragment and generator. Static markup checks passed; visual approval pending.
