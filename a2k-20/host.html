@@ -11,8 +11,8 @@
   <script src="js/pages.js" defer></script>
   <script src="js/public-data.js?build=018" defer></script>
   <script src="js/account-nav.js?build=031" defer></script>
-  <link rel="stylesheet" href="css/hosts.css?build=040">
-  <script src="js/host-profile.js?build=040" defer></script>
+  <link rel="stylesheet" href="css/hosts.css?build=041">
+  <script src="js/host-profile.js?build=041" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -31,7 +31,6 @@
     </div>
   </header>
   <main class="container" id="main" tabindex="-1">
-    <!-- Build 040 deployment retry, 2026-12-10 -->
     <section class="preview-page" aria-label="Karaoke host profile">
       <section class="paper" id="host-status" aria-live="polite">
         <h1>Karaoke Hosts</h1>
@@ -69,11 +68,10 @@
         <div class="page-columns section venue-profile-columns">
           <div class="panel-stack">
             <section class="paper tab-panel" id="host-about"><h2>About the host</h2><p id="host-bio" class="secondary-text">Loading biography…</p></section>
-            <section class="paper tab-panel" id="host-reviews" hidden><h2>Singer reviews</h2><p id="host-review-note" class="secondary-text" aria-live="polite">Loading reviews…</p><div id="host-review-list"></div></section>
-            <section class="paper tab-panel" id="host-schedule" hidden><h2>Hosting schedule</h2><p class="secondary-text" id="host-schedule-note" aria-live="polite">Loading schedules…</p><div id="host-schedule-list"></div><p class="secondary-text">Schedules may change. Check the venue listing before heading out.</p></section>
+            <section class="paper tab-panel" id="host-reviews" hidden><h2>Reviews</h2><section class="venue-review-summary" id="host-rating-summary" hidden><h3>Rating breakdown</h3><p id="host-rating-note" class="secondary-text" aria-live="polite">Loading ratings…</p><ul id="host-rating-list" class="detail-list"></ul></section><p id="host-review-note" class="secondary-text" aria-live="polite">Loading reviews…</p><div id="host-review-list"></div></section>
+            <section class="paper tab-panel" id="host-schedule" hidden><h2>Hosting Schedule</h2><p class="secondary-text" id="host-schedule-note" aria-live="polite">Loading schedules…</p><div class="host-appearances" id="host-schedule-list"></div><p class="secondary-text" id="host-schedule-disclaimer" hidden>Based on the host’s regular weekly schedule. Check the venue for changes.</p></section>
           </div>
           <aside class="panel-stack">
-            <section class="paper"><h2>Community rating</h2><p id="host-rating-note" class="secondary-text" aria-live="polite">Loading ratings…</p><ul id="host-rating-list" class="detail-list"></ul></section>
             <section class="paper"><h2>Where they host</h2><p id="host-venue-note" class="secondary-text" aria-live="polite">Loading venues…</p><div id="host-venues"></div></section>
           </aside>
         </div>
@@ -99,7 +97,7 @@
           <li><a href="signin.html" data-page-link="signin">Sign In</a></li>
         </ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 040 · <time datetime="2026-12-10">December 10, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 041 · <time datetime="2026-12-10">December 10, 2026</time></p>
     </div>
   </footer>
 </body>

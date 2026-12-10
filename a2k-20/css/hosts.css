@@ -23,3 +23,19 @@
 .host-review-jump { background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer;min-height:44px; }
 #host-hero-rating { color:var(--muted);font-size:.95rem; }
 #host-hosting-nights[hidden] { display:none; }
+
+/* Compact upcoming regular appearances; the entire row is a venue link. */
+.host-appearance { display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none; }
+.host-appearance:last-child { border-bottom:0; }
+.host-appearance:hover .host-appearance-name { text-decoration:underline;text-underline-offset:3px; }
+.host-appearance:focus-visible { outline:2px solid var(--red);outline-offset:3px;border-radius:5px; }
+.host-appearance-date { display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--red);color:white;border-radius:8px;min-height:58px;line-height:1.2;padding:5px; }
+.host-appearance-date span { font-size:.72rem;font-weight:700; }
+.host-appearance-date strong { font-size:1.55rem; }
+.host-appearance-info { display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere; }
+.host-appearance-label { font-size:.85rem;font-weight:700;color:#85232a; }
+.host-appearance-name { font-size:1.05rem;line-height:1.3; }
+.host-appearance-location { font-size:.86rem;color:#665748; }
+.host-appearance-time { font-size:.92rem;font-weight:600; }
+#host-schedule-disclaimer { margin-top:14px;font-size:.85rem; }
+#host-rating-summary[hidden] { display:none; }

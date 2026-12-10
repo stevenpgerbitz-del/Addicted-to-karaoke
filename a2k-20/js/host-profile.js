@@ -116,16 +116,43 @@
       set('host-venue-note',list.length?'Approved venue associations':'No public venue associations listed.');
     } catch { set('host-venue-note','Venue information temporarily unavailable.'); }
   }
+  const compactTime=v=>time(v).replace(/:00(?= [AP]M$)/,'');
+  function weeklyAppearances(list, now) {
+    return list.filter(r=>days.includes(r.day)).map(r=>{
+      const offset=(days.indexOf(r.day)-now.getDay()+7)%7;
+      const date=new Date(now);date.setHours(12,0,0,0);date.setDate(date.getDate()+offset);
+      return {r,offset,date};
+    }).sort((a,b)=>a.offset-b.offset||text(a.r.start_time).localeCompare(text(b.r.start_time))||text(a.r.venue_name).localeCompare(text(b.r.venue_name)));
+  }
+  function appearanceLabel(item) {
+    const {r,offset,date}=item;
+    if(offset===0)return /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(text(r.start_time))&&Number(r.start_time.slice(0,2))>=17?'Tonight':'Today';
+    return offset===1?'Tomorrow':date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  }
+  function appearanceTime(r, separator=' – ') {
+    const start=compactTime(r.start_time),end=compactTime(r.end_time);
+    return start?start+(end?separator+end:''):'Time not listed';
+  }
   function nextRegularShow(list, now) {
-    const today=now.getDay();
-    const sorted=list.map(r=>({r,offset:(days.indexOf(r.day)-today+7)%7})).sort((a,b)=>a.offset-b.offset||text(a.r.start_time).localeCompare(text(b.r.start_time))||text(a.r.venue_name).localeCompare(text(b.r.venue_name)));
-    if(!sorted.length)return 'No upcoming regular hosting nights listed';
-    const {r,offset}=sorted[0];
-    const date=new Date(now);date.setDate(date.getDate()+offset);
-    const label=offset===0?'Today':offset===1?'Tomorrow':date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
-    const compact=v=>time(v).replace(/:00(?= [AP]M$)/,'');
-    const start=compact(r.start_time),end=compact(r.end_time);
-    return label+' · '+(start?start+(end?'–'+end:''):'Time not listed')+' · '+r.venue_name;
+    const item=weeklyAppearances(list,now)[0];
+    if(!item)return 'No upcoming regular hosting nights listed';
+    return appearanceLabel(item)+' · '+appearanceTime(item.r,'–')+' · '+item.r.venue_name;
+  }
+  function appearanceLink(item,v) {
+    const a=node('a',undefined,'host-appearance');
+    a.href='venue.html?slug='+encodeURIComponent(v.slug);
+    const tile=node('span',undefined,'host-appearance-date');
+    tile.setAttribute('aria-hidden','true');
+    tile.append(node('span',item.date.toLocaleDateString('en-US',{weekday:'short'}).toUpperCase()),node('strong',String(item.date.getDate())));
+    const info=node('span',undefined,'host-appearance-info');
+    const label=node('span',appearanceLabel(item),'host-appearance-label');
+    const name=node('strong',v.name,'host-appearance-name');
+    const location=node('span',[v.city,v.state].filter(Boolean).join(', '),'host-appearance-location');
+    const when=node('span',appearanceTime(item.r),'host-appearance-time');
+    info.append(label,name);if(location.textContent)info.append(location);info.append(when);
+    a.append(tile,info);
+    a.setAttribute('aria-label',v.name+', '+item.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+', '+when.textContent);
+    return a;
   }
   function renderHostWeek(list,items,state='ready') {
     const section=get('host-hosting-nights');
@@ -184,15 +211,18 @@
       const seen=new Set();
       const list=rows.filter(r=>map.has(r.venue_id)&&days.includes(r.day)).filter(r=>{const k=JSON.stringify([r.venue_id,r.day,r.start_time,r.end_time]);if(seen.has(k))return false;seen.add(k);return true;}).sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||text(a.start_time).localeCompare(text(b.start_time)));
       const items=new Map();
-      for(const r of list) {
-        r.venue_name=map.get(r.venue_id).name;
-        const section=node('article',undefined,'review');section.tabIndex=-1;
-        const start=time(r.start_time),end=time(r.end_time);
-        section.append(node('h3',r.day),venueLink(map.get(r.venue_id)),node('p',start?(start+(end?' – '+end:'')):'Time not listed','secondary-text')); get('host-schedule-list').append(section);
-        items.set(r,section);
+      for(const r of list)r.venue_name=map.get(r.venue_id).name;
+      const now=new Date(),ordered=weeklyAppearances(list,now);
+      const container=get('host-schedule-list');
+      container.replaceChildren();
+      for(const item of ordered) {
+        const entry=appearanceLink(item,map.get(item.r.venue_id));
+        container.append(entry);items.set(item.r,entry);
       }
-      set('host-schedule-note',list.length?'Regular hosting schedule':'No regular hosting times listed.');
-      renderHostWeek(list,items);
+      get('host-schedule-note').hidden=ordered.length>0;
+      set('host-schedule-note',ordered.length?'':'No regular hosting times listed.');
+      get('host-schedule-disclaimer').hidden=ordered.length===0;
+      renderHostWeek(ordered.map(item=>item.r),items);
     } catch { set('host-schedule-note','Schedule temporarily unavailable.');renderHostWeek([],new Map(),'failed'); }
   }
   async function reviews(id) {
@@ -201,6 +231,7 @@
       const scores=rows.map(r=>mean(categories.map(([k])=>r[k]).filter(rating))).filter(x=>x!==null);
       const avg=mean(scores); const count=rows.length+' approved review'+(rows.length===1?'':'s');
       paintHeroRating(avg);
+      get('host-rating-summary').hidden=avg===null;
       set('host-rating-note',avg===null?'No published ratings yet.':avg.toFixed(1)+' / 5 microphones · '+count);
       set('host-review-note',rows.length?count:'No approved singer reviews yet.');
       for(const [k,label] of categories) {
