@@ -142,7 +142,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 073" in page.locator(".build-info").inner_text()
+            assert "Build 074" in page.locator(".build-info").inner_text()
             assert page.locator(".preview-navigation").count() == 0
             assert page.locator(".state-directory").count() == 1
             if filename == "host.html":

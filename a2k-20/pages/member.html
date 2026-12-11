@@ -72,11 +72,11 @@
         <p id="member-privacy-unavailable" class="member-note" role="status">Loading privacy settings…</p>
         <form id="member-privacy-form" hidden>
           <fieldset class="member-privacy-fields" id="member-privacy-fields">
-            <legend>Who can view my profile?</legend>
-            <label class="member-privacy-option"><input type="radio" name="member-audience" value="public" required><span><strong>Everyone</strong><small>Anyone, including visitors who are not signed in.</small></span></label>
-            <label class="member-privacy-option"><input type="radio" name="member-audience" value="members"><span><strong>Members only</strong><small>Signed-in registered members.</small></span></label>
-            <label class="member-privacy-option"><input type="radio" name="member-audience" value="private"><span><strong>Private</strong><small>Hide your member profile from other visitors.</small></span></label>
-            <label class="member-privacy-option member-directory-option"><input type="checkbox" id="member-directory-visible"><span><strong>Show me in member and host directories</strong><small>Available to your selected audience. Private profiles are not listed.</small></span></label>
+            <legend>Profile visibility</legend>
+            <label class="member-privacy-option"><input type="radio" name="member-audience" value="public" required><span><strong>Everyone</strong><small>Anyone, including guests.</small></span></label>
+            <label class="member-privacy-option"><input type="radio" name="member-audience" value="members"><span><strong>Members only</strong><small>Registered members who are signed in.</small></span></label>
+            <label class="member-privacy-option"><input type="radio" name="member-audience" value="private"><span><strong>Private</strong><small>Hidden from other visitors.</small></span></label>
+            <label class="member-privacy-option member-directory-option"><input type="checkbox" id="member-directory-visible"><span><strong>Show me in member and host directories</strong><small>Private profiles are not listed.</small></span></label>
           </fieldset>
           <p class="member-note">These settings control profile visibility, not previously published reviews or copies of information already shared. Uploaded photos can still be accessed by their direct image URL.</p>
           <div class="member-photo-actions"><button type="submit" class="button member-compact-save" id="member-privacy-save" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Save Changes</button><button type="button" id="member-privacy-cancel" class="member-text-button" disabled>Cancel</button></div>
