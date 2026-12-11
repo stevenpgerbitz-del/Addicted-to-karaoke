@@ -1,51 +1,45 @@
-// Pure SVG layout generator. No network, secrets, or third-party dependencies.
-// Render each returned SVG to PNG before attaching to Facebook.
-const STATES={IA:"Iowa",IL:"Illinois",IN:"Indiana",MI:"Michigan",MN:"Minnesota",NE:"Nebraska",WI:"Wisconsin"};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
-const clean=s=>String(s??"").replace(/[\u0000-\u001f\u007f]/g," ").trim();
-const time=s=>{if(s==="close")return "Close";if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s??""))return "";if(s==="00:00")return "Midnight";if(s==="12:00")return "Noon";const [h,m]=s.split(":").map(Number);return (h%12||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?" AM":" PM");};
-function wrap(s,max=39){const out=[];let line="";for(const word of clean(s).split(/\s+/)){if(!word)continue;if(line&&(line+" "+word).length>max){out.push(line);line="";}if(word.length>max){if(line){out.push(line);line="";}for(let i=0;i<word.length;i+=max)out.push(word.slice(i,i+max));}else line+=(line?" ":"")+word;}if(line)out.push(line);return out;}
-export function renderDailyGraphics({date,mode="lineup",items}){
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(items)||!["lineup","additions"].includes(mode))throw new Error("Invalid graphic input");
- const d=new Date(date+"T12:00:00Z");if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date)throw new Error("Invalid date");
+// Vintage card poster v5. Pure SVG layout; photo is illustrative, never a venue photo.
+export function renderDailyGraphics({date,mode="lineup",items,brand={}}){
+ const states={IA:"Iowa",IL:"Illinois",IN:"Indiana",MI:"Michigan",MN:"Minnesota",NE:"Nebraska",WI:"Wisconsin"};
+ const clean=s=>String(s??"").replace(/[\u0000-\u001f\u007f]/g," ").trim();
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+ const time=s=>{if(s==="close")return "Close";if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s??""))return "";if(s==="00:00")return "Midnight";if(s==="12:00")return "Noon";const [h,m]=s.split(":").map(Number);return (h%12||12)+(m?":"+String(m).padStart(2,"0"):"")+(h<12?" AM":" PM");};
+ const wrap=(s,max)=>{const lines=[];let line="";for(const w of clean(s).split(/\s+/)){if(!w)continue;const pieces=w.match(new RegExp(".{1,"+max+"}","gu"))||[];for(const p of pieces){if(line&&(line+" "+p).length>max){lines.push(line);line="";}line+=(line?" ":"")+p;}}if(line)lines.push(line);return lines;};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Array.isArray(items)||!["lineup","additions"].includes(mode))throw Error("Invalid graphic input");
+ const d=new Date(date+"T12:00:00Z");if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==date)throw Error("Invalid date");
  if(!items.length)return [];
- const all=items.map(x=>{const state=STATES[x.state];if(!state||!clean(x.name)||!clean(x.city))throw new Error("Invalid venue");return {...x,stateName:state,name:clean(x.name),city:clean(x.city)};}).sort((a,b)=>a.state.localeCompare(b.state)||a.city.localeCompare(b.city)||a.name.localeCompare(b.name)||String(a.id??"").localeCompare(String(b.id??"")));
- const venueCount=new Set(all.map(x=>x.venue_id??x.state+"|"+x.city+"|"+x.name)).size, cityCount=new Set(all.map(x=>x.state+"|"+x.city)).size,stateCount=new Set(all.map(x=>x.state)).size;
+ const all=items.map(x=>{if(!states[x.state]||!clean(x.name)||!clean(x.city))throw Error("Invalid venue");return {...x,name:clean(x.name),city:clean(x.city)};}).sort((a,b)=>a.state.localeCompare(b.state)||a.city.localeCompare(b.city)||a.name.localeCompare(b.name)||String(a.id??"").localeCompare(String(b.id??"")));
+ const venues=new Set(all.map(x=>x.venue_id??x.state+"|"+x.city+"|"+x.name)).size,cities=new Set(all.map(x=>x.state+"|"+x.city)).size,regions=new Set(all.map(x=>x.state)).size;
+ const cards=all.map(x=>{
+ const lines=[...wrap(x.city+", "+states[x.state],29).map(s=>[s,24,"#a83532",700]),...wrap(x.name,25).map(s=>[s,29,"#211715",700])];
+ if(x.title)lines.push(...wrap(x.title,31).map(s=>[s,23,"#49372e",500]));
+ if(x.event_date)lines.push(...wrap(x.event_date,31).map(s=>[s,23,"#49372e",500]));
+ const start=time(x.start),end=time(x.end);const hours=start?(end?start+" – "+end:"Starts "+start):"See website";
+ lines.push([hours,25,"#fff0d6",700]);
+ return {lines,height:Math.max(154,16+lines.reduce((n,l)=>n+l[1]+7,0)+13)};
+ });
+ const pages=[];let page=[],used=0;const max=880;
+ for(let i=0;i<cards.length;i+=2){const pair=cards.slice(i,i+2),h=Math.max(...pair.map(c=>c.height));if(h>max)throw Error("Single listing exceeds page");if(used+h>max&&page.length){pages.push(page);page=[];used=0;}page.push({pair,h,y:used});used+=h+12;}
+ if(page.length)pages.push(page);
  const dateLabel=new Intl.DateTimeFormat("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric",timeZone:"UTC"}).format(d);
- const pages=[];let rows=[],y=0,lastState="",lastCity="";
- function flush(){if(rows.length)pages.push(rows);rows=[];y=0;lastState="";lastCity="";}
- function push(kind,lines,height){rows.push({kind,lines,y,height});y+=height;}
- for(const x of all){
-  const names=wrap(x.name,33),event=wrap(x.title??"",44),start=time(x.start),end=time(x.end);
-  const hours=start?(end?start+" – "+end:"Starts "+start):"";
-  const compact=mode==="lineup"&&!event.length&&!x.event_date;
-  const details=[...event,...(x.event_date?[clean(x.event_date)]:[]),...(!compact&&hours?[hours]:[])];
-  const h=compact?names.length*37+12:names.length*43+details.length*35+18;
-  if(h+102>900)throw new Error("Single listing exceeds page capacity");
-  let extra=(x.state!==lastState?64:0)+(x.state!==lastState||x.city!==lastCity?38:0);
-  if(y+extra+h>900)flush();
-  if(x.state!==lastState){push("state",[x.stateName.toUpperCase()],64);lastState=x.state;lastCity="";}
-  if(x.city!==lastCity){push("city",[x.city],38);lastCity=x.city;}
-  push("venue",names.concat(details),h);rows[rows.length-1].nameLines=names.length;rows[rows.length-1].compact=compact;rows[rows.length-1].hours=hours;
- }
- flush();
- const text=(x,y,s,size,fill="#211a16",weight=700,anchor="start",family="sans-serif")=>'<text x="'+x+'" y="'+y+'" font-family="'+family+'" font-size="'+size+'" font-weight="'+weight+'" fill="'+fill+'" text-anchor="'+anchor+'">'+esc(s)+'</text>';
- return pages.map((page,i)=>{
-  let svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><rect width="1080" height="1350" fill="#171311"/><rect x="19" y="19" width="1042" height="1312" rx="22" fill="none" stroke="#bb3b36" stroke-width="3"/>';
-  // Original vector microphone, no external assets.
-  svg+='<g transform="translate(65 46) rotate(-13 54 80)"><rect x="14" y="0" width="90" height="129" rx="43" fill="#d8d1c6" stroke="#f7e8ca" stroke-width="4"/><g stroke="#302823" stroke-width="7" stroke-linecap="round"><path d="M32 24h54M25 40h68M24 56h70M24 72h70M26 88h66M33 104h52"/></g><path d="M59 130v44m-34 0h68" stroke="#d8d1c6" stroke-width="10" stroke-linecap="round" fill="none"/></g>';
-  svg+=text(600,82,"Addicted to",52,"#f6e6c5",700,"middle","serif")+text(600,149,"Karaoke",76,"#f6e6c5",700,"middle","serif");
-  svg+='<rect x="55" y="179" width="970" height="64" rx="9" fill="#9d2528"/>'+text(540,224,mode==="lineup"?"TONIGHT’S KARAOKE LINEUP":"WHAT’S NEW AT ADDICTED TO KARAOKE",mode==="lineup"?40:31,"#fff0d4",800,"middle");
-  svg+=text(540,281,dateLabel,34,"#f6e6c5",700,"middle");
-  const stats=mode==="lineup"?venueCount+" venue"+(venueCount===1?"":"s")+"  •  "+cityCount+" cit"+(cityCount===1?"y":"ies")+"  •  "+stateCount+" state"+(stateCount===1?"":"s"):all.length+" new listing"+(all.length===1?"":"s")+"  •  "+stateCount+" state"+(stateCount===1?"":"s");
-  svg+=text(540,320,stats,29,"#f6e6c5",600,"middle");
-  svg+='<rect x="48" y="342" width="984" height="906" rx="15" fill="#f6e6c5"/>';
-  for(const r of page){const yy=345+r.y;if(r.kind==="state"){svg+='<rect x="62" y="'+(yy+4)+'" width="956" height="54" rx="10" fill="#9d2528"/>'+text(540,yy+44,r.lines[0],38,"#fff0d4",800,"middle","serif");}
-   else if(r.kind==="city"){svg+=text(86,yy+31,r.lines[0],31,"#5c2825",700);}
-   else if(r.compact){r.lines.forEach((line,j)=>{svg+=text(98,yy+32+j*37,(j===0?"• ":"")+line,30,"#211a16",700);});svg+=text(997,yy+32,r.hours||"Time TBA",26,"#63453a",600,"end");}
-   else{r.lines.forEach((line,j)=>{const primary=j<r.nameLines;const offset=primary?j*43:r.nameLines*43+(j-r.nameLines)*35;svg+=text(98,yy+34+offset,(j===0?"• ":"")+line,primary?35:28,primary?"#211a16":"#63453a",primary?700:500);});}
-  }
-  svg+=text(540,1283,"AddictedToKaraoke.com",35,"#f6e6c5",800,"middle")+text(540,1312,pages.length>1?"Page "+(i+1)+" of "+pages.length+"  •  All times local":"All times local  •  Built for singers, powered by KJs.",22,"#f6e6c5",500,"middle")+"</svg>";
-  return svg;
+ const txt=(x,y,s,size,fill="#f7e7c7",weight=700,anchor="start",family="DejaVu Sans")=>`<text x="${x}" y="${y}" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}">${esc(s)}</text>`;
+ const valid=s=>typeof s==="string"&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s);
+ return pages.map((rows,i)=>{
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1350" viewBox="0 0 1080 1350"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#310c0e"/><stop offset=".32" stop-color="#120c0b"/><stop offset="1" stop-color="#240b0c"/></linearGradient><radialGradient id="glow"><stop stop-color="#d05432" stop-opacity=".55"/><stop offset="1" stop-color="#d05432" stop-opacity="0"/></radialGradient><linearGradient id="fade"><stop stop-color="#170a09"/><stop offset="1" stop-color="#170a09" stop-opacity=".15"/></linearGradient><clipPath id="hero"><rect x="20" y="20" width="1040" height="300" rx="26"/></clipPath><clipPath id="logo"><circle cx="175" cy="160" r="130"/></clipPath></defs><rect width="1080" height="1350" fill="url(#bg)"/><g clip-path="url(#hero)"><rect x="20" y="20" width="1040" height="300" fill="#170a09"/><ellipse cx="880" cy="80" rx="400" ry="320" fill="url(#glow)"/>`;
+ if(valid(brand.photo))svg+=`<image x="702" y="20" width="358" height="300" preserveAspectRatio="xMidYMid slice" xlink:href="${brand.photo}"/><rect x="702" y="20" width="358" height="300" fill="#3b0c0b" opacity=".52"/><rect x="620" y="20" width="440" height="300" fill="url(#fade)"/>`;
+ svg+=`<path d="M760 20 L985 320 H685 Z M1010 20 L900 320 H1060 Z" fill="#e4ac69" opacity=".075"/></g><rect x="20" y="20" width="1040" height="300" rx="26" fill="none" stroke="#c68c58" stroke-width="2"/><circle cx="175" cy="160" r="134" fill="#100909" stroke="#e0ba82" stroke-width="3"/>`;
+ if(valid(brand.logo))svg+=`<image x="45" y="30" width="260" height="260" clip-path="url(#logo)" xlink:href="${brand.logo}"/>`;
+ else svg+=txt(175,140,"Addicted to",27,"#f7e7c7",700,"middle","DejaVu Serif")+txt(175,181,"Karaoke",36,"#f7e7c7",700,"middle","DejaVu Serif");
+ svg+=txt(337,72,mode==="lineup"?"TONIGHT'S":"JUST ADDED",37,"#f1c384",700)+txt(337,137,mode==="lineup"?"KARAOKE":"NEW KARAOKE",58,"#fff0d6",700,"start","DejaVu Serif")+txt(337,195,mode==="lineup"?"LINEUP":"LISTINGS",52,"#fff0d6",700,"start","DejaVu Serif")+txt(337,240,dateLabel,27,"#fff0d6",700)+txt(337,278,mode==="lineup"?`${venues} venues  •  ${cities} cities  •  ${regions} states`:`${all.length} new listings  •  ${regions} states`,25,"#f1c384",700);
+ svg+=`<path d="M40 340 H1040" stroke="#c68c58" stroke-width="2"/>`;
+ for(const row of rows)row.pair.forEach((c,j)=>{
+ const x=40+j*510,y=354+row.y,w=490,h=row.h;
+ svg+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="17" fill="#f5e6c9" stroke="#c49b72" stroke-width="2"/><rect x="${x}" y="${y+14}" width="7" height="${h-28}" rx="3.5" fill="#a83532"/>`;
+ let cy=y+16;
+ c.lines.forEach((l,k)=>{const [s,fs,color,weight]=l;if(k===c.lines.length-1){svg+=`<rect x="${x+17}" y="${y+h-45}" width="${w-34}" height="34" rx="8" fill="#9c2929"/>`+txt(x+w/2,y+h-20,s,fs,color,weight,"middle");}else{cy+=fs;svg+=txt(x+24,cy,s,fs,color,weight);cy+=7;}});
+ });
+ svg+=`<path d="M40 1243 H1040" stroke="#c68c58" stroke-width="2"/>`+txt(540,1281,"AddictedToKaraoke.com",35,"#fff0d6",700,"middle")+txt(540,1310,`Page ${i+1} of ${pages.length}  •  All times local`,22,"#f1c384",500,"middle");
+ if(valid(brand.photo))svg+=txt(540,1333,"Illustrative mic photo: Shixart1985 / Nenad Stojković • CC BY 2.0 • cropped/tinted • creativecommons.org/licenses/by/2.0",15,"#e1c7a4",500,"middle");
+ return svg+"</svg>";
  });
 }
