@@ -19,15 +19,33 @@ async function engine(){
  })();
  return await enginePromise;
 }
+let brandPromise:Promise<any>|undefined;
+async function jpegData(url:string){
+ try{
+  const r=await fetch(url,{redirect:"follow",signal:AbortSignal.timeout(6500),headers:{"User-Agent":"AddictedToKaraoke daily poster / addictedtokaraoke.com"}});
+  if(!r.ok)return "";
+  const b=new Uint8Array(await r.arrayBuffer());
+  if(b.length>1500000||b[0]!==255||b[1]!==216)return "";
+  let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  return "data:image/jpeg;base64,"+btoa(s);
+ }catch{return "";}
+}
+export function brandAssets(){
+ if(!brandPromise)brandPromise=Promise.all([
+  jpegData("https://raw.githubusercontent.com/stevenpgerbitz-del/Addicted-to-karaoke/e7ca1e5d2c94fa9b209e9043ab7fda260a048357/a2k-20/assets/logo.jpg"),
+  jpegData("https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/A_microphone_stands_ready_on_a_stand%2C_awaiting_use_during_an_evening_event.jpg/500px-A_microphone_stands_ready_on_a_stand%2C_awaiting_use_during_an_evening_event.jpg")
+ ]).then(([logo,photo])=>({logo,photo}));
+ return brandPromise;
+}
 export async function makeGraphics(job:any,mode:string) {
  if(!Array.isArray(job.items)||job.items.length===0||job.items.length>180)throw new Error("Invalid image batch");
  const actualCount=mode==="lineup"?new Set(job.items.map((x:any)=>x.venue_id)).size:job.items.length;
  if(actualCount!==Number(job.count))throw new Error("Image count mismatch");
- const pages=renderDailyGraphics({date:job.date,mode,items:job.items});
+ const pages=renderDailyGraphics({date:job.date,mode,items:job.items,brand:await brandAssets()});
  if(!pages.length||pages.length>10)throw new Error("Too many photo pages");
  const {Resvg,fonts}=await engine();
  return pages.map((svg:string)=>{
-  const renderer=new Resvg(svg,{fitTo:{mode:"width",value:864},font:{fontBuffers:fonts,loadSystemFonts:false,defaultFontFamily:"DejaVu Sans",sansSerifFamily:"DejaVu Sans",serifFamily:"DejaVu Serif"}});
+  const renderer=new Resvg(svg,{fitTo:{mode:"width",value:1080},font:{fontBuffers:fonts,loadSystemFonts:false,defaultFontFamily:"DejaVu Sans",sansSerifFamily:"DejaVu Sans",serifFamily:"DejaVu Serif"}});
   const image=renderer.render();
   try{
    const data=new Uint8Array(image.asPng());
