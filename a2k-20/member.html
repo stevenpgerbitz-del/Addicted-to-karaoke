@@ -9,11 +9,13 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/components.css?build=046">
-  <link rel="stylesheet" href="css/member.css?build=069">
+  <link rel="stylesheet" href="css/member.css?build=070">
   <script src="js/pages.js?build=050" defer></script>
   <script src="js/public-data.js?build=018" defer></script>
   <script src="js/account-nav.js?build=067" defer></script>
-  <script src="js/member.js?build=069" defer></script>
+  <link rel="stylesheet" href="css/text-editor.css?build=070">
+  <script src="js/text-editor.js?build=070" defer></script>
+  <script src="js/member.js?build=070" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -44,12 +46,18 @@
         <a class="member-own-host" id="member-host-link" href="host.html" hidden>My Host Profile</a>
         <section id="member-profile" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-profile" tabindex="0">
           <div class="member-profile-heading"><h2 id="member-profile-title">My Profile</h2><button type="button" id="member-info-open" class="member-info-open" aria-label="Edit personal information" title="Edit personal information" aria-controls="member-info-editor" aria-expanded="false" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg></button></div>
-          <dl class="member-profile-details" id="member-info-display"><div><dt>Display name</dt><dd id="member-name"></dd></div><div><dt>Email</dt><dd id="member-email"></dd></div><div><dt>Karaoke interests</dt><dd id="member-interests">Loading…</dd></div><div><dt>Member since</dt><dd id="member-since">Not available</dd></div><div class="member-info-wide"><dt>About me</dt><dd id="member-bio">Not set</dd></div></dl>
+          <dl class="member-profile-details" id="member-info-display"><div><dt>Display name</dt><dd id="member-name"></dd></div><div><dt>Email</dt><dd id="member-email"></dd></div><div><dt>Karaoke interests</dt><dd id="member-interests">Loading…</dd></div><div><dt>Member since</dt><dd id="member-since">Not available</dd></div><div class="member-info-wide"><dt>About me</dt><dd id="member-bio" class="atk-formatted-text">Not set</dd></div></dl>
       <form id="member-info-editor" class="member-info-editor" hidden>
         <label for="member-edit-name">Display name</label><input id="member-edit-name" type="text" minlength="3" maxlength="30" required autocomplete="nickname">
-        <label for="member-edit-bio">About me</label><textarea id="member-edit-bio" rows="5" maxlength="500"></textarea>
-        <p class="member-note" id="member-bio-count">0 / 500</p>
-        <div class="member-photo-actions"><button type="submit" id="member-info-save" class="button">Save Changes</button><button type="button" id="member-info-cancel" class="member-text-button">Cancel</button></div>
+        <label for="member-edit-bio">About me</label><div id="member-bio-toolbar" class="atk-text-toolbar" role="group" aria-label="Biography formatting">
+          <button type="button" data-text-command="bold" title="Bold" aria-label="Bold"><strong>B</strong></button>
+          <button type="button" data-text-command="italic" title="Italic" aria-label="Italic"><em>I</em></button>
+          <button type="button" data-text-command="underline" title="Underline" aria-label="Underline"><u>U</u></button>
+          <button type="button" data-text-command="bullet" title="Bulleted list" aria-label="Bulleted list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/><path d="M8 6h13M8 12h13M8 18h13"/></svg></button>
+          <button type="button" data-text-command="number" title="Numbered list" aria-label="Numbered list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 4h1v5M2 9h4M2 14c0-3 5-3 4 0l-4 5h4M9 6h12M9 12h12M9 18h12"/></svg></button>
+        </div><textarea id="member-edit-bio" rows="5" maxlength="1000" aria-describedby="member-bio-count"></textarea>
+        <p class="member-note" id="member-bio-count" role="status">0 / 500</p><div class="atk-text-preview"><p class="atk-text-preview-title">Preview</p><div id="member-bio-preview" class="atk-formatted-text"></div></div>
+        <div class="member-photo-actions"><button type="submit" id="member-info-save" class="button member-compact-save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Save Changes</button><button type="button" id="member-info-cancel" class="member-text-button">Cancel</button></div>
       </form><p id="member-info-status" class="member-note" role="status"></p>
           <p class="member-note" id="member-profile-note" role="status"></p>
       
@@ -93,7 +101,7 @@
       <nav class="state-directory" id="state-directory" aria-label="Karaoke listings by state" tabindex="-1">
         <ul class="state-links" id="state-links"></ul>
       </nav>
-      <p class="build-info">Version 2.0.0-alpha · Build 069 · <time datetime="2026-12-10">December 10, 2026</time></p>
+      <p class="build-info">Version 2.0.0-alpha · Build 070 · <time datetime="2026-12-10">December 10, 2026</time></p>
     </div>
   </footer>
 </body>

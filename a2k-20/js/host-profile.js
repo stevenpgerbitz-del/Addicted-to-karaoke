@@ -311,7 +311,7 @@
     atkCanonicalProfile(hostHref(host));
     set('host-name',host.stage_name);document.title=host.stage_name+' | Addicted to Karaoke';
     get('host-account-verified').hidden=!details.verified.has(id);
-    set('host-bio',text(host.bio)||'No biography has been added.');
+    atkTextEditor.render(get('host-bio'),host.bio,'No biography has been added.');
     const avatar=details.avatars.get(id)||defaultAvatar;
     setAvatar(get('host-cover'),avatar);
     get('host-status').hidden=true;get('host-content').hidden=false;

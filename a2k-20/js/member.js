@@ -174,32 +174,32 @@
   });
   // Only edit personal fields; preserve interests, public visibility, slug and roles.
   let infoProfile=null,infoBusy=false;
+  const bioEditor=atkTextEditor.attach({input:$('member-edit-bio'),toolbar:$('member-bio-toolbar'),preview:$('member-bio-preview'),count:$('member-bio-count'),limit:500});
   function infoControls(){
     $('member-info-open').hidden=!infoProfile||infoProfile.user_id!==identity;
     for(const id of ['member-info-open','member-edit-name','member-edit-bio','member-info-save','member-info-cancel'])$(id).disabled=infoBusy;
+    bioEditor.setDisabled(infoBusy);
   }
   function closeInfoEditor(){
     $('member-info-editor').hidden=true;$('member-info-display').hidden=false;
     $('member-info-open').setAttribute('aria-expanded','false');
-    $('member-edit-name').value='';$('member-edit-bio').value='';$('member-bio-count').textContent='0 / 500';
+    $('member-edit-name').value='';$('member-edit-bio').value='';bioEditor.refresh();
   }
   function resetInfoEditor(){infoProfile=null;infoBusy=false;closeInfoEditor();$('member-info-status').textContent='';infoControls();}
   function paintInfo(p){
     infoProfile=p;
     $('member-name').textContent=p.stage_name;
     $('member-title').textContent='Welcome back, '+p.stage_name+'!';
-    $('member-bio').textContent=clean(p.bio)||'Not set';
+    atkTextEditor.render($('member-bio'),p.bio,'Not set');
     const date=new Date(p.created_at);
     $('member-since').textContent=p.created_at&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(date):'Not available';
     infoControls();
   }
   function validPersonal(name,bio){return [...name].length>=3&&[...name].length<=30&&[...bio].length<=500;}
-  function countBio(){$('member-bio-count').textContent=$('member-edit-bio').value.length+' / 500';}
-  $('member-edit-bio').addEventListener('input',countBio);
   $('member-info-open').addEventListener('click',()=>{
     if(!infoProfile||infoProfile.user_id!==identity||infoBusy||leaving)return;
     if(!$('member-info-editor').hidden){closeInfoEditor();$('member-info-status').textContent='';return;}
-    $('member-edit-name').value=infoProfile.stage_name||'';$('member-edit-bio').value=infoProfile.bio||'';countBio();
+    $('member-edit-name').value=infoProfile.stage_name||'';$('member-edit-bio').value=infoProfile.bio||'';bioEditor.refresh();
     $('member-info-editor').hidden=false;$('member-info-display').hidden=true;
     $('member-info-open').setAttribute('aria-expanded','true');$('member-info-status').textContent='';$('member-edit-name').focus();
   });

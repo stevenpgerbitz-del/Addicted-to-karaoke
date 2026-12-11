@@ -128,3 +128,6 @@
 .member-info-editor input,.member-info-editor textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fffdf7;border:1px solid #a18b69;border-radius:8px;padding:10px 12px}
 .member-info-editor textarea{resize:vertical}
 .member-info-editor button:disabled{opacity:.6;cursor:wait}
+
+/* Compact primary action without sacrificing the mobile touch target. */
+.member-info-editor .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;min-width:0;padding:8px 12px;font-size:.9rem;gap:6px}

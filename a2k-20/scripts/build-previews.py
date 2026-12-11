@@ -37,11 +37,11 @@ for route, title in titles.items():
     if route in ("host", "venue"):
         page = page.replace('  <meta name="theme-color"', "  <script>if(location.pathname.startsWith('/a2k-20/')){const b=document.createElement('base');b.href='/a2k-20/';document.head.append(b);}</script>\n  <meta name=\"theme-color\"")
     if route == "host":
-        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <script src="js/host-profile.js?build=067" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <link rel="stylesheet" href="css/text-editor.css?build=070">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/host-profile.js?build=070" defer></script>')
         page = re.sub(r'    <p class="preview-notice">[^<]*</p>\n', '', page)
     if route == "member":
         page = page.replace('<title>My Account | Addicted to Karaoke (preview)</title>', '<title>My Account | Addicted to Karaoke</title>\n  <meta name="robots" content="noindex">')
-        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=069">\n  <script src="js/member.js?build=069" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=070">\n  <link rel="stylesheet" href="css/text-editor.css?build=070">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/member.js?build=070" defer></script>')
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=052" defer></script>')
     if route == "venue":
