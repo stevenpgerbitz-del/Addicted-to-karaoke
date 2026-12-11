@@ -357,3 +357,12 @@ Founder supplied public tracking endpoint https://addictedtokaraoke.goatcounter.
 
 ### Build 076 — Full-page discovery result limit (2026-12-11)
 Founder approved 24 initial results instead of six on the dedicated Find Karaoke page. Initial limit now derives from existing 24-result page size; clear/reset and default Tonight use 24, Show more adds 24, existing filters and Cards/List behavior unchanged. Fewer matching venues still show only actual matches; no new backend pagination or database changes. Rationale: dedicated page has room for more venues, bounded rendering avoids an unbounded initial card grid. Updated cache version and eight smoke-test expectations, plus Show more visibility/exhaustion assertions. 18 isolated source checks and JS syntax passed; Playwright suite updated but not executed, real preview approval pending. Drive master sync outstanding.
+
+### Founder acceptance checkpoint — Build 076 (2026-12-11)
+Steve submitted 21/21 PASS via the interactive test checklist at 13:01 CST. User-reported live results (not independently reproduced):
+- Discovery (5/5): initial up to 24, Show More, Search/Clear, Cards/List, Near Me.
+- Member profile (4/4): photo replacement/save, display name and About Me save, formatted biography survives reload, venue/host favorites display.
+- Settings (6/6): category navigation, All Settings return, layout persists across sign-out/in, compact privacy visual approved, privacy save/reload, cancel discards draft.
+- Privacy (4/4): members-only profile hidden from signed-out visitors, private profile hidden from another member, directory opt-out removes host from directory, original preferences restored.
+- Analytics (2/2): GoatCounter receives visits under /a2k-20/ categories.
+Build 076 accepted for tested scope; prior photo upload, layout persistence, text editor, Settings, profile audience/directory controls, analytics receipt and pagination pending items covered by these user tests are now confirmed. Not a comprehensive security audit, device/browser matrix or Playwright execution. Public direct avatar URLs and further field-level/legacy privacy enforcement remain open; do not expose new individual privacy toggles until server-side enforcement is verified. Next recommended step: targeted avatar access audit and secure migration plan, then field visibility and member/company directory. Five Drive masters still require reconciliation. No application or database changes in this checkpoint.
