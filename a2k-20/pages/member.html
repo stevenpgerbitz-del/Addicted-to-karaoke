@@ -46,15 +46,29 @@
       <section id="member-venues" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-venues" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-venues-title">Favorite Venues</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Venues layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-venues-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-venues-list">☰ List</button></div></div><p id="member-venues-layout-status" class="member-note" role="status"></p><p id="member-venues-note" class="member-note" role="status">Loading…</p><ul id="member-venues-list" class="member-favorites"></ul><a href="find.html">Find Karaoke</a></section>
       <section id="member-hosts" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-hosts" tabindex="0" hidden><div class="member-favorite-toolbar"><h2 id="member-hosts-title">Favorite Hosts</h2><div class="view-toggle member-favorite-toggle" role="group" aria-label="Favorite Hosts layout"><button type="button" data-favorite-view="cards" aria-pressed="true" aria-controls="member-hosts-list">▦ Cards</button><button type="button" data-favorite-view="list" aria-pressed="false" aria-controls="member-hosts-list">☰ List</button></div></div><p id="member-hosts-layout-status" class="member-note" role="status"></p><p id="member-hosts-note" class="member-note" role="status">Loading…</p><ul id="member-hosts-list" class="member-favorites"></ul><a href="host.html">Browse hosts</a></section>
     <section id="member-settings" class="member-section member-tab-panel" role="tabpanel" aria-labelledby="member-tab-settings" tabindex="0" hidden>
-      <h2>Settings</h2><h3 class="member-settings-heading">Display Preferences</h3>
+      <h2 id="member-settings-heading" tabindex="-1">Settings</h2>
+      <div id="member-settings-menu" class="member-settings-menu">
+        <button type="button" class="member-settings-card" data-settings-section="display" aria-controls="member-settings-display" aria-expanded="false">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <strong>Display Preferences</strong><span id="member-settings-layout-summary" class="member-settings-summary">Cards / List</span>
+        </button>
+        <button type="button" class="member-settings-card" data-settings-section="privacy" aria-controls="member-settings-privacy" aria-expanded="false">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></svg>
+          <strong>Privacy</strong><span id="member-settings-privacy-summary" class="member-settings-summary">Profile visibility</span>
+        </button>
+      </div>
+      <button type="button" id="member-settings-back" class="member-text-button member-settings-back" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All Settings</button>
+      <section id="member-settings-display" class="member-settings-detail" aria-labelledby="member-settings-display-title" hidden>
+        <h3 id="member-settings-display-title" class="member-settings-heading" tabindex="-1">Display Preferences</h3>
       <p>Choose your preferred layout throughout Addicted to Karaoke.</p>
       <div class="member-layout-choices" role="group" aria-label="Preferred layout">
         <button type="button" data-settings-view="cards" aria-pressed="false"><span class="member-layout-demo is-cards" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>Cards</strong></button>
         <button type="button" data-settings-view="list" aria-pressed="false"><span class="member-layout-demo is-list" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><strong>List</strong></button>
       </div>
       <p id="member-layout-status" class="member-note" role="status"></p>
-      <section class="member-privacy-section" aria-labelledby="member-privacy-title">
-        <h3 id="member-privacy-title" class="member-settings-heading">Privacy</h3>
+      </section>
+      <section id="member-settings-privacy" class="member-privacy-section member-settings-detail" aria-labelledby="member-privacy-title" hidden>
+        <h3 id="member-privacy-title" class="member-settings-heading" tabindex="-1">Privacy</h3>
         <p id="member-privacy-unavailable" class="member-note" role="status">Loading privacy settings…</p>
         <form id="member-privacy-form" hidden>
           <fieldset class="member-privacy-fields" id="member-privacy-fields">

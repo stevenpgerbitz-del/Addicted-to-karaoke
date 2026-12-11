@@ -26,7 +26,27 @@
       if(next>=0){event.preventDefault();activateTab(next,true);}
     });
   });
-  // One browser-local display preference for both favorites tabs.
+  // Settings is navigation, deliberately independent of the Cards/List collection preference.
+  const settingsCards=[...document.querySelectorAll('[data-settings-section]')];
+  let settingsSection='';
+  function showSettingsSection(section='',focus=false){
+    if(!['','display','privacy'].includes(section))return;
+    const previous=settingsSection;settingsSection=section;
+    $('member-settings-menu').hidden=section!=='';
+    $('member-settings-back').hidden=section==='';
+    for(const card of settingsCards){
+      const selected=card.dataset.settingsSection===section;
+      card.setAttribute('aria-expanded',String(selected));
+      $(card.getAttribute('aria-controls')).hidden=!selected;
+    }
+    if(focus){
+      if(section)$(section==='display'?'member-settings-display-title':'member-privacy-title').focus();
+      else (settingsCards.find(card=>card.dataset.settingsSection===previous)||settingsCards[0])?.focus();
+    }
+  }
+  for(const card of settingsCards)card.addEventListener('click',()=>showSettingsSection(card.dataset.settingsSection,true));
+  $('member-settings-back').addEventListener('click',()=>showSettingsSection('',true));
+  // Shared display preference for both favorites tabs.
   function initFavoriteViews(){
     const buttons=[...document.querySelectorAll('[data-favorite-view],[data-settings-view]')];
     const lists=['member-venues-list','member-hosts-list'].map($);
@@ -34,6 +54,7 @@
     function select(view){
       for(const list of lists)list.classList.toggle('is-list',view==='list');
       for(const button of buttons)button.setAttribute('aria-pressed',String(read(button)===view));
+      $('member-settings-layout-summary').textContent=view==='list'?'List':'Cards';
     }
     atkLayout.bind(buttons,read,select,$('member-layout-status'));
     atkLayout.subscribe((view,state)=>{
@@ -236,6 +257,7 @@
     const available=!!privacyProfile&&privacyProfile.user_id===identity;
     const next=privacyValues();
     const dirty=available&&validAudience(next.profile_visibility)&&(next.profile_visibility!==privacyProfile.profile_visibility||next.directory_visible!==privacyProfile.directory_visible);
+    $('member-settings-privacy-summary').textContent=!available?'Profile visibility':privacyBusy?'Saving…':dirty?'Unsaved changes':({public:'Everyone',members:'Members only',private:'Private'}[privacyProfile.profile_visibility]||'Profile visibility');
     $('member-privacy-form').hidden=!available;
     $('member-privacy-unavailable').hidden=available;
     $('member-privacy-fields').disabled=privacyBusy;
@@ -289,7 +311,7 @@
     revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
-    resetPortrait();resetPhotoEditor();resetInfoEditor();resetPrivacy();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
+    resetPortrait();resetPhotoEditor();resetInfoEditor();resetPrivacy();showSettingsSection();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
     $('member-venues-list').replaceChildren();$('member-hosts-list').replaceChildren();
     $('member-venues-note').textContent='Loading…';$('member-hosts-note').textContent='Loading…';
   }

@@ -133,7 +133,7 @@
 .member-info-editor .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;min-width:0;padding:8px 12px;font-size:.9rem;gap:6px}
 
 /* Private account preferences use compact, native controls. */
-.member-privacy-section{margin-top:28px;padding-top:18px;border-top:1px solid #a18b69}
+.member-privacy-section{margin-top:0;padding-top:0;border:0}
 .member-privacy-fields{margin:12px 0;padding:0;border:0;max-width:680px}
 .member-privacy-fields legend{font-weight:bold;margin-bottom:10px}
 .member-privacy-option{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #a18b69;border-radius:10px;background:#fffdf7;margin-bottom:8px;cursor:pointer}
@@ -145,3 +145,17 @@
 .member-privacy-option:has(input:disabled){opacity:.65;cursor:not-allowed}
 #member-privacy-form .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem;gap:6px}
 #member-privacy-form button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Fixed navigation cards, independent of the saved collection view. */
+.member-settings-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.member-settings-menu[hidden],.member-settings-detail[hidden],.member-settings-back[hidden]{display:none!important}
+.member-settings-card{display:grid;align-content:start;justify-items:start;text-align:left;gap:8px;padding:18px;min-height:112px;min-width:0;border:1px solid #a18b69;border-radius:12px;background:#f8eed8;color:var(--ink);box-shadow:0 1px 2px #30201e14;font:inherit;cursor:pointer}
+.member-settings-card svg{color:#85232a}
+.member-settings-card strong{font-size:1.02rem;overflow-wrap:anywhere}
+.member-settings-summary{font-size:.88rem;color:#594b3b;font-weight:normal;overflow-wrap:anywhere}
+.member-settings-card:hover{border-color:#98724e;box-shadow:0 2px 5px #30201e24}
+.member-settings-card:focus-visible,.member-settings-back:focus-visible{outline:2px solid #85232a;outline-offset:3px}
+.member-settings-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:0 0 4px;color:#85232a}
+.member-settings-back svg{width:18px;height:18px}
+.member-settings-detail .member-settings-heading{margin-top:4px}
+@media(max-width:650px){.member-settings-menu{grid-template-columns:minmax(0,1fr)}.member-settings-card{min-height:0;padding:14px}}
