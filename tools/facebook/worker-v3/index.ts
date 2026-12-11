@@ -1,4 +1,4 @@
-import { makeGraphics } from "./png-graphics.ts";
+import { makeGraphics, brandAssets } from "./png-graphics.ts";
 const PAGE="1450202341514527";
 const GRAPH="https://graph.facebook.com/v27.0";
 const project=Deno.env.get("SUPABASE_URL")||"";
@@ -26,7 +26,8 @@ Deno.serve(async(req:Request)=>{
   try{
    const testMode=input.test_mode==="additions"?"additions":"lineup";
    const images=await makeGraphics(input.job,testMode);
-   return reply({ok:true,mode:"graphics_test",pages:images.length,bytes:images.map(x=>x.length),public_post:false});
+   const assets=await brandAssets();
+   return reply({ok:true,mode:"graphics_test",template:"vintage-cards-v5",logo_loaded:!!assets.logo,photo_loaded:!!assets.photo,pages:images.length,bytes:images.map(x=>x.length),public_post:false});
   }catch(e){return reply({ok:false,error:"Graphics rendering failed",detail:String(e).slice(0,180)},422);}
  }
  if(mode==="health")return reply({ok:true,page_id:PAGE,page_name:identity.name,mode:"read-only"});
