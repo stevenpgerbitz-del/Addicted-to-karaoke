@@ -28,7 +28,7 @@ for route, title in titles.items():
     if route in ("find", "venue"):
         page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=050" defer></script>')
     if route == "find":
-        page = page.replace('  <script src="js/show-data.js?build=050" defer></script>', '  <script src="js/show-data.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=067" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=050" defer></script>', '  <script src="js/show-data.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=076" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
     if route not in ("find", "venue", "signin", "member"):

@@ -76,8 +76,8 @@ try:
         assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
-        assert page.locator(".listing").count() == 6
-        assert page.locator(".listing-week:visible").count() == 6
+        assert page.locator(".listing").count() == 24
+        assert page.locator(".listing-week:visible").count() == 24
         assert page.locator(".listing").first.locator(".listing-week .venue-week-day").all_text_contents() == ["S","M","T","W","TH","F","SA"]
         assert page.locator(".listing").first.locator(".listing-week .has-karaoke").count() == 1
         page.set_viewport_size({"width":1280,"height":900})
@@ -85,10 +85,10 @@ try:
         page.locator(".listing h3").nth(1).evaluate("(el) => el.textContent = 'A long venue name that wraps over several lines to exercise row alignment'")
         assert page.locator(".listing").nth(1).locator(".listing-time").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-time').getBoundingClientRect().top) < 1")
         assert page.locator(".listing .listing-details").count() == 0
-        assert page.locator(".listing h3 .listing-venue-link").count() == 6
+        assert page.locator(".listing h3 .listing-venue-link").count() == 24
         page.get_by_role("button",name="List").click()
         assert page.locator(".listing-week:visible").count() == 0
-        assert page.locator(".listing h3 .listing-venue-link").count() == 6
+        assert page.locator(".listing h3 .listing-venue-link").count() == 24
         page.get_by_role("button",name="Cards").click()
 
         assert page.locator(".verified-show").count() == 1
@@ -102,15 +102,17 @@ try:
             "Confirmed by Addicted to Karaoke", "Confirmed by host", "Confirmed by venue", "Confirmed by karaoke company"]
         page.get_by_role("button", name="Close", exact=True).click()
         assert page.get_by_role("button", name="Tonight", exact=True).get_attribute("aria-pressed") == "true"
+        assert page.locator("#more-results").is_visible()
         page.get_by_role("button", name="Show more venues").click()
         assert page.locator(".listing").count() == 30
+        assert not page.locator("#more-results").is_visible()
         page.get_by_role("button", name="Clear").click()
-        assert page.locator(".listing").count() == 6
+        assert page.locator(".listing").count() == 24
         page.locator("#search").fill("Lincoln")
         assert page.locator(".listing").count() == 1
         assert page.locator(".listing h3").inner_text() == "Fixture Nebraska"
         page.get_by_role("button", name="Clear").click()
-        assert page.locator(".listing").count() == 6
+        assert page.locator(".listing").count() == 24
         assert page.locator("#state-links a").all_text_contents() == ["Iowa", "Nebraska"]
         page.get_by_role("button", name="Tonight", exact=True).click()
         assert page.locator(".listing").count() == 24
@@ -142,7 +144,7 @@ try:
             page.locator("#state-links a").first.wait_for()
             assert page.locator("#state-links a").count() == 2
             assert page.locator("h1:visible").count() == 1
-            assert "Build 075" in page.locator(".build-info").inner_text()
+            assert "Build 076" in page.locator(".build-info").inner_text()
             assert page.locator(".preview-navigation").count() == 0
             assert page.locator(".state-directory").count() == 1
             if filename == "host.html":
@@ -155,7 +157,7 @@ try:
                 assert page.locator("#host-content .back-link").count() == 0
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
-        assert page.locator(".listing").count() == 6
+        assert page.locator(".listing").count() == 24
         page.locator("#search").fill("Nebraska")
         assert page.locator(".listing").count() == 24
         assert page.get_by_role("button", name="Any night", exact=True).get_attribute("aria-pressed") == "true"
@@ -230,7 +232,7 @@ try:
         page.get_by_role("button", name="Near Me").click()
         assert "declined" in page.locator("#nearby-status").inner_text()
         assert page.locator(".listing-distance").count() == 0
-        assert page.locator(".listing").count() == 6
+        assert page.locator(".listing").count() == 24
         # Live detail fixture and missing-slug handling, with no real API calls.
         venues[0].update(address_line1="100 Test St", phone="515-555-0100",
                          website="https://example.com", description="Fixture description", amenities=["Patio"])
