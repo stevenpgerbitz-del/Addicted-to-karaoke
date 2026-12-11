@@ -20,6 +20,9 @@ for route, title in titles.items():
         fragment = (root / "pages" / f"{route}.html").read_text(encoding="utf-8").strip()
         body = "    " + fragment.replace("\n", "\n    ") + "\n"
     page = home[:start] + body + home[end:]
+    # Analytics belongs only on public browsing pages, never account workflows.
+    if route not in ("find", "venue", "host"):
+        page = re.sub(r'  <script src="js/analytics\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
     page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
     if route in ("find", "venue"):
