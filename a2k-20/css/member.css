@@ -131,3 +131,17 @@
 
 /* Compact primary action without sacrificing the mobile touch target. */
 .member-info-editor .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;min-width:0;padding:8px 12px;font-size:.9rem;gap:6px}
+
+/* Private account preferences use compact, native controls. */
+.member-privacy-section{margin-top:28px;padding-top:18px;border-top:1px solid #a18b69}
+.member-privacy-fields{margin:12px 0;padding:0;border:0;max-width:680px}
+.member-privacy-fields legend{font-weight:bold;margin-bottom:10px}
+.member-privacy-option{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #a18b69;border-radius:10px;background:#fffdf7;margin-bottom:8px;cursor:pointer}
+.member-privacy-option input{flex:none;width:18px;height:18px;margin:4px 0 0;accent-color:#85232a}
+.member-privacy-option span{display:grid;gap:3px;min-width:0}
+.member-privacy-option small{color:var(--paper-muted);font-size:.85rem}
+.member-privacy-option:has(input:checked){border-color:#85232a;background:#f8eed8}
+.member-directory-option{margin-top:16px}
+.member-privacy-option:has(input:disabled){opacity:.65;cursor:not-allowed}
+#member-privacy-form .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem;gap:6px}
+#member-privacy-form button:disabled{opacity:.5;cursor:not-allowed}

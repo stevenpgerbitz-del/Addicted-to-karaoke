@@ -223,11 +223,73 @@
     }catch{if(active())$('member-info-status').textContent='Could not save your profile. Please try again.';}
     finally{if(active()){infoBusy=false;infoControls();}}
   });
+  // Privacy settings use the existing protected profile row, not user metadata.
+  let privacyProfile=null,privacyBusy=false;
+  const audiences=['public','members','private'];
+  const privacyRadios=[...document.querySelectorAll('input[name="member-audience"]')];
+  const validAudience=v=>audiences.includes(v);
+  function privacyValues(){
+    const audience=privacyRadios.find(r=>r.checked)?.value;
+    return {profile_visibility:audience,directory_visible:audience!=='private'&&$('member-directory-visible').checked};
+  }
+  function privacyControls(){
+    const available=!!privacyProfile&&privacyProfile.user_id===identity;
+    const next=privacyValues();
+    const dirty=available&&validAudience(next.profile_visibility)&&(next.profile_visibility!==privacyProfile.profile_visibility||next.directory_visible!==privacyProfile.directory_visible);
+    $('member-privacy-form').hidden=!available;
+    $('member-privacy-unavailable').hidden=available;
+    $('member-privacy-fields').disabled=privacyBusy;
+    $('member-directory-visible').disabled=privacyBusy||next.profile_visibility==='private';
+    $('member-privacy-save').disabled=!dirty||privacyBusy;
+    $('member-privacy-cancel').disabled=!dirty||privacyBusy;
+  }
+  function paintPrivacy(p){
+    privacyProfile=p;
+    const audience=validAudience(p.profile_visibility)?p.profile_visibility:'private';
+    for(const radio of privacyRadios)radio.checked=radio.value===audience;
+    $('member-directory-visible').checked=audience!=='private'&&p.directory_visible===true;
+    privacyControls();
+  }
+  function resetPrivacy(){
+    privacyProfile=null;privacyBusy=false;
+    for(const radio of privacyRadios)radio.checked=false;
+    $('member-directory-visible').checked=false;
+    $('member-privacy-status').textContent='';
+    $('member-privacy-unavailable').textContent='Loading privacy settings…';
+    privacyControls();
+  }
+  function paintOwnHostLink(p){
+    const link=$('member-host-link');
+    link.hidden=!(p.karaoke_interests?.includes('kj')&&p.directory_visible===true&&['public','members'].includes(p.profile_visibility));
+    if(!link.hidden)link.href=atkValidSlug(p.profile_slug)?atkProfileHref('hosts',p.profile_slug):'host.html?id='+encodeURIComponent(p.user_id);
+  }
+  $('member-privacy-fields').addEventListener('change',()=>{
+    if(privacyValues().profile_visibility==='private')$('member-directory-visible').checked=false;
+    $('member-privacy-status').textContent='';privacyControls();
+  });
+  $('member-privacy-cancel').addEventListener('click',()=>{
+    if(privacyBusy||!privacyProfile)return;paintPrivacy(privacyProfile);$('member-privacy-status').textContent='';
+  });
+  $('member-privacy-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(privacyBusy||!privacyProfile||privacyProfile.user_id!==identity||leaving)return;
+    const next=privacyValues();
+    if(!validAudience(next.profile_visibility))return;
+    const id=identity,ticket=revision,active=()=>id===identity&&ticket===revision&&!leaving;
+    privacyBusy=true;privacyControls();$('member-privacy-status').textContent='Saving privacy settings…';
+    try{
+      const {data,error}=await client.from('member_profiles').update({...next,updated_at:new Date().toISOString()}).eq('user_id',id).select('user_id,profile_visibility,directory_visible,karaoke_interests,profile_slug').single();
+      if(!active())return;
+      if(error||data?.user_id!==id||data.profile_visibility!==next.profile_visibility||data.directory_visible!==next.directory_visible)throw Error('Save not confirmed');
+      paintPrivacy(data);paintOwnHostLink(data);$('member-privacy-status').textContent='Privacy settings saved.';
+    }catch{if(active())$('member-privacy-status').textContent='Could not confirm the privacy update. Please try again.';}
+    finally{if(active()){privacyBusy=false;privacyControls();}}
+  });
   function clear() {
     revision++; $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
-    resetPortrait();resetPhotoEditor();resetInfoEditor();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
+    resetPortrait();resetPhotoEditor();resetInfoEditor();resetPrivacy();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
     $('member-venues-list').replaceChildren();$('member-hosts-list').replaceChildren();
     $('member-venues-note').textContent='Loading…';$('member-hosts-note').textContent='Loading…';
   }
@@ -329,8 +391,8 @@
       const {data:p,error}=await client.from('member_profiles').select('user_id,stage_name,bio,created_at,avatar_path,updated_at,karaoke_interests,profile_slug,profile_visibility,directory_visible').eq('user_id',id).maybeSingle();
       if(error)throw error;
       if(!active())return;
-      if(!p||p.user_id!==id){$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';void showPortrait(fallback,ticket);return;}
-      photoOwner=id;photoControls();
+      if(!p||p.user_id!==id){$('member-privacy-unavailable').textContent='Complete your member profile to edit privacy settings.';$('member-profile-note').textContent='Your member profile is not complete yet.';$('member-interests').textContent='Not set';void showPortrait(fallback,ticket);return;}
+      photoOwner=id;photoControls();paintPrivacy(p);
       const name=clean(p.stage_name)||accountNavLabel({user});
       paintInfo({...p,stage_name:name});
       const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff',venue_owner:'Venue staff'};
@@ -338,11 +400,8 @@
       $('member-interests').textContent=[...new Set(interests)].join(', ')||'Not set';
       const portrait=p.avatar_path===id+'/avatar.jpg'?new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(p.updated_at||'1'):fallback;
       void showPortrait(portrait,ticket);
-      if(p.karaoke_interests?.includes('kj')&&p.directory_visible===true&&['public','members'].includes(p.profile_visibility)){
-        $('member-host-link').href=atkValidSlug(p.profile_slug)?atkProfileHref('hosts',p.profile_slug):'host.html?id='+encodeURIComponent(id);
-        $('member-host-link').hidden=false;
-      }
-    }catch{if(active()){$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';void showPortrait(fallback,ticket);}}
+      paintOwnHostLink(p);
+    }catch{if(active()){$('member-privacy-unavailable').textContent='Privacy settings temporarily unavailable.';$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';void showPortrait(fallback,ticket);}}
   }
   // Match the approved legacy badge artwork; do not infer awards from asset names.
   const badgeArtwork=new Set(['song_1','song_25','song_75','song_100','favorite_1','favorite_5','favorite_10','favorite_25','review_1','review_25','review_75','review_100','venue_1','venue_10','venue_25','venue_100','founder','founding_tester','community_supporter','verified_kj','verified_venue_owner','super_admin','admin','moderator']);
