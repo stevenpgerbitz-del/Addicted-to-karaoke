@@ -5,7 +5,7 @@
 .atk-text-toolbar button:hover{background:#fff8e6;border-color:#a18b69}
 .atk-text-toolbar button:disabled{opacity:.5;cursor:wait}
 .atk-text-toolbar+textarea{border-radius:0 0 8px 8px!important}
-.atk-text-preview{margin-top:12px;padding:12px;border:1px solid #a18b69;border-radius:8px;background:#fffdf7;color:var(--ink)}
+.atk-text-preview{margin:0 0 12px;padding:12px;border:1px solid #a18b69;border-radius:8px;background:#fffdf7;color:var(--ink)}
 .atk-text-preview-title{font-weight:bold;font-size:.85rem;margin-bottom:6px}
 .atk-formatted-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .atk-formatted-text div{min-width:0}
