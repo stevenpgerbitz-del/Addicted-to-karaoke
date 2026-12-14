@@ -336,11 +336,22 @@
   function goGuest(){if(leaving)return;leaving=true;clear();location.replace('signin.html');}
   function error(msg){clear();$('member-loading').hidden=true;$('member-error-message').textContent=msg;$('member-error').hidden=false;}
   const venueFallback='assets/venue-placeholder.webp';
-  function favoriteHostPhoto(row,preference){
-    if(!uuid(row.user_id)||row.directory_visible!==true||!['public','members'].includes(row.profile_visibility)||
-      !row.karaoke_interests?.includes('kj')||preference?.user_id!==row.user_id||preference.show_photo!==true||
-      row.avatar_path!==row.user_id+'/avatar.jpg')return fallback;
-    return new URL('/storage/v1/object/public/member-avatars/'+row.user_id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(row.updated_at||'1');
+  async function favoriteHostPhoto(row, preference, ticket) {
+    if (ticket !== revision || leaving || !uuid(row.user_id) ||
+        row.directory_visible !== true ||
+        !['public', 'members'].includes(row.profile_visibility) ||
+        !row.karaoke_interests?.includes('kj') ||
+        preference?.user_id !== row.user_id || preference.show_photo !== true ||
+        row.avatar_path !== row.user_id + '/avatar.jpg') {
+      return fallback;
+    }
+
+    const url = await avatarResolver.resolve({
+      memberId: row.user_id,
+      avatarPath: row.avatar_path,
+    });
+
+    return ticket === revision && !leaving ? url : null;
   }
   async function signPhoto(path) {
     if (typeof path!=='string'||!path.split('/').every(p=>p&&p!=='.'&&p!=='..')) throw Error('Invalid photo path');
@@ -368,7 +379,17 @@
           const prefs=await readPages(()=>client.from('member_public_preferences').select('user_id,show_photo').in('user_id',ids).order('user_id',{ascending:true}));
           if(ticket!==revision)return result;
           const map=new Map(prefs.filter(x=>ids.includes(x.user_id)).map(x=>[x.user_id,x]));
-          for(const r of chunk)result.set(r.user_id,favoriteHostPhoto(r,map.get(r.user_id)));
+          for (let j = 0; j < chunk.length; j += 8) {
+            if (ticket !== revision || leaving) return result;
+
+            await Promise.all(chunk.slice(j, j + 8).map(async r => {
+              const url = await favoriteHostPhoto(r, map.get(r.user_id), ticket);
+
+              if (ticket === revision && !leaving && url !== null) {
+                result.set(r.user_id, url);
+              }
+            }));
+          }
         }else{
           const photos=await readPublicRows('venue_photos',{select:'id,venue_id,storage_path,sort_order,is_cover,published,moderation_status',venue_id:'in.('+ids.join(',')+')',published:'eq.true',moderation_status:'eq.approved'});
           if(ticket!==revision)return result;
@@ -392,7 +413,7 @@
     const li=document.createElement('li'),a=document.createElement('a'),strong=document.createElement('strong');
     const img=document.createElement('img'),copy=document.createElement('div'),button=document.createElement('button');
     li.className='member-favorite-card'+(kind==='hosts'?' is-host':'');
-    a.href=href;a.className='member-favorite-link';img.alt='';img.width=64;img.height=64;img.loading='lazy';
+    a.href=href;a.className='member-favorite-link';img.alt='';img.width=64;img.height=64;img.loading = kind === 'hosts' ? 'eager' : 'lazy';
     img.addEventListener('error',()=>{if(img.getAttribute('src')!==defaultPhoto)img.src=defaultPhoto;else img.hidden=true;});
     img.src=photo||defaultPhoto;strong.textContent=name;copy.append(strong);
     if(detail){const sub=document.createElement('span');sub.textContent=detail;copy.append(sub);}
