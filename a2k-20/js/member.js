@@ -5,6 +5,7 @@
   const uuid=v=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
   const clean=v=>typeof v==='string'?v.trim():'';
   let client,identity,revision=0,leaving=false;
+  let avatarResolver;
   const member=s=>s?.user&&!s.user.is_anonymous&&uuid(s.user.id)?s.user:null;
   const tabs=[...document.querySelectorAll('.member-tabs [role="tab"]')];
   const panels=tabs.map(tab=>$(tab.getAttribute('aria-controls')));
@@ -68,8 +69,7 @@
     portraitRequest++;
     const img=$('member-avatar');img.hidden=true;img.removeAttribute('src');
   }
-  async function showPortrait(url,ticket){
-    const request=++portraitRequest;
+  async function showPortrait(url,ticket,request=++portraitRequest){
     const active=()=>ticket===revision&&request===portraitRequest&&!leaving;
     const load=src=>new Promise(resolve=>{
       const img=new Image();let timer;
@@ -83,6 +83,23 @@
     if(!active())return;
     if(ready){const img=$('member-avatar');img.src=ready;img.hidden=false;}
   }
+  // Reserve the request before signing so an older image cannot replace a newer save.
+  async function showMemberPortrait(memberId, avatarPath, ticket) {
+    if (ticket !== revision || leaving) {
+      return;
+    }
+
+    const request = ++portraitRequest;
+    const url = await avatarResolver.resolve({ memberId, avatarPath });
+
+    if (url === null || ticket !== revision ||
+        request !== portraitRequest || leaving) {
+      return;
+    }
+
+    await showPortrait(url, ticket, request);
+  }
+
   // Primary photo editor: use the existing owner-scoped avatar object and profile row.
   const photoPresets={mic:fallback,male:'/assets/a2k-avatar-male-theatrical.png',female:'/assets/a2k-avatar-female-theatrical.png'};
   let photoOwner=null,photoSource=null,photoChoice=null,photoRequest=0,photoBusy=false;
@@ -187,9 +204,8 @@
       const {data,error}=await client.from('member_profiles').update({avatar_path:path,updated_at:new Date().toISOString()}).eq('user_id',id).select('user_id,avatar_path,updated_at').single();
       if(!active())return;
       if(error||data?.user_id!==id||data.avatar_path!==path)throw Error('Profile update not confirmed');
-      const url=path?new URL('/storage/v1/object/public/member-avatars/'+path,publicApi).href+'?v='+encodeURIComponent(data.updated_at):fallback;
       closePhotoEditor();$('member-photo-status').textContent='Profile picture updated.';
-      void showPortrait(url,ticket);
+      void showMemberPortrait(id, data.avatar_path, ticket);
     }catch{if(active())$('member-photo-status').textContent=uploaded?'Photo uploaded, but the profile update could not be confirmed. Retry Save Picture.':'Could not save your picture. Please try again.';}
     finally{if(active()){photoBusy=false;photoControls();}}
   });
@@ -308,7 +324,9 @@
     finally{if(active()){privacyBusy=false;privacyControls();}}
   });
   function clear() {
-    revision++; $('member-content').hidden=true; activateTab(0);
+    revision++;
+    avatarResolver?.invalidate();
+    $('member-content').hidden=true; activateTab(0);
     for(const id of ['member-name','member-email','member-number','member-interests','member-title','member-profile-note','member-signout-note'])$(id).textContent='';
     $('member-number').hidden=true;$('member-badges').replaceChildren();$('member-badges').hidden=true;
     resetPortrait();resetPhotoEditor();resetInfoEditor();resetPrivacy();showSettingsSection();$('member-since').textContent='Not available';$('member-bio').textContent='Not set';$('member-host-link').hidden=true;
@@ -420,8 +438,7 @@
       const labels={singer:'Singer',kj:'Karaoke host',venue:'Venue staff',venue_staff:'Venue staff',venue_owner:'Venue staff'};
       const interests=Array.isArray(p.karaoke_interests)?p.karaoke_interests.map(x=>labels[x]).filter(Boolean):[];
       $('member-interests').textContent=[...new Set(interests)].join(', ')||'Not set';
-      const portrait=p.avatar_path===id+'/avatar.jpg'?new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(p.updated_at||'1'):fallback;
-      void showPortrait(portrait,ticket);
+      void showMemberPortrait(id, p.avatar_path, ticket);
       paintOwnHostLink(p);
     }catch{if(active()){$('member-privacy-unavailable').textContent='Privacy settings temporarily unavailable.';$('member-profile-note').textContent='Profile information temporarily unavailable.';$('member-interests').textContent='Unavailable';void showPortrait(fallback,ticket);}}
   }
@@ -510,6 +527,10 @@
   async function start(){
     try{
       client=await atkAccountClient();
+      avatarResolver = A2KAvatar.createAvatarResolver({
+        client,
+        storageOrigin: new URL(publicApi).origin,
+      });
       let initializing=true,latestSession,received=false;
       client.auth.onAuthStateChange((event,session)=>{
         if(initializing){latestSession=session;received=true;return;}

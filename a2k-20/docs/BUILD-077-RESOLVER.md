@@ -29,3 +29,9 @@
 - Updated the downloaded harness invocation to use npx --yes supabase@3.6.0. Founder terminal output confirms all 23 local Storage API checks passed: owner upload before profile creation, other-member overwrite denial, owner replacement, public/members/private access for guest/anonymous reviewer/registered member/owner, hidden and missing preference denial, reset behavior, direct public URL denial, owner signing, unauthenticated signed download, and locally expired URL denial.
 - Combined recorded checks: 7 mocked resolver unit tests + 24 synthetic SQL predicate cases + 23 actual local Storage API checks = 54/54. Local Storage tests were run by founder, not independently reproduced by assistant. This tests fixture policies, not deployed production policy or full frontend integration. Hosted CDN behavior remains unverified. Harness is local-only and not yet committed; cleanup not independently checked.
 - No production storage or application changes. Keep isolated branch; next implement preview consumer integration and legacy compatibility, with regression checks before any production policy change. Build 077 remains open.
+
+## Member portrait integration — 2026-12-14
+
+- Isolated branch only: owner portrait initial load and confirmed upload/reset now request a signed URL via the shared resolver. Existing image preloading and fallback remain. Reserve render sequence before signing; invalidate resolver on account clear, discard stale signing and image results. Load the resolver before member.js in both generated member.html and the source generator; cache-bust both scripts.
+- Favorite-host photos and public host pages deliberately remain separate follow-up changes. The production bucket is still public; this change does not itself enforce privacy. No production deployment, database change, or founder browser acceptance.
+- Existing compressed member.js code retained outside the focused change; formatting-only cleanup remains separate.
