@@ -276,23 +276,11 @@
  function publicAvatar(member,large=false){
    const avatar=elem('span','a2k-d-member-avatar'+(large?' a2k-d-member-avatar-large':''),(member.stage_name||'M').trim().charAt(0).toUpperCase());
    avatar.setAttribute('aria-hidden','true');
-   const path=member._prefs?.show_photo===false?null:member.avatar_path;
-   if(typeof path==='string'&&path&&client()){
-     try{
-       const url=client().storage.from('member-avatars').getPublicUrl(path)?.data?.publicUrl;
-       if(url){
-         const photo=elem('img','a2k-d-member-avatar-image');
-         photo.alt='';photo.loading='lazy';photo.decoding='async';photo.src=url;
-         photo.onerror=()=>{photo.src='assets/a2k-avatar-microphone-theatrical.png';photo.onerror=null};
-         avatar.append(photo);
-       }
-     }catch(error){console.warn('Could not display member photo',error)}
-   }
-   if(!avatar.querySelector('.a2k-d-member-avatar-image')){
-     const fallback=elem('img','a2k-d-member-avatar-image');
-     fallback.alt='';fallback.loading='lazy';fallback.src='assets/a2k-avatar-microphone-theatrical.png';
-     avatar.replaceChildren(fallback);
-   }
+   const photo = elem('img', 'a2k-d-member-avatar-image');
+   photo.alt = '';
+   photo.decoding = 'async';
+   avatar.replaceChildren(photo);
+   window.A2KLegacyAvatar.load(photo, member.user_id, member.avatar_path);
    return avatar;
  }
  function card(member){

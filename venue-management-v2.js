@@ -311,13 +311,14 @@
  }
  function contactAvatar(contact){
   const base=mk('span','mv2-contact-avatar');
-  if(contact.avatar_path){
-   const photo=mk('img','');photo.alt='';
-   const address=authClient.storage.from('member-avatars').getPublicUrl(contact.avatar_path);
-   photo.src=address.data?.publicUrl||'';
-   photo.onerror=()=>{photo.remove();base.textContent=(contact.stage_name||'?').charAt(0).toUpperCase()};
+  if (contact.avatar_path) {
+   const photo = mk('img', '');
+   photo.alt = '';
    base.append(photo);
-  }else base.textContent=(contact.stage_name||'?').charAt(0).toUpperCase();
+   window.A2KLegacyAvatar.load(photo, contact.user_id, contact.avatar_path);
+  } else {
+   base.textContent = (contact.stage_name || '?').charAt(0).toUpperCase();
+  }
   return base;
  }
  function contactButton(c){

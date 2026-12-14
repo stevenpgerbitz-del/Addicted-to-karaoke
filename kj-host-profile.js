@@ -288,14 +288,14 @@ function renderCard(profile,{venueName='',day='',timeRange='',venueId=null,demo=
   box.replaceChildren();
   const row=element('div','a2k-kj-host-profile-heading');
   const avatar=element('div','a2k-kj-host-profile-avatar');
-  if(!demo && profile.avatar_path){
-    try{
-      const img=document.createElement('img');
-      img.alt='KJ profile photo';
-      img.src=authClient.storage.from('member-avatars').getPublicUrl(profile.avatar_path).data.publicUrl;
-      avatar.append(img);
-    }catch(_){avatar.textContent='🎤'}
-  }else avatar.textContent='🎤';
+  if (!demo && profile.avatar_path) {
+    const img = document.createElement('img');
+    img.alt = 'KJ profile photo';
+    avatar.append(img);
+    window.A2KLegacyAvatar.load(img, profile.user_id, profile.avatar_path);
+  } else {
+    avatar.textContent = '🎤';
+  }
   const name=element('div','a2k-kj-host-profile-names');
   name.append(element('strong','',profile.stage_name));
   name.append(element('span','a2k-kj-host-profile-chip','KJ Host'));

@@ -37,14 +37,11 @@
  }
  function avatar(member,large=false){
   const wrapper=make('span','mg2-avatar'+(large?' mg2-avatar-large':''),((member.stage_name||'?').trim()[0]||'?').toUpperCase());
-  if(member.avatar_path&&authClient){
-   const src=authClient.storage.from('member-avatars').getPublicUrl(member.avatar_path).data?.publicUrl;
-   if(src){
-    const img=make('img','');img.alt='';
-    img.loading='lazy';
-    img.addEventListener('load',()=>{wrapper.textContent='';wrapper.append(img)});
-    img.src=src;
-   }
+  if (member.avatar_path) {
+   const img = make('img', '');
+   img.alt = '';
+   wrapper.replaceChildren(img);
+   window.A2KLegacyAvatar.load(img, member.user_id || member.id, member.avatar_path);
   }
   return wrapper;
  }
