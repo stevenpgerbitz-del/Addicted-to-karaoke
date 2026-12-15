@@ -7,10 +7,11 @@ from datetime import date, timedelta
 from playwright.sync_api import sync_playwright
 import os
 
-root = Path(__file__).resolve().parents[1]
+root = Path(__file__).resolve().parents[2]
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
 Thread(target=server.serve_forever, daemon=True).start()
-base = f"http://127.0.0.1:{server.server_port}/"
+origin = f"http://127.0.0.1:{server.server_port}"
+base = origin + "/a2k-20/"
 venues = [
     {"id": "1", "name": "Fixture Iowa", "slug": "fixture-iowa", "city": "Ames", "state": "IA",
      "postal_code": "50010", "karaoke_schedule": [{"day": date.today().strftime("%A"), "start": "20:00", "hostName": "Jamie"}],
@@ -38,7 +39,10 @@ try:
         if os.environ.get("CHROMIUM_PATH"):
             options["executable_path"] = os.environ["CHROMIUM_PATH"]
         browser = p.chromium.launch(**options)
-        page = browser.new_page()
+        page = browser.new_page(service_workers="block")
+        # Unmatched external requests must never reach production.
+        # Explicit fixture routes below take precedence over this fallback.
+        page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/rest/v1/venues?*", lambda route: route.fulfill(json=venues))
@@ -62,7 +66,8 @@ try:
         assert page.locator(".stats a", has_text="States").get_attribute("href") == "#state-directory"
         assert page.locator(".stats a", has_text="Members").get_attribute("href") == "/#members"
         assert page.locator("#reviews-title").count() == 0
-        assert page.locator("a[href='/review/']").is_visible()
+        assert page.locator("#home-review-link").is_visible()
+        assert page.locator("#home-review-link").get_attribute("href") == "/review/?site=preview"
         assert page.locator("a[href='/marketing/']").is_visible()
         page.wait_for_function("document.getElementById('live-member-count').textContent === '10'")
         assert page.locator("#live-venue-count").inner_text() == "31"
@@ -203,7 +208,7 @@ try:
         venues[1].update(latitude=42.10, longitude=-93.0)
         venues[2].update(latitude=42.02, longitude=-93.0)
         venues[3].update(latitude=43.0, longitude=-93.0)
-        page.context.grant_permissions(["geolocation"], origin=base.rstrip("/"))
+        page.context.grant_permissions(["geolocation"], origin=origin)
         page.context.set_geolocation({"latitude": 42.0, "longitude": -93.0, "accuracy": 20})
         page.goto(base + "find.html")
         page.locator(".listing").first.wait_for()
@@ -283,10 +288,10 @@ try:
         assert page.locator("#venue-review-list").inner_text() == "No approved reviews yet."
         page.get_by_text("No ratings yet", exact=True).wait_for()
         assert page.locator("#hero-leave-review").is_visible()
-        assert page.locator("#hero-leave-review").get_attribute("href").endswith("#venue/fixture-iowa")
+        assert page.locator("#hero-leave-review").get_attribute("href") == "/review/?venue=1&site=preview"
         page.get_by_role("tab", name="Reviews", exact=True).click()
         assert page.locator("#tab-leave-review").is_visible()
-        assert page.locator("#tab-leave-review").get_attribute("href").endswith("#venue/fixture-iowa")
+        assert page.locator("#tab-leave-review").get_attribute("href") == "/review/?venue=1&site=preview"
         assert not page.locator("#venue-review-summary").is_visible()
         assert page.locator("aside #venue-ratings").count() == 0
         assert page.get_by_role("heading", name="Details", exact=True).is_visible()
