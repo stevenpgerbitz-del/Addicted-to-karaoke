@@ -86,9 +86,9 @@
         error();
         const progress = $('native-review-progress');
         progress.replaceChildren();
-        progress.hidden = next === 4;
-        const labels = locked ? ['Your visit', 'Your experience', 'Submit review'] :
-            ['Choose venue', 'Your visit', 'Your experience', 'Submit review'];
+        progress.hidden = next === 5;
+        const labels = locked ? ['Your visit', 'The venue', 'Karaoke', 'Finish'] :
+            ['Choose venue', 'Your visit', 'The venue', 'Karaoke', 'Finish'];
         for (const [i, title] of labels.entries()) {
             const item = node('div', title, 'native-review-stage');
             const current = locked ? next - 1 : next;
@@ -101,8 +101,9 @@
         $('native-review-venue').textContent = venue ? label(venue) : '';
         if (next === 0) renderPicker();
         else if (next === 1) renderVisit();
-        else if (next === 2) renderRatings();
-        else if (next === 3) renderConfirmation();
+        else if (next === 2) renderRatings('venue');
+        else if (next === 3) renderRatings('host');
+        else if (next === 4) renderConfirmation();
         $('native-review-body').scrollTop = 0;
         $('native-review-title').focus({preventScroll: true});
     }
@@ -239,11 +240,16 @@
 
     const microphone = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M6 10a6 6 0 0 0 12 0M12 16v6m-4 0h8"/></svg>';
 
-    function renderRatings() {
+    function renderRatings(category) {
         const body = $('native-review-body');
-        body.append(node('h3', 'Rate your experience'),
-            node('p', 'Choose 1–5 microphones or N/A. You can skip questions.', 'secondary-text'));
-        for (const [key, question] of core.questions) {
+        const isVenue = category === 'venue';
+        body.append(node('h3', isVenue ? 'Rate the venue' : 'Rate the karaoke experience'),
+            node('p', '1 = Poor · 5 = Excellent · N/A or skip if not applicable.', 'secondary-text'));
+        const order = isVenue
+            ? ['atmosphere', 'staff_friendliness', 'cleanliness', 'menu_selection', 'food_taste', 'food_price']
+            : ['sound_quality', 'song_selection', 'rotation_fairness', 'host_engagement'];
+        const questions = order.map(key => core.questions.find(item => item[0] === key && item[2] === category));
+        for (const [key, question] of questions) {
             const field = node('fieldset', undefined, 'native-review-rating');
             field.append(node('legend', question));
             const choices = node('div', undefined, 'native-review-rating-options');
@@ -264,6 +270,29 @@
             field.append(choices);
             body.append(field);
         }
+        $('native-review-actions').append(
+            button('Back', () => setStep(isVenue ? 1 : 2), true),
+            button('Continue', () => {
+                // Neither category is mandatory on its own; at least one numeric rating overall.
+                if (!isVenue && !Object.keys(core.validScores(draft.ratings)).length) {
+                    return error('Choose at least one rating across the venue or karaoke questions.');
+                }
+                setStep(isVenue ? 3 : 4);
+            })
+        );
+    }
+
+    function renderConfirmation() {
+        const body = $('native-review-body');
+        body.append(node('h3', 'Ready to submit?'));
+        const summary = node('dl', undefined, 'native-review-summary');
+        for (const [key, value] of [
+            ['Visit date', new Date(draft.date + 'T12:00:00Z').toLocaleDateString('en-US', {timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric'})],
+            ['Host', draft.hostUnknown ? 'Not sure' : draft.host],
+            ['Experience', ({singer: 'I sang', spectator: 'I watched', both: 'Both'})[draft.role] || 'Not specified'],
+            ['Ratings', core.completionSummary(draft.ratings)]
+        ]) summary.append(node('dt', key), node('dd', value));
+        body.append(summary);
         const field = node('div', undefined, 'field');
         const caption = node('label', 'Anything else? (optional)');
         caption.htmlFor = 'native-review-comment';
@@ -275,31 +304,12 @@
         comment.oninput = () => { draft.comment = comment.value; };
         field.append(caption, comment);
         body.append(field);
-        $('native-review-actions').append(button('Back', () => setStep(1), true),
-            button('Continue', () => {
-                try { core.experienceRequest(draft, venue.id); }
-                catch (err) { return error(err.message); }
-                setStep(3);
-            }));
-    }
-
-    function renderConfirmation() {
-        const body = $('native-review-body');
-        body.append(node('h3', 'Ready to submit?'));
-        const summary = node('dl', undefined, 'native-review-summary');
-        for (const [key, value] of [
-            ['Visit date', draft.date],
-            ['Host', draft.hostUnknown ? 'Not sure' : draft.host],
-            ['Experience', ({singer: 'I sang', spectator: 'I watched', both: 'Both'})[draft.role] || 'Not specified'],
-            ['Ratings', core.completionSummary(draft.ratings)]
-        ]) summary.append(node('dt', key), node('dd', value));
-        body.append(summary);
         const identity = node('p', '', 'secondary-text');
         const box = node('div');
         const cancel = button('Cancel verification', () => cancelVerification?.(), true);
         cancel.hidden = true;
         body.append(identity, box, cancel);
-        const back = button('Back', () => setStep(2), true);
+        const back = button('Back', () => setStep(3), true);
         const submit = button('Submit review', () => {
             let request;
             try { request = core.experienceRequest(draft, venue.id); }
@@ -307,13 +317,13 @@
             transport.submit(request, {
                 status: $('native-review-error'),
                 box,
-                controls: [back, submit, $('native-review-close')],
-                isActive: () => dialog.open && step === 3,
+                controls: [back, submit, comment, $('native-review-close')],
+                isActive: () => dialog.open && step === 4,
                 onIdentity: refreshIdentity,
                 setCancel(fn) { cancelVerification = fn; cancel.hidden = !fn; },
                 onReceipt(id) {
                     drafts.delete(venue.id);
-                    setStep(4);
+                    setStep(5);
                     $('native-review-body').append(node('h3', 'Thank you for your review!'),
                         node('p', 'Your review has been received and is awaiting moderation.'),
                         node('p', 'Review reference: ' + id, 'secondary-text'));
