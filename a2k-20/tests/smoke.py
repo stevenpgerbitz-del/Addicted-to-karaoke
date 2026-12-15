@@ -90,7 +90,7 @@ try:
         assert page.locator(".listing").first.locator(".listing-week .has-karaoke").count() == 1
         page.set_viewport_size({"width":1280,"height":900})
         page.get_by_role("button",name="Cards").click()
-        page.locator(".listing h3").nth(1).evaluate("(el) => el.textContent = 'A long venue name that wraps over several lines to exercise row alignment'")
+        page.locator(".listing h3 .listing-venue-link").nth(1).evaluate("(el) => el.textContent = 'A long venue name that wraps over several lines to exercise row alignment'")
         assert page.locator(".listing").nth(1).locator(".listing-time").evaluate("(el) => Math.abs(el.getBoundingClientRect().top - document.querySelector('.listing-time').getBoundingClientRect().top) < 1")
         assert page.locator(".listing .listing-details").count() == 0
         assert page.locator(".listing h3 .listing-venue-link").count() == 24
