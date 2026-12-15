@@ -55,3 +55,9 @@ function experienceRequest(draft,venueId,today=localDate()){
 
 // Count explicit N/A as completed, never as a numeric rating.
 function completionSummary(r){const clean=draftRatings(r),total=Object.keys(clean).length;return total+' of '+questions.length+' questions completed'}
+
+// The native directory dialog imports this file as a module, keeping its names scoped.
+globalThis.atkReviewCore = Object.freeze({
+    questions, localDate, nearest, searchVenues, hostSuggestions,
+    validScores, draftRatings, experienceRequest, completionSummary, ratingSummary
+});

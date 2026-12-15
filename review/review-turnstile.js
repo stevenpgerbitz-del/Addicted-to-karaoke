@@ -46,25 +46,29 @@ function updateReviewIdentity(){
  document.getElementById('review-identity-note').textContent=member?'Signed in · Your review will be linked to your member account. Verified membership is required.':'No account required. Anonymous reviews cannot be edited or claimed later.';
  document.getElementById('review-signin-note').hidden=!!member||!!pilotCode;
 }
-async function verifyReviewPreview(request){
+async function verifyReviewPreview(request, native = null){
  if(reviewVerificationBusy)return;
- const status=document.getElementById('submit-status'),box=document.getElementById('review-turnstile');
- const isPilot=!!pilotCode,member=isPilot?null:getMemberSession();
- updateReviewIdentity();
+ const status=native?.status||document.getElementById('submit-status'),box=native?.box||document.getElementById('review-turnstile');
+ const isPilot=native?false:!!pilotCode,member=isPilot?null:getMemberSession();
+ const refreshIdentity = native ? native.onIdentity : updateReviewIdentity;
+ refreshIdentity();
  let browserId,requestId;
  try{browserId=isPilot||member?null:getGuestId();requestId=isPilot?pilotRequestId(request):guestRequestId(request,member?'member:'+member.user.id:browserId)}catch{status.textContent='Could not prepare your submission. Please try again.';return}
- reviewVerificationBusy=true;const controls=[...document.querySelectorAll('#step-4 button,#reset')];controls.forEach(b=>b.disabled=true);
+ reviewVerificationBusy=true;const controls=native?native.controls:[...document.querySelectorAll('#step-4 button,#reset')];controls.forEach(b=>b.disabled=true);
  let finished=false,sending=false;
- const done=message=>{if(finished)return;finished=true;reviewVerificationBusy=false;controls.forEach(b=>b.disabled=false);status.textContent=message;cancelReviewVerification()};
+ const done=message=>{if(finished)return;finished=true;reviewVerificationBusy=false;controls.forEach(b=>b.disabled=false);status.textContent=message;cancelReviewVerification();native?.setCancel(null)};
+ native?.setCancel(() => { if (!sending) done('Verification canceled. Nothing was submitted.'); });
  status.textContent='Checking that you are human…';
  try{
-  await loadReviewTurnstile();cancelReviewVerification();
-  if(document.getElementById('step-4').hidden){done('Verification canceled. Nothing was submitted.');return}
+  await loadReviewTurnstile();
+  if(finished)return;
+  cancelReviewVerification();
+  if(native?!native.isActive():document.getElementById('step-4').hidden){done('Verification canceled. Nothing was submitted.');return}
   reviewWidgetId=window.turnstile.render(box,{sitekey:reviewTurnstileSiteKey,action:'review_submit',theme:'light',size:'flexible',callback:async token=>{
-   if(finished||sending)return;sending=true;status.textContent='Saving your review…';
+   if(finished||sending)return;sending=true;native?.setCancel(null);status.textContent='Saving your review…';
    try{
     const current=isPilot?null:getMemberSession();
-    if((member?.user.id||null)!==(current?.user.id||null)){done('Your sign-in changed. Check the submission option and try again.');updateReviewIdentity();return}
+    if((member?.user.id||null)!==(current?.user.id||null)){done('Your sign-in changed. Check the submission option and try again.');refreshIdentity();return}
     const endpoint=isPilot?'atk-review-pilot':member?'atk-review-member':'atk-review-guest';
     const headers={'Content-Type':'application/json'};
     if(member)headers.Authorization='Bearer '+current.access_token;
@@ -73,12 +77,22 @@ async function verifyReviewPreview(request){
     const result=await response.json();
     if(response.ok&&result.status==='received'&&guestUuid(result.review_id)){
      if(!isPilot){guestAttempt=null;try{sessionStorage.removeItem(guestAttemptKey)}catch{}}
-     done('Review received.');showPilotReceipt(result.review_id,member?result.display_name:null);return
+     done('Review received.');
+     if (native) native.onReceipt(result.review_id,member?result.display_name:null);
+     else showPilotReceipt(result.review_id,member?result.display_name:null);
+     return
     }
     const message=({pilot_expired_or_used:'This pilot link is expired or already used.',duplicate_or_conflict:'A duplicate or conflicting review was detected.',invalid_review:'Please check the review answers.',verification_failed:'Human verification failed. Try again.',review_limit:'Review submission limit reached. Please try again later.',sign_in_required:'Your session expired. Sign in again on the main site, then return here. Your draft is kept.',member_not_eligible:'Verified membership and a completed profile are required to submit as a member.',member_suspended:'Your review privileges are currently suspended.'})[result.status];
     done(message||'Could not confirm the save. Your draft is kept. Retry with the same answers.');
-    if(result.status==='sign_in_required')document.getElementById('review-signin-note').hidden=false;
+    if(result.status==='sign_in_required'&&!native)document.getElementById('review-signin-note').hidden=false;
    }catch{done('Could not confirm the save. Your draft is kept. Retry with the same answers.')}
   },'error-callback':()=>{if(!sending)done('Verification unavailable. Please try again.')},'expired-callback':()=>{if(!sending)done('Verification expired. Please try again.')}});
  }catch{done('Could not load human verification. Please try again.')}
 }
+
+// Shared transport: same human verification, endpoints, identity checks and request IDs.
+globalThis.atkReviewTransport = Object.freeze({
+    submit: verifyReviewPreview,
+    member: getMemberSession,
+    busy: () => reviewVerificationBusy
+});
