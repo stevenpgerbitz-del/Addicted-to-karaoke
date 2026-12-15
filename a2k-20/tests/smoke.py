@@ -4,8 +4,9 @@ from threading import Thread
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from datetime import date, timedelta
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import os
+import re
 
 root = Path(__file__).resolve().parents[2]
 server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
@@ -43,6 +44,8 @@ try:
         # Unmatched external requests must never reach production.
         # Explicit fixture routes below take precedence over this fallback.
         page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(origin + "/") else route.abort())
+        # Emulate the static host custom 404 for canonical profile URLs.
+        page.route(re.compile(re.escape(origin) + r"/a2k-20/(?:venues|hosts)/[a-z0-9-]+/?(?:\?.*)?$"), lambda route: route.fulfill(status=404, content_type="text/html", body=(root / "404.html").read_text()) if route.request.is_navigation_request() else route.continue_())
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/rest/v1/venues?*", lambda route: route.fulfill(json=venues))
@@ -51,8 +54,8 @@ try:
         page.route("**/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", lambda route: route.fulfill(content_type="application/javascript", body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})};"))
         page.goto(base)
         assert page.locator("#nav-account").inner_text() == "Sign In"
-        assert page.locator("#nav-account").get_attribute("href") == "signin.html"
-        assert page.locator('a[href="member.html"]').count() == 0
+        expect(page.locator("#nav-account")).to_have_attribute("href", "/a2k-20/signin.html")
+        assert page.locator('a[href$="/member.html"], a[href="member.html"]').count() == 0
         page.goto(base + "member.html")
         page.wait_for_url("**/signin.html")
         assert page.locator('a[href="/#signin"]').count() == 0
@@ -139,7 +142,7 @@ try:
         page.locator(".listing").first.wait_for()
         assert page.locator(".listing").count() == 1
         assert page.locator("#region-title").inner_text() == "Karaoke in Iowa"
-        assert page.locator(".listing-venue-link").get_attribute("href").endswith("venue.html?slug=fixture-iowa")
+        assert page.locator(".listing-venue-link").get_attribute("href") == "/a2k-20/venues/fixture-iowa/"
         page.locator("#search").fill("no match")
         assert page.locator("#empty-state").is_visible()
         page.get_by_role("button", name="Clear").click()
@@ -241,7 +244,7 @@ try:
         # Live detail fixture and missing-slug handling, with no real API calls.
         venues[0].update(address_line1="100 Test St", phone="515-555-0100",
                          website="https://example.com", description="Fixture description", amenities=["Patio"])
-        page.route("**/rest/v1/reviews?*", lambda route: route.fulfill(json=[]))
+        page.route("**/rest/v1/rpc/atk_public_venue_review_rows?*", lambda route: route.fulfill(json=[]))
         page.route("**/rest/v1/venue_photos?*", lambda route: route.fulfill(json=[]))
         page.route("**/rest/v1/rpc/atk_public_venue_favorite_count?*", lambda route: route.fulfill(json=3))
         page.route("**/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js", lambda route: route.fulfill(content_type="application/javascript", body="window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({})}})};"))
@@ -295,9 +298,9 @@ try:
         assert not page.locator("#venue-review-summary").is_visible()
         assert page.locator("aside #venue-ratings").count() == 0
         assert page.get_by_role("heading", name="Details", exact=True).is_visible()
-        page.unroute("**/rest/v1/reviews?*")
-        page.route("**/rest/v1/reviews?*", lambda route: route.fulfill(json=[
-            {"id":"r1","venue_id":"1","display_name":"Fixture reviewer","review_ratings":[{"category":"food","score":5},{"category":"kj_host","score":4}]}
+        page.unroute("**/rest/v1/rpc/atk_public_venue_review_rows?*")
+        page.route("**/rest/v1/rpc/atk_public_venue_review_rows?*", lambda route: route.fulfill(json=[
+            {"id":"r1","venue_id":"1","display_name":"Fixture reviewer","review_origin":"experience_guest","review_ratings":[{"category":"atmosphere","score":5},{"category":"cleanliness","score":4}]}
         ]))
         page.reload()
         page.get_by_text("4.5 / 5", exact=True).wait_for()
