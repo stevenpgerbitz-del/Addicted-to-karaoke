@@ -24,7 +24,7 @@ for route, title in titles.items():
     if route not in ("find", "venue", "host"):
         page = re.sub(r'  <script src="js/analytics\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
-    page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
+    page = page.replace('  <script src="js/home.js?build=078" defer></script>\n', '')
     if route in ("find", "venue"):
         page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=050" defer></script>')
     if route == "find":
@@ -49,7 +49,7 @@ for route, title in titles.items():
         page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=052" defer></script>')
     if route == "venue":
         page = page.replace('  <script src="js/show-data.js?build=050" defer></script>',
-                            '  <script src="js/show-data.js?build=050" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=051" defer></script>')
+                            '  <script src="js/show-data.js?build=050" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=078" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":

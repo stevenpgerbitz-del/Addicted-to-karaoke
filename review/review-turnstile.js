@@ -37,7 +37,7 @@ function guestRequestId(review,browserId){
 }
 function getMemberSession(){
  // Local session is only a hint; the Auth server verifies the access token and supplies the identity.
- try{const s=JSON.parse(localStorage.getItem('sb-jgddvfkufkhcputdsbez-auth-token')||'null');return s&&typeof s.access_token==='string'&&s.access_token&&guestUuid(s.user?.id)?s:null}catch{return null}
+ try{const s=JSON.parse(localStorage.getItem('sb-jgddvfkufkhcputdsbez-auth-token')||'null');return s&&typeof s.access_token==='string'&&s.access_token&&s.user?.is_anonymous!==true&&guestUuid(s.user?.id)?s:null}catch{return null}
 }
 function updateReviewIdentity(){
  const member=!pilotCode&&getMemberSession();

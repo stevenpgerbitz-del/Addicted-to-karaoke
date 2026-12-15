@@ -1,6 +1,10 @@
 'use strict';
 // Preserve old regional and discovery bookmarks while keeping Home independent.
 const homeUrl = new URL(location.href);
+const homeReviewLink = document.getElementById('home-review-link');
+if (homeReviewLink) {
+  homeReviewLink.href = '/review/?site=' + (atkPreviewRoot ? 'preview' : 'main');
+}
 if (homeUrl.searchParams.has('state') || homeUrl.searchParams.get('page') === 'find' || homeUrl.hash === '#find') {
   const target = new URL('find.html', homeUrl);
   target.search = homeUrl.search;
