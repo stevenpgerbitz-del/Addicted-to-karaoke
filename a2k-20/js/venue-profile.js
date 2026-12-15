@@ -56,7 +56,7 @@
     get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
     status.hidden = true;
     const reviewUrl = '/review/?venue=' + encodeURIComponent(v.id) +
-      '&site=' + (atkPreviewRoot ? 'preview' : 'main');
+      '&site=' + (location.pathname.startsWith('/a2k-20/') ? 'preview' : 'main');
     get('hero-leave-review').href = reviewUrl;
     get('tab-leave-review').href = reviewUrl;
     get('venue-content').hidden = false;

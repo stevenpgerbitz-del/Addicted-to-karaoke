@@ -9,6 +9,24 @@ try{const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(saved&&t
 const reviewParams = new URLSearchParams(location.search);
 const reviewSite = reviewParams.get('site');
 const linkedVenueId = reviewParams.get('venue');
+const embeddedReview = reviewParams.get('embed') === '1' && window.parent !== window;
+if (embeddedReview) {
+    document.documentElement.classList.add('embedded-review');
+    const notifyClose = completed => {
+        window.parent.postMessage({type: 'atk-review-close', completed}, location.origin);
+    };
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            notifyClose(false);
+        }
+    });
+    const returnLink = $('review-return-home');
+    returnLink.addEventListener('click', event => {
+        event.preventDefault();
+        notifyClose(true);
+    });
+}
 if (reviewSite === 'preview' || reviewSite === 'main') {
     const root = reviewSite === 'preview' ? '/a2k-20/' : '/';
     const signIn = $('review-optional-signin');
@@ -18,6 +36,7 @@ if (reviewSite === 'preview' || reviewSite === 'main') {
     signIn.textContent = 'Sign in (optional)';
     $('review-signin-instructions').textContent = ' in a new tab, then return here.';
     $('review-return-home').href = root;
+    if (embeddedReview) $('review-return-home').textContent = 'Close review';
 }
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden && step === 4 && !reviewVerificationBusy) {
