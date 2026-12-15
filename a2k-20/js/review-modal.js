@@ -137,36 +137,69 @@
                 <select id="native-review-picker"></select></div>
         `;
         const search = $('native-review-search'), picker = $('native-review-picker');
-        function paint(list) {
+        const status = node('p', '', 'secondary-text');
+        status.setAttribute('role', 'status');
+        let request = 0;
+        function paint(list, nearby = false) {
             picker.replaceChildren(new Option('Choose a venue', ''));
-            for (const item of list) picker.add(new Option(label(item), item.id));
+            for (const item of list) {
+                const distance = nearby && Number.isFinite(item.distance)
+                    ? ' · ' + (item.distance < 0.1 ? '< 0.1' : item.distance.toFixed(1)) + ' mi away'
+                    : '';
+                picker.add(new Option(label(item) + distance, item.id));
+            }
         }
         paint(core.searchVenues(venues, ''));
-        search.oninput = () => paint(core.searchVenues(venues, search.value));
+        search.oninput = () => {
+            request++;
+            near.disabled = false;
+            near.textContent = 'Near me';
+            status.textContent = '';
+            error();
+            paint(core.searchVenues(venues, search.value));
+        };
+        picker.onchange = () => error();
         const near = button('Near me', () => {
             if (!navigator.geolocation) return error('Location unavailable. Search by name or city.');
-            const ticket = revision, query = search.value;
+            const ticket = revision, attempt = ++request;
+            const active = () => ticket === revision && attempt === request && step === 0 && dialog.open && picker.isConnected;
             near.disabled = true;
-            navigator.geolocation.getCurrentPosition(position => {
-                if (ticket !== revision || step !== 0 || search.value !== query) {
-                    if (near.isConnected) near.disabled = false;
-                    return;
-                }
-                const rows = core.nearest(venues, position.coords.latitude, position.coords.longitude);
-                paint(rows);
+            near.textContent = 'Finding nearby venues…';
+            status.textContent = 'Looking for karaoke near you…';
+            error();
+            const finish = () => {
                 near.disabled = false;
-                error(rows.length ? '' : 'No nearby venues found. Search above.');
-            }, () => {
-                if (ticket === revision && step === 0) {
-                    near.disabled = false;
-                    error('Location unavailable. Search by name or city.');
-                }
-            }, {enableHighAccuracy: false, timeout: 10000});
+                near.textContent = 'Near me';
+            };
+            const failed = () => {
+                if (!active()) return;
+                finish();
+                status.textContent = '';
+                error('Location unavailable or not allowed. Search by name or city.');
+            };
+            try {
+                navigator.geolocation.getCurrentPosition(position => {
+                    if (!active()) return;
+                    const rows = core.nearest(venues, position.coords.latitude, position.coords.longitude);
+                    search.value = '';
+                    paint(rows, true);
+                    finish();
+                    if (rows.length) {
+                        picker.value = rows[0].id;
+                        status.textContent = rows.length + ' nearest venues found. The closest is selected. Confirm or choose another venue above.';
+                    } else {
+                        status.textContent = 'No nearby venues found. Search by name or city.';
+                    }
+                }, failed, {enableHighAccuracy: false, timeout: 10000, maximumAge: 60000});
+            } catch {
+                failed();
+            }
         }, true);
-        body.append(near);
+        body.append(near, status);
         $('native-review-actions').append(button('Continue', () => {
             const selected = venues.find(v => v.id === picker.value);
             if (!selected) return error('Choose a venue.');
+            request++;
             selectVenue(selected);
         }));
     }
