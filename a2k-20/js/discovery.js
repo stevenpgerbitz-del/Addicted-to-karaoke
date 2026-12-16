@@ -172,7 +172,7 @@ async function loadDiscoveryHosts(publicRows) {
     const client=await atkAccountClient();
     client.auth.onAuthStateChange((event,session)=>{
       if(identity!==undefined&&memberIdentity(session)!==identity){
-        hostAuthInvalidated=true;visibleHostsByVenue.clear();results.replaceChildren();location.reload();
+        hostAuthInvalidated=true;invalidateScheduleAvatars();visibleHostsByVenue.clear();results.replaceChildren();location.reload();
       }
     });
     const {data,error}=await client.auth.getSession();
@@ -180,6 +180,7 @@ async function loadDiscoveryHosts(publicRows) {
     identity=memberIdentity(data.session);
     const token=identity?data.session.access_token:null;
     if(identity&&!token)throw Error('Session unavailable');
+    configureScheduleAvatars(client);
     const ids=[...new Set(publicRows.map(v=>v.id).filter(hostUuid))],index=new Map();
     for(let i=0;i<ids.length;i+=100){
       const chunk=ids.slice(i,i+100),allowed=new Set(chunk);

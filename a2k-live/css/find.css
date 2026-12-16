@@ -1,0 +1,53 @@
+/* Compact Find controls; no changes to the homepage. */
+.search-form { grid-template-columns:minmax(0, 480px) auto auto; justify-content:start; gap:10px; }
+.search-form .search-field { grid-column:auto; }
+.search-form .nearby-controls { padding-top:0; }
+#nearby-distance[hidden], #nearby-status[hidden] { display:none; }
+.search-terms { grid-column:1 / -1; font-size:.875rem; color:var(--paper-muted); }
+.search-terms summary { width:fit-content; cursor:pointer; list-style:none; text-decoration:underline; text-underline-offset:3px; padding:5px 0; }
+.search-terms summary::-webkit-details-marker { display:none; }
+.search-terms dl { display:grid; grid-template-columns:minmax(80px,auto) minmax(0,1fr); gap:8px 16px; margin:8px 0; max-width:650px; }
+.search-terms dt { font-weight:700; }
+.search-terms dd { margin:0; }
+@media(max-width:650px){ .search-form { grid-template-columns:minmax(0,1fr) auto; } .search-form .search-field { grid-column:1 / -1; } }
+
+/* Align each visual section across neighboring venue cards, including wrapped names. */
+.listing-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; align-items:center; justify-items:center; margin:12px 0 0; }
+.listing-week .venue-week-day { max-width:30px; font-size:.72rem; cursor:default; }
+.listing-week .venue-week-day.has-karaoke:hover { background:var(--red); }
+.listings.list .listing-week { display:none; }
+.listings:not(.list) .listing-time { margin-top:12px; }
+@supports (grid-template-rows: subgrid) {
+  .listings:not(.list) { row-gap:7px; }
+  .listings:not(.list) .listing {
+    display:grid;
+    grid-row:span 4;
+    grid-template-rows:subgrid;
+    row-gap:0;
+  }
+  .listings:not(.list) .listing-identity { grid-row:1; }
+  .listings:not(.list) .listing-week { grid-row:2; }
+  .listings:not(.list) .listing-time { grid-row:3; align-self:stretch; }
+  .listings:not(.list) .listing-host { grid-row:4; }
+}
+
+/* Shared host avatar/link treatment on discovery, preserving the card grid. */
+.listing-host .venue-show-host { display:flex; width:fit-content; color:#85232a; line-height:1.25; overflow-wrap:anywhere; }
+.listing-host .venue-show-avatar { width:36px;height:36px;flex-basis:36px; }
+.listing-host .listing-provider { margin:2px 0 0; }
+.listings.list .listing-host .venue-show-host { min-height:36px; }
+.listings.list .listing-host .venue-show-avatar { width:28px;height:28px;flex-basis:28px; }
+
+/* Stretch the native venue-name link across the card. Separate host and confirmation controls remain on top. */
+#listings .listing { position:relative; isolation:isolate; }
+#listings .listing-navigable { cursor:pointer; }
+#listings .listing-navigable:hover { border-color:#b8a68b; background:#faf5e9; }
+#listings .listing-venue-link { display:inline; min-height:0; max-width:none; font:inherit; color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+#listings .listing-venue-link::after { content:""; position:absolute; inset:0; z-index:1; border-radius:inherit; }
+#listings .listing-venue-link:focus-visible { outline:2px solid #85232a; outline-offset:3px; border-radius:2px; }
+#listings .listing-venue-link:focus-visible::after { outline:2px solid #85232a; outline-offset:-3px; border-radius:12px; }
+#listings .listing-host a, #listings .listing-host button { position:relative; z-index:2; }
+#listings.list .listing { grid-template-columns:minmax(120px,.65fr) minmax(0,1.6fr) minmax(0,.9fr); }
+@media(max-width:650px){
+  #listings.list .listing { grid-template-columns:minmax(72px,.8fr) minmax(0,2fr); }
+}

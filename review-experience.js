@@ -181,9 +181,11 @@
    }
    const head=element('div','atk-review-author-head');
    const avatar=element('span','atk-review-author-avatar',String(data.stage_name||'?').trim().charAt(0).toUpperCase());
-   if(data.avatar_path){
-    const src=authClient.storage.from('member-avatars').getPublicUrl(data.avatar_path).data?.publicUrl;
-    if(src){const image=element('img');image.src=src;image.alt='';image.loading='lazy';avatar.replaceChildren(image)}
+   if (data.avatar_path) {
+    const image = element('img');
+    image.alt = '';
+    avatar.replaceChildren(image);
+    window.A2KLegacyAvatar.load(image, reviewerId, data.avatar_path);
    }
    const identity=element('div','atk-review-author-identity');
    identity.append(element('strong','',data.stage_name||review.display_name||'Member'));
@@ -239,11 +241,10 @@
     cards.forEach((card,index)=>{
      const path=paths.get(rows[index]?.reviewer_id),avatar=card.querySelector('.review-avatar');
      if(!path||!avatar||!card.isConnected)return;
-     const url=authClient.storage.from('member-avatars').getPublicUrl(path).data?.publicUrl;
-     if(!url)return;
-     const image=new Image();image.alt='';image.loading='lazy';
-     image.onload=()=>{if(avatar.isConnected)avatar.replaceChildren(image)};
-     image.src=url;
+     const image = new Image();
+     image.alt = '';
+     avatar.replaceChildren(image);
+     window.A2KLegacyAvatar.load(image, rows[index]?.reviewer_id, path);
     });
    }).catch(error=>console.warn('Review avatar lookup unavailable',error));
  }

@@ -20,15 +20,19 @@ for route, title in titles.items():
         fragment = (root / "pages" / f"{route}.html").read_text(encoding="utf-8").strip()
         body = "    " + fragment.replace("\n", "\n    ") + "\n"
     page = home[:start] + body + home[end:]
+    # Review pop-up is used only on Home and venue pages.
+    if route != "venue":
+        page = re.sub(r'  <link rel="stylesheet" href="css/review-modal\.css(?:\?[^"]*)?">\n', "", page)
+        page = re.sub(r'  <script src="js/review-modal\.js(?:\?[^"]*)?" defer></script>\n', "", page)
     # Analytics belongs only on public browsing pages, never account workflows.
     if route not in ("find", "venue", "host"):
         page = re.sub(r'  <script src="js/analytics\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
-    page = page.replace('  <script src="js/home.js?build=018" defer></script>\n', '')
+    page = page.replace('  <script src="js/home.js?build=078" defer></script>\n', '')
     if route in ("find", "venue"):
-        page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/show-data.js?build=050" defer></script>')
+        page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>')
     if route == "find":
-        page = page.replace('  <script src="js/show-data.js?build=050" defer></script>', '  <script src="js/show-data.js?build=050" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=076" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>', '  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=077-schedule-avatar" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
     if route not in ("find", "venue", "signin", "member"):
@@ -40,16 +44,16 @@ for route, title in titles.items():
     if route in ("host", "venue"):
         page = page.replace('  <meta name="theme-color"', "  <script>if(location.pathname.startsWith('/a2k-20/')){const b=document.createElement('base');b.href='/a2k-20/';document.head.append(b);}</script>\n  <meta name=\"theme-color\"")
     if route == "host":
-        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <link rel="stylesheet" href="css/text-editor.css?build=071">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/host-profile.js?build=070" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/hosts.css?build=042">\n  <link rel="stylesheet" href="css/text-editor.css?build=071">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/host-profile.js?build=077" defer></script>')
         page = re.sub(r'    <p class="preview-notice">[^<]*</p>\n', '', page)
     if route == "member":
         page = page.replace('<title>My Account | Addicted to Karaoke (preview)</title>', '<title>My Account | Addicted to Karaoke</title>\n  <meta name="robots" content="noindex">')
-        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=074">\n  <link rel="stylesheet" href="css/text-editor.css?build=071">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/member.js?build=073" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/member.css?build=074">\n  <link rel="stylesheet" href="css/text-editor.css?build=071">\n  <script src="js/text-editor.js?build=070" defer></script>\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/member.js?build=077" defer></script>')
     if route == "signin":
-        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/signin.js?build=052" defer></script>')
+        page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/signin.js?build=077-avatar" defer></script>')
     if route == "venue":
-        page = page.replace('  <script src="js/show-data.js?build=050" defer></script>',
-                            '  <script src="js/show-data.js?build=050" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=051" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>',
+                            '  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=082-avatar" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":

@@ -285,15 +285,11 @@
          card.classList.add('a2k-d-kj-member-card');
          const portrait=el('span','a2k-d-member-avatar',String(host.stage_name||'K').charAt(0).toUpperCase());
          portrait.setAttribute('aria-hidden','true');
-         if(host.avatar_path&&typeof authClient!=='undefined'&&authClient){
-           try{
-             const url=authClient.storage.from('member-avatars').getPublicUrl(host.avatar_path)?.data?.publicUrl;
-             if(url){
-               const image=el('img','a2k-d-member-avatar-image');
-               image.alt='';image.loading='lazy';image.src=url;
-               image.onerror=()=>image.remove();portrait.append(image);
-             }
-           }catch(error){console.warn('KJ member image unavailable',error)}
+         if (host.avatar_path) {
+           const image = el('img', 'a2k-d-member-avatar-image');
+           image.alt = '';
+           portrait.append(image);
+           window.A2KLegacyAvatar.load(image, host.user_id, host.avatar_path);
          }
          const heading=card.querySelector('h3');
          if(heading){

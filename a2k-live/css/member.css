@@ -1,0 +1,163 @@
+.member-dashboard{max-width:960px;margin:18px auto 30px;padding:clamp(18px,4vw,32px)}
+.member-welcome{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,36px);padding:0 0 20px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.member-welcome > .member-portrait{width:100%;aspect-ratio:1;max-width:320px;border-radius:16px;overflow:hidden;background:#eee4cc;border:1px solid #98724e}
+.member-portrait #member-avatar{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.member-welcome>div{min-width:0}
+.member-welcome h1{font-size:clamp(1.5rem,4vw,2.3rem);overflow-wrap:anywhere}
+#member-number{font-size:.88rem;color:var(--paper-muted);margin-top:5px}
+.member-badges{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.member-badges span{font-size:.74rem;font-weight:bold;padding:3px 8px;border:1px solid #b99b5d;border-radius:5px;background:#f0e4c5;color:#57401e}
+.member-badges .founder{background:#34291b;color:#f5d78c;border-color:#98724e}
+.member-dashboard :focus-visible{outline:2px solid #85232a;outline-offset:3px}
+.member-section{border:1px solid var(--line);border-radius:10px;background:#fffdf7;padding:18px;margin-bottom:14px;scroll-margin-top:16px;min-width:0}
+.member-section h2{font-size:1.3rem;margin-bottom:10px}
+.member-section a,.member-text-button{color:#85232a;font-weight:bold;text-decoration:underline;text-underline-offset:3px}
+.member-profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.member-profile-details dt,.member-note{color:var(--paper-muted);font-size:.88rem}
+.member-profile-details dd{margin:2px 0 0;overflow-wrap:anywhere}
+.member-favorites{list-style:none;margin:0 0 10px;padding:0}
+
+
+
+.member-favorites span{color:var(--paper-muted);font-size:.85rem;font-weight:normal}
+.member-note:empty,#member-signout-note:empty{display:none}
+.member-note{margin:8px 0}
+.member-account-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.member-text-button{border:0;background:none;min-height:44px;padding:6px 10px}
+.member-dashboard [hidden]{display:none!important}
+@media(max-width:650px){.member-profile-details{grid-template-columns:1fr}.member-welcome{grid-template-columns:minmax(0,1fr);gap:18px}.member-welcome > .member-portrait{width:min(100%,260px);max-width:100%;justify-self:start}}
+
+
+/* Reuse the profile navigation pill pattern on the cream account surface. */
+.member-tabs{margin:0 0 16px;gap:8px}
+.member-tabs button{background:#fffdf7;color:var(--ink);border-color:var(--line);flex:1 1 auto}
+.member-tabs button[aria-selected="true"]{background:var(--red);color:white;border-color:var(--red)}
+.member-tabs button:focus-visible{outline-color:#85232a}
+.member-tab-panel{min-height:140px;margin-bottom:16px}
+.member-own-host{display:inline-flex;min-height:44px;align-items:center;color:#85232a;font-weight:bold;margin:0 0 12px;text-decoration:underline}
+@media(max-width:460px){.member-tabs{gap:6px}.member-tabs button{padding:8px 10px;font-size:.85rem}}
+
+/* Approved badge artwork is distinct from the member's main portrait. */
+.member-badges .has-artwork{display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;border:0;border-radius:0;max-width:100%}
+.member-badges .has-artwork img{display:block;width:92px;height:92px;object-fit:contain;object-position:center}
+@media(max-width:650px){.member-badges{gap:8px}.member-badges .has-artwork img{width:72px;height:72px}}
+
+/* Favorite links cover the card content; the heart is a separate native button. */
+.member-favorites{display:grid;gap:10px;margin:0 0 16px}
+.member-favorite-card{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:var(--cream);padding:8px;min-width:0}
+.member-favorite-link{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px;min-height:64px;text-decoration:none!important;overflow-wrap:anywhere}
+.member-favorite-link:hover strong{text-decoration:underline}
+.member-favorite-link img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);border-radius:8px;flex:none}
+.member-favorite-card.is-host img{border-radius:50%}
+.member-favorite-link div{min-width:0;display:grid;gap:3px}
+.member-favorite-remove{display:grid;place-items:center;flex:none;width:44px;height:44px;background:none;border:0;color:#85232a;border-radius:50%;cursor:pointer}
+.member-favorite-remove:hover{background:#eadcc4}
+.member-favorite-remove:disabled{opacity:.55;cursor:wait}
+@media(max-width:460px){.member-favorite-link{gap:8px}.member-favorite-link img{width:48px;height:48px}}
+
+/* Same Cards / List controls as Find Karaoke, scoped to the member dashboard. */
+.member-favorite-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.member-favorite-toolbar h2{margin:0}
+.member-favorite-toggle button{font:inherit;font-weight:bold;cursor:pointer}
+.member-favorites{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
+.member-favorite-card{position:relative;align-items:stretch;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px}
+/* Distinct card boundaries even without hover or color perception. */
+.member-favorites:not(.is-list) .member-favorite-card{background:#f8eed8;border-color:#a18b69;box-shadow:0 1px 2px #30201e14}
+.member-favorites:not(.is-list) .member-favorite-card:hover,.member-favorites:not(.is-list) .member-favorite-card:focus-within{border-color:#98724e;box-shadow:0 2px 5px #30201e24}
+.member-favorite-link{min-height:76px;gap:12px;padding:4px;align-self:stretch}
+.member-favorite-link img{width:76px;height:76px}
+.member-favorite-remove{align-self:center}
+.member-favorite-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.member-favorite-remove{position:relative;z-index:1}
+.member-favorite-card:hover{border-color:#a18b69}
+.member-favorite-link:focus-visible::after{outline:2px solid #85232a;outline-offset:-3px}
+.member-favorites.is-list{grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:12px;background:#fffdf7;overflow:hidden}
+.member-favorites.is-list:empty{border:0}
+.member-favorites.is-list .member-favorite-card{border:0;border-radius:0;background:transparent;padding:8px 12px}
+.member-favorites.is-list .member-favorite-card+.member-favorite-card{border-top:1px solid var(--line)}
+.member-favorites.is-list .member-favorite-link{min-height:56px}
+.member-favorites.is-list .member-favorite-link img{width:56px;height:56px}
+/* Keep three columns comfortable within the dashboard's maximum width. */
+.member-favorites:not(.is-list) .member-favorite-link{gap:8px;min-height:60px}
+.member-favorites:not(.is-list) .member-favorite-link img{width:60px;height:60px}
+@media(max-width:1040px){.member-favorites:not(.is-list){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.member-favorites:not(.is-list){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.member-favorite-link{gap:8px;min-height:60px}.member-favorite-link img{width:60px;height:60px}.member-favorites.is-list .member-favorite-link img{width:48px;height:48px}.member-favorite-toggle button{padding:8px 10px}}
+
+/* Inline photo editing, consistent with the member profile tab. */
+.member-welcome > .member-portrait{position:relative}
+.member-photo-open{position:absolute;right:10px;bottom:10px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #98724e;border-radius:50%;background:#fff8e6;color:#30201e;box-shadow:0 2px 6px #140d0e50;cursor:pointer}
+.member-photo-open:hover,.member-photo-open[aria-expanded="true"]{background:#eadcc4}
+.member-photo-open:focus-visible{outline:3px solid #85232a;outline-offset:2px}
+.member-photo-open:disabled{opacity:.6;cursor:wait}
+.member-photo-editor{margin-top:18px;padding-top:18px;border-top:1px solid #a18b69}
+.member-photo-editor h3{margin-bottom:12px}
+.member-photo-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.member-photo-choices button{display:grid;justify-items:center;gap:6px;padding:8px 4px;border:1px solid #a18b69;border-radius:10px;background:#fff8e6;color:var(--ink);font-size:.85rem}
+.member-photo-choices button[aria-pressed="true"]{outline:2px solid #85232a;outline-offset:1px}
+.member-photo-choices img{width:80px;height:80px;max-width:100%;object-fit:cover;border-radius:8px}
+.member-photo-editor label{display:block;font-weight:bold;font-size:.9rem;margin:8px 0 4px}
+.member-photo-editor input[type=file]{max-width:100%;font-size:.9rem}
+.member-photo-preview{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center;margin:16px 0}
+.member-photo-preview canvas{width:100%;aspect-ratio:1;border:1px solid #a18b69;border-radius:10px}
+.member-photo-preview input[type=range]{width:100%;accent-color:#85232a}
+.member-photo-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.member-photo-editor button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:500px){.member-photo-preview{grid-template-columns:1fr}.member-photo-preview canvas{max-width:200px}}
+
+/* Settings uses the same cream surface and clear selection outline. */
+.member-settings-heading{margin:18px 0 8px}
+.member-layout-choices{display:grid;grid-template-columns:repeat(2,minmax(0,220px));gap:14px;margin:16px 0}
+.member-layout-choices button{display:grid;gap:8px;justify-items:center;padding:12px;border:1px solid #a18b69;border-radius:12px;background:#fffdf7;color:var(--ink)}
+.member-layout-choices button[aria-pressed="true"]{outline:2px solid #85232a;outline-offset:1px;background:#f8eed8}
+.member-layout-choices button:disabled{opacity:.7;cursor:wait}
+.member-layout-demo{display:grid;width:100%;gap:4px;height:78px}
+.member-layout-demo.is-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.member-layout-demo.is-list{grid-template-columns:1fr}
+.member-layout-demo i{background:#eee0c6;border:1px solid #a18b69;border-radius:4px}
+
+.member-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.member-profile-heading h2{margin:0}
+.member-info-open{display:grid;place-items:center;width:44px;height:44px;flex:none;padding:0;border:1px solid #98724e;border-radius:50%;background:#fff8e6;color:var(--ink);cursor:pointer}
+.member-info-open:hover,.member-info-open[aria-expanded="true"]{background:#eadcc4}
+.member-info-open:disabled{opacity:.6;cursor:wait}
+.member-info-wide{grid-column:1/-1}
+#member-bio{white-space:pre-wrap;overflow-wrap:anywhere}
+.member-info-editor{max-width:680px}
+.member-info-editor label{display:block;font-weight:bold;margin:12px 0 6px}
+.member-info-editor input,.member-info-editor textarea{display:block;width:100%;font:inherit;color:var(--ink);background:#fffdf7;border:1px solid #a18b69;border-radius:8px;padding:10px 12px}
+.member-info-editor textarea{resize:vertical}
+.member-info-editor button:disabled{opacity:.6;cursor:wait}
+
+/* Compact primary action without sacrificing the mobile touch target. */
+.member-info-editor .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;min-width:0;padding:8px 12px;font-size:.9rem;gap:6px}
+
+/* Private account preferences use compact, native controls. */
+.member-privacy-section{margin-top:0;padding-top:0;border:0}
+.member-privacy-fields{margin:12px 0;padding:0;border:0;max-width:680px;min-width:0}
+.member-privacy-fields legend{font-weight:bold;margin-bottom:4px}
+.member-privacy-option{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 2px;margin:0;cursor:pointer}
+.member-privacy-option input{flex:none;width:18px;height:18px;margin:4px 0 0;accent-color:#85232a}
+.member-privacy-option span{display:grid;gap:1px;min-width:0}
+.member-privacy-option small{color:#594b3b;font-size:.85rem;line-height:1.3}
+.member-privacy-option:has(input:focus-visible){outline:2px solid #85232a;outline-offset:2px;border-radius:4px}
+.member-directory-option{margin-top:10px;padding-top:12px;border-top:1px solid #d7c7a9}
+.member-privacy-option:has(input:disabled){opacity:.65;cursor:not-allowed}
+#member-privacy-form .member-compact-save{display:inline-flex;width:auto;max-width:100%;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:.9rem;gap:6px}
+#member-privacy-form > .member-note{max-width:680px}
+#member-privacy-form .member-photo-actions{margin-top:12px}
+#member-privacy-form button:disabled{opacity:.5;cursor:not-allowed}
+
+/* Fixed navigation cards, independent of the saved collection view. */
+.member-settings-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+.member-settings-menu[hidden],.member-settings-detail[hidden],.member-settings-back[hidden]{display:none!important}
+.member-settings-card{display:grid;align-content:start;justify-items:start;text-align:left;gap:8px;padding:18px;min-height:112px;min-width:0;border:1px solid #a18b69;border-radius:12px;background:#f8eed8;color:var(--ink);box-shadow:0 1px 2px #30201e14;font:inherit;cursor:pointer}
+.member-settings-card svg{color:#85232a}
+.member-settings-card strong{font-size:1.02rem;overflow-wrap:anywhere}
+.member-settings-summary{font-size:.88rem;color:#594b3b;font-weight:normal;overflow-wrap:anywhere}
+.member-settings-card:hover{border-color:#98724e;box-shadow:0 2px 5px #30201e24}
+.member-settings-card:focus-visible,.member-settings-back:focus-visible{outline:2px solid #85232a;outline-offset:3px}
+.member-settings-back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;margin:0 0 4px;color:#85232a}
+.member-settings-back svg{width:18px;height:18px}
+.member-settings-detail .member-settings-heading{margin-top:4px}
+@media(max-width:650px){.member-settings-menu{grid-template-columns:minmax(0,1fr)}.member-settings-card{min-height:0;padding:14px}}

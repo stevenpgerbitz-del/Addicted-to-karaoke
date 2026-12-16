@@ -55,7 +55,8 @@
     for (const a of amenities) get('venue-features').append(element('li','',a.replace(/_/g,' ')));
     get('venue-amenity-note').textContent = amenities.length ? '' : 'Amenities not listed yet.';
     status.hidden = true;
-    const reviewUrl = 'https://addictedtokaraoke.com/#venue/' + encodeURIComponent(v.slug);
+    const reviewUrl = '/review/?venue=' + encodeURIComponent(v.id) +
+      '&site=' + (location.pathname.startsWith('/a2k-20/') ? 'preview' : 'main');
     get('hero-leave-review').href = reviewUrl;
     get('tab-leave-review').href = reviewUrl;
     get('venue-content').hidden = false;
@@ -123,6 +124,7 @@
       client.auth.onAuthStateChange((event,session)=>{
         if(identity!==undefined&&memberIdentity(session)!==identity){
           invalid=true;
+          invalidateScheduleAvatars();
           get('venue-shows').replaceChildren(element('p','secondary-text','Refreshing hosting information…'));
           location.reload();
         }
@@ -130,6 +132,7 @@
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
       identity=memberIdentity(data.session);
+      configureScheduleAvatars(client);
       const {data:rows,error:rpcError}=await client.rpc('a2k_venue_visible_hosts',{p_venue_id:v.id});
       if(rpcError||!Array.isArray(rows))throw Error('Host assignments unavailable');
       return {rows,failed:false,valid:()=>!invalid};

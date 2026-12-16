@@ -1,0 +1,40 @@
+/* Shared design tokens and document defaults. */
+:root {
+  --night: #140d0e;
+  --panel: #241719;
+  --wine: #39191d;
+  --red: #a42630;
+  --red-hover: #8c2029;
+  --gold: #e6c878;
+  --cream: #fff8e6;
+  --muted: #dfd0c0;
+  --ink: #30201e;
+  --paper-muted: #68584e;
+  --line: #e5d7ba;
+  --dark-line: #98724e;
+  --radius: 18px;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 0, #382022, var(--night) 60%);
+  color: var(--cream);
+  font: 1rem/1.55 var(--font-body);
+}
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.15; }
+h1 { font-size: clamp(2.2rem, 5vw, 3.5rem); letter-spacing: -.035em; }
+h2 { font-size: clamp(1.65rem, 3vw, 2rem); }
+h3 { font-size: 1.2rem; }
+:focus-visible { outline: 3px solid #1768b7; outline-offset: 4px; }
+.site-header :focus-visible, .hero :focus-visible, .skip-link:focus-visible {
+  outline-color: var(--gold);
+}
+[hidden] { display: none; }

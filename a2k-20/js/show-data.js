@@ -206,15 +206,69 @@ function matchingHosts(s,rows) {
     .filter(r=>{if(seen.has(r.host_user_id))return false;seen.add(r.host_user_id);return true;})
     .sort((a,b)=>a.host_name.localeCompare(b.host_name));
 }
-function hostAvatar(r) {
-  if(!hostUuid(r.host_user_id)||r.avatar_path!==r.host_user_id+'/avatar.jpg')return hostAvatarFallback;
-  return new URL('/storage/v1/object/public/member-avatars/'+r.host_user_id+'/avatar.jpg',publicApi).href+'?v='+encodeURIComponent(r.avatar_updated_at||'1');
+// Schedule rows already come from the visibility-filtered host RPC. A signed
+// URL still requires server-side Storage authorization once the bucket is private.
+let scheduleAvatarResolver = null;
+let scheduleAvatarRevision = 0;
+let scheduleAvatarActive = 0;
+const scheduleAvatarQueue = [];
+
+function invalidateScheduleAvatars() {
+    scheduleAvatarRevision += 1;
+    scheduleAvatarResolver?.invalidate();
+    scheduleAvatarResolver = null;
+    scheduleAvatarQueue.length = 0;
+    for (const image of document.querySelectorAll('.venue-show-avatar')) {
+        image.src = hostAvatarFallback;
+    }
 }
+
+function configureScheduleAvatars(client) {
+    invalidateScheduleAvatars();
+    scheduleAvatarResolver = A2KAvatar.createAvatarResolver({
+        client,
+        storageOrigin: new URL(publicApi).origin,
+    });
+}
+
+function drainScheduleAvatars() {
+    while (scheduleAvatarActive < 8 && scheduleAvatarQueue.length) {
+        const job = scheduleAvatarQueue.shift();
+        scheduleAvatarActive += 1;
+        Promise.resolve().then(job).catch(() => {}).finally(() => {
+            scheduleAvatarActive -= 1;
+            drainScheduleAvatars();
+        });
+    }
+}
+
+function loadScheduleAvatar(image, row) {
+    image.src = hostAvatarFallback;
+    if (!scheduleAvatarResolver || !hostUuid(row.host_user_id) ||
+        row.avatar_path !== row.host_user_id + '/avatar.jpg') {
+        return;
+    }
+
+    const ticket = scheduleAvatarRevision;
+    const resolver = scheduleAvatarResolver;
+    const stillCurrent = () => ticket === scheduleAvatarRevision && image.isConnected;
+    scheduleAvatarQueue.push(async () => {
+        if (!stillCurrent()) return;
+        const url = await resolver.resolve({
+            memberId: row.host_user_id,
+            avatarPath: row.avatar_path,
+        });
+        if (url && stillCurrent()) image.src = url;
+    });
+    // The caller appends the card synchronously after constructing it.
+    setTimeout(drainScheduleAvatars, 0);
+}
+
 function scheduleHostLink(r) {
   const a=element('a','venue-show-host');
   a.href=atkPreviewRoot+'host.html?id='+encodeURIComponent(r.host_user_id);
-  const img=element('img','venue-show-avatar');img.alt='';img.width=36;img.height=36;img.loading='lazy';
+  const img=element('img','venue-show-avatar');img.alt='';img.width=36;img.height=36;img.loading='eager';
   img.addEventListener('error',()=>{if(img.getAttribute('src')!==hostAvatarFallback)img.src=hostAvatarFallback;});
-  img.src=hostAvatar(r);
+  loadScheduleAvatar(img, r);
   a.append(img,element('strong','',r.host_name));return a;
 }

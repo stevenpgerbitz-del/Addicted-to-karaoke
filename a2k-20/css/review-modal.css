@@ -1,0 +1,257 @@
+/* Native review dialog — shared A2K theme and field/button components. */
+html.atk-review-modal-open {
+    overflow: hidden;
+}
+
+dialog.atk-review-modal {
+    width: min(660px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: 90vh;
+    max-height: 90dvh;
+    margin: auto;
+    padding: clamp(18px, 3vw, 28px);
+    overflow: auto;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--dark-line);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 60px #0008;
+}
+
+dialog.atk-review-modal[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.atk-review-modal::backdrop {
+    background: rgba(14, 8, 9, .72);
+}
+
+.native-review-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.native-review-header h2 {
+    font-size: clamp(1.35rem, 4vw, 1.8rem);
+}
+
+.native-review-header h2:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.native-review-header button {
+    flex: 0 0 auto;
+}
+
+.native-review-venue {
+    margin-top: 6px;
+    color: var(--red-hover);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.native-review-progress {
+    display: flex;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.native-review-stage {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-top: 7px;
+    border-top: 4px solid var(--line);
+    color: var(--paper-muted);
+    text-align: center;
+    font-size: .75rem;
+}
+
+.native-review-stage.reached {
+    border-top-color: var(--red);
+}
+
+.native-review-stage[aria-current="step"] {
+    font-weight: bold;
+    color: var(--ink);
+}
+
+.native-review-body {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: grid;
+    gap: 10px;
+    padding: 4px 3px 5px;
+}
+
+.native-review-body h3 {
+    font-size: 1.4rem;
+}
+
+.native-review-body .secondary-text {
+    margin: 0;
+}
+
+.native-review-body .field textarea {
+    width: 100%;
+    min-height: 90px;
+    padding: 10px;
+    border: 1px solid #a18b69;
+    border-radius: 9px;
+    background: #fffdf7;
+    color: var(--ink);
+    font: inherit;
+    resize: vertical;
+}
+
+.native-review-check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: .95rem;
+}
+
+.native-review-check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--red);
+}
+
+.native-review-roles,
+.native-review-rating {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    margin: 0;
+}
+
+.native-review-roles legend,
+.native-review-rating legend {
+    font-weight: bold;
+    font-size: .9rem;
+    margin-bottom: 5px;
+}
+
+.native-review-roles legend span {
+    font-weight: normal;
+    color: var(--paper-muted);
+}
+
+.native-review-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.native-review-choices:empty {
+    display: none;
+}
+
+.native-review-choices button {
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+}
+
+.native-review-rating {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+}
+
+.native-review-rating-options {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.native-review-rating-options button {
+    flex-direction: row;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    gap: 4px;
+    font-size: .85rem;
+}
+
+.native-review-rating-options svg {
+    width: 17px;
+    height: 17px;
+}
+
+.atk-review-modal button[aria-pressed="true"] {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+    box-shadow: 0 0 0 2px var(--cream) inset;
+}
+
+.native-review-summary {
+    display: grid;
+    grid-template-columns: minmax(90px, 1fr) minmax(0, 2fr);
+    margin: 0;
+    gap: 8px 12px;
+    font-size: .95rem;
+}
+
+.native-review-summary dt {
+    color: var(--paper-muted);
+}
+
+.native-review-summary dd {
+    margin: 0;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.native-review-error {
+    font-size: .9rem;
+    font-weight: bold;
+    color: var(--red-hover);
+}
+
+.native-review-error:empty {
+    display: none;
+}
+
+.native-review-actions {
+    display: flex;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+.native-review-actions button:last-child {
+    flex: 1;
+}
+
+.native-review-note {
+    color: var(--paper-muted);
+    text-align: center;
+    font-size: .8rem;
+}
+
+.atk-review-modal button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.atk-review-modal [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 560px) {
+    dialog.atk-review-modal {
+        max-height: calc(100% - 16px);
+        padding: 16px;
+        gap: 12px;
+    }
+    .native-review-header {
+        gap: 8px;
+    }
+    .native-review-stage {
+        font-size: .7rem;
+    }
+}

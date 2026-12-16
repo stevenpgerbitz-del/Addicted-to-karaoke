@@ -7,6 +7,7 @@
   const node = (tag, value, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; if (value !== undefined) n.textContent = value; return n; };
   const set = (id, value) => { get(id).textContent = value; };
   let client=null, session=null, invalidated=false;
+  let avatarResolver = null;
   const signedIn=()=>Boolean(session?.access_token&&session?.user&&!session.user.is_anonymous);
   const visibilityFilter=()=>signedIn()?'in.(public,members)':'eq.public';
   function visibleHost(h) { return uuid(h?.user_id)&&text(h.stage_name)&&h.directory_visible===true&&Array.isArray(h.karaoke_interests)&&h.karaoke_interests.includes('kj')&&(h.profile_visibility==='public'||(signedIn()&&h.profile_visibility==='members')); }
@@ -42,13 +43,21 @@
   function link(label, href, detail) { const a=node('a',undefined,'related-link'); a.href=href; a.append(node('strong',label)); if(detail) a.append(node('span',detail)); return a; }
   function venueLink(v) { return link(v.name,atkProfileHref('venues',v.slug),[v.city,v.state].filter(Boolean).join(', ')); }
   const defaultAvatar='/assets/a2k-avatar-microphone-theatrical.png';
-  function avatarSource(profile, preferences, id) {
-    // Fail closed: respect directory/profile visibility and explicit photo preference.
-    if (!uuid(id)||profile?.user_id!==id||!visibleHost(profile)||
-        preferences?.user_id!==id||preferences.show_photo!==true||
-        profile.avatar_path!==id+'/avatar.jpg') return defaultAvatar;
-    return new URL('/storage/v1/object/public/member-avatars/'+id+'/avatar.jpg',publicApi).href+
-      '?v='+encodeURIComponent(profile.updated_at||'1');
+  async function avatarSource(profile, preferences, id) {
+    // Preserve existing directory, audience and explicit photo visibility checks.
+    if (invalidated || !avatarResolver || !uuid(id) ||
+        profile?.user_id !== id || !visibleHost(profile) ||
+        preferences?.user_id !== id || preferences.show_photo !== true ||
+        profile.avatar_path !== id + '/avatar.jpg') {
+      return defaultAvatar;
+    }
+
+    const url = await avatarResolver.resolve({
+      memberId: id,
+      avatarPath: profile.avatar_path,
+    });
+
+    return invalidated ? null : url;
   }
   function setAvatar(img, src) {
     img.addEventListener('error',()=>{if(img.getAttribute('src')!==defaultAvatar)img.src=defaultAvatar;});
@@ -64,7 +73,19 @@
         const rows=await read('member_public_preferences',{select:'user_id,show_photo,show_kj_schedule',user_id:'in.('+ids.join(',')+')'},'user_id.asc');
         for(const p of rows)if(ids.includes(p.user_id))prefs.set(p.user_id,p);
       } catch { /* Keep generic photo and withhold schedule if preferences are unavailable. */ }
-      for(const h of chunk)avatars.set(h.user_id,avatarSource(h,prefs.get(h.user_id),h.user_id));
+      // Bound concurrent signing requests and discard stale account results.
+      for (let j = 0; j < chunk.length; j += 8) {
+        if (invalidated) break;
+
+        await Promise.all(chunk.slice(j, j + 8).map(async h => {
+          const url = await avatarSource(h, prefs.get(h.user_id), h.user_id);
+
+          if (!invalidated && url !== null) {
+            avatars.set(h.user_id, url);
+          }
+        }));
+      }
+      if (invalidated) return { avatars, prefs, verified };
       if(client)try {
         const {data,error}=await client.rpc('a2k_public_member_emblems',{p_user_ids:ids});
         if(!error&&Array.isArray(data))for(const r of data)if(ids.includes(r.user_id)&&r.is_verified===true)verified.add(r.user_id);
@@ -82,7 +103,7 @@
     const mark=node('span',undefined,'host-card-mark');
     mark.setAttribute('aria-hidden','true');
     const photo=node('img');
-    photo.alt='';photo.loading='lazy';photo.decoding='async';photo.width=60;photo.height=60;
+    photo.alt='';photo.loading='eager';photo.decoding='async';photo.width=60;photo.height=60;
     setAvatar(photo,details.avatars.get(h.user_id)||defaultAvatar);
     mark.append(photo);
     const title=node('div',undefined,'host-card-title');
@@ -327,6 +348,10 @@
   async function init() {
     try {
       client=await atkAccountClient();
+      avatarResolver = A2KAvatar.createAvatarResolver({
+        client,
+        storageOrigin: new URL(publicApi).origin,
+      });
       const {data,error}=await client.auth.getSession();
       if(!error)session=data?.session||null;
       const identity=()=>signedIn()?session.user.id:null;
@@ -334,12 +359,14 @@
         const before=identity();session=next;
         if(before!==identity()){
           invalidated=true;
+          avatarResolver?.invalidate();
+          get('host-cover').removeAttribute('src');
           get('host-directory').replaceChildren();get('host-content').hidden=true;
           get('host-status').hidden=false;set('host-message','Refreshing host visibility…');
           location.reload();
         }
       });
-    } catch { session=null;client=null; }
+    } catch { session=null;client=null;avatarResolver=null; }
     if(invalidated)return;
     if(route===null){if(atkPreviewRoot)atkCanonicalProfile(atkPreviewRoot+'hosts/');await directory();}
     else if(!route)set('host-message','This host profile is not available.');

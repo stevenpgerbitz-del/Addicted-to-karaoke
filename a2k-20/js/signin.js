@@ -22,6 +22,7 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
    password.value='';confirm.value='';password.type='password';$('auth-show').textContent='Show';$('auth-show').setAttribute('aria-label','Show password');$('auth-show').setAttribute('aria-pressed','false');status('');
  }
  let cardRevision=0;
+ let cardAvatarResolver;
  const defaultAvatar='/assets/a2k-avatar-microphone-theatrical.png';
  function providerLabel(session,method){
    if(method==='google')return 'Signed in with Google';
@@ -42,6 +43,7 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
    $('account-number').hidden=true;$('account-number').textContent='';
    $('account-badges').replaceChildren();$('account-badges').hidden=true;
    $('account-provider').textContent='';$('account-google-icon').hidden=true;
+   cardAvatarResolver?.invalidate();
    $('account-avatar').src=defaultAvatar;
  }
  async function loadCard(user,revision){
@@ -50,10 +52,11 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
      const {data,error}=await client.from('member_profiles').select('stage_name,avatar_path,updated_at').eq('user_id',id).maybeSingle();
      if(active()&&!error&&data){
        if(typeof data.stage_name==='string'&&data.stage_name.trim())$('auth-account-name').textContent=data.stage_name;
-       if(typeof data.avatar_path==='string'&&data.avatar_path.startsWith(id+'/')){
-         const url=client.storage.from('member-avatars').getPublicUrl(data.avatar_path).data.publicUrl;
-         if(url)$('account-avatar').src=url+'?v='+encodeURIComponent(data.updated_at||'1');
-       }
+       const url = await cardAvatarResolver?.resolve({
+         memberId: id,
+         avatarPath: data.avatar_path,
+       });
+       if (active() && url) $('account-avatar').src = url;
      }
    }catch{}
    try{
@@ -149,7 +152,12 @@ function validateStageName(raw){const name=raw.trim().replace(/\s+/g,' ');if(nam
  }
  (async()=>{
    try{
-     client=await atkAccountClient();const {data,error}=await client.auth.getSession();if(error)throw error;
+     client=await atkAccountClient();
+     cardAvatarResolver = A2KAvatar.createAvatarResolver({
+       client,
+       storageOrigin: new URL(publicApi).origin,
+     });
+     const {data,error}=await client.auth.getSession();if(error)throw error;
      if(data.session?.user&&!data.session.user.is_anonymous){
        // Existing session may have become available while the guest navigated.
        complete(data.session);

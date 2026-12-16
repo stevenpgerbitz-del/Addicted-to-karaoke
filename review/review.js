@@ -5,6 +5,44 @@ const $=id=>document.getElementById(id), make=(tag,t)=>{const n=document.createE
 const draftKey='atk-review-preview-v1';
 let rows=[],events=[],near=[],chosen=null,step=1,draft={date:localDate(),ratings:{},host:'',role:'',comment:''},locating=false;
 try{const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(saved&&typeof saved==='object'){draft={...draft,...saved,ratings:draftRatings(saved.ratings||{})}}}catch{}
+// Directory links may preselect a published venue; they never submit a review.
+const reviewParams = new URLSearchParams(location.search);
+const reviewSite = reviewParams.get('site');
+const linkedVenueId = reviewParams.get('venue');
+const embeddedReview = reviewParams.get('embed') === '1' && window.parent !== window;
+if (embeddedReview) {
+    document.documentElement.classList.add('embedded-review');
+    const notifyClose = completed => {
+        window.parent.postMessage({type: 'atk-review-close', completed}, location.origin);
+    };
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            notifyClose(false);
+        }
+    });
+    const returnLink = $('review-return-home');
+    returnLink.addEventListener('click', event => {
+        event.preventDefault();
+        notifyClose(true);
+    });
+}
+if (reviewSite === 'preview' || reviewSite === 'main') {
+    const root = reviewSite === 'preview' ? '/a2k-20/' : '/';
+    const signIn = $('review-optional-signin');
+    signIn.href = root + 'signin.html';
+    signIn.target = '_blank';
+    signIn.rel = 'noopener';
+    signIn.textContent = 'Sign in (optional)';
+    $('review-signin-instructions').textContent = ' in a new tab, then return here.';
+    $('review-return-home').href = root;
+    if (embeddedReview) $('review-return-home').textContent = 'Close review';
+}
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && step === 4 && !reviewVerificationBusy) {
+        updateReviewIdentity();
+    }
+});
 function save(){try{sessionStorage.setItem(draftKey,JSON.stringify(draft))}catch{}}
 async function read(table,params){const out=[];for(let offset=0;;offset+=200){const q=new URLSearchParams({...params,order:'id.asc',limit:'200',offset:String(offset)});const res=await fetch(api+table+'?'+q,{headers:{apikey:key,Accept:'application/json'},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('Directory unavailable');const batch=await res.json();if(!Array.isArray(batch))throw Error('Invalid response');out.push(...batch);if(batch.length<200)return out}}
 function label(v){return v.name+' — '+[v.city,v.state].filter(Boolean).join(', ')}
@@ -93,4 +131,19 @@ for(const b of document.querySelectorAll('[data-preview-action]'))b.onclick=()=>
 };
 $('reset').onclick=()=>{if(!confirm('Clear your review answers?'))return;try{sessionStorage.removeItem(draftKey)}catch{}location.reload()};
 renderRatings();go(1);initPilot();
-(async()=>{try{rows=await read('venues',{select:'id,name,city,state,postal_code,address_line1,latitude,longitude,karaoke_schedule,special_events_only',published:'eq.true',publication_status:'eq.published'});$('near').disabled=!rows.length;$('search').disabled=false;const initial=searchVenues(rows,'');const restored=rows.find(v=>v.id===draft.venueId);if(restored&&!initial.some(v=>v.id===restored.id))initial.unshift(restored);displayResults(initial);$('location-status').textContent=rows.length?'Use your location or search by name, city or ZIP.':'No published venues available.';if(restored)choose(restored.id);try{events=await read('karaoke_special_events',{select:'id,venue_id,host_name,start_at,timezone',status:'eq.published'})}catch{}if(step===2)suggestHosts()}catch{$('location-status').textContent='Could not load venues. Reload to try again.'}})();
+(async()=>{try{rows=await read('venues',{select:'id,name,city,state,postal_code,address_line1,latitude,longitude,karaoke_schedule,special_events_only',published:'eq.true',publication_status:'eq.published'});$('near').disabled=!rows.length;$('search').disabled=false;const initial=searchVenues(rows,'');const restored=rows.find(v=>v.id===draft.venueId);
+    const linked = rows.find(v => v.id === linkedVenueId);
+    for (const venue of [restored, linked]) {
+        if (venue && !initial.some(v => v.id === venue.id)) {
+            initial.unshift(venue);
+        }
+    }
+    displayResults(initial);
+    $('location-status').textContent=rows.length?'Use your location or search by name, city or ZIP.':'No published venues available.';
+    if (restored) choose(restored.id);
+    if (linked && choose(linked.id)) {
+        $('location-status').textContent = 'Venue selected from its profile. Confirm or choose another below.';
+    } else if (linkedVenueId && !linked) {
+        $('location-status').textContent = 'This venue is not available for review. Search for another venue.';
+    }
+    try{events=await read('karaoke_special_events',{select:'id,venue_id,host_name,start_at,timezone',status:'eq.published'})}catch{}if(step===2)suggestHosts()}catch{$('location-status').textContent='Could not load venues. Reload to try again.'}})();
