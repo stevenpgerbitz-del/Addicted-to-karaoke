@@ -124,6 +124,7 @@
       client.auth.onAuthStateChange((event,session)=>{
         if(identity!==undefined&&memberIdentity(session)!==identity){
           invalid=true;
+          invalidateScheduleAvatars();
           get('venue-shows').replaceChildren(element('p','secondary-text','Refreshing hosting information…'));
           location.reload();
         }
@@ -131,6 +132,7 @@
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
       identity=memberIdentity(data.session);
+      configureScheduleAvatars(client);
       const {data:rows,error:rpcError}=await client.rpc('a2k_venue_visible_hosts',{p_venue_id:v.id});
       if(rpcError||!Array.isArray(rows))throw Error('Host assignments unavailable');
       return {rows,failed:false,valid:()=>!invalid};

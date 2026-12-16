@@ -22,7 +22,7 @@ jobs:
                   node --check a2k-legacy-avatar.js
             - name: Test avatar resolver and review helpers
               run: |
-                  node --test a2k-20/tests/avatar-resolver.test.cjs
+                  node --test a2k-20/tests/*.test.cjs
                   node review/tests.js
     browser:
         runs-on: ubuntu-24.04
