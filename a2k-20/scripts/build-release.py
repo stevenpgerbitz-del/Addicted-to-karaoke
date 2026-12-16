@@ -25,7 +25,7 @@ for filename in ("member.js", "venue-profile.js"):
     path = release / "js" / filename
     path.write_text(path.read_text(encoding="utf-8").replace(
         "'assets/venue-placeholder.webp'", "'/a2k-live/assets/venue-placeholder.webp'"
-    ), encoding="utf-8")
+    ).rstrip("\n") + "\n", encoding="utf-8")
 
 # Keep the existing anonymous aggregate-only statistics separate from preview.
 analytics = release / "js/analytics.js"
