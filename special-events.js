@@ -425,6 +425,9 @@
     d.setUTCDate(d.getUTCDate()+offset);
     return d.toISOString().slice(0,10);
   }
+  function karaokeCancelledOn(venueItem,date){
+    return Array.isArray(venueItem?.karaokeCancelledDates)&&venueItem.karaokeCancelledDates.includes(date);
+  }
   function nextKaraoke(venueItem,now){
     const schedule=Array.isArray(venueItem?.karaokeSchedule)?venueItem.karaokeSchedule:[];
     if(!schedule.length || venueItem.specialEventsOnly)return null;
@@ -432,11 +435,13 @@
     if(nextCache.minute!==currentMinute){
       nextCache.minute=currentMinute;nextCache.byId.clear();
     }
-    if(nextCache.byId.has(venueItem.id))return nextCache.byId.get(venueItem.id);
+    const cacheKey=venueItem.id+'|'+(venueItem.karaokeCancelledDates||[]).join(',');
+    if(nextCache.byId.has(cacheKey))return nextCache.byId.get(cacheKey);
     const today=chicagoDateKey(now);
     let next=null;
     for(let offset=-1;offset<=7;offset++){
       const date=addDays(today,offset);
+      if(karaokeCancelledOn(venueItem,date))continue;
       const weekday=DAY_NAMES[new Date(date+'T12:00:00Z').getUTCDay()];
       for(const slot of schedule){
         if(String(slot?.day||'').toLowerCase()!==weekday.toLowerCase())continue;
@@ -459,7 +464,7 @@
         if(!next||startAt<next.startAt)next={startAt,endAt,ongoing:startAt<=now,endKind};
       }
     }
-    nextCache.byId.set(venueItem.id,next);
+    nextCache.byId.set(cacheKey,next);
     return next;
   }
   // The session (if any) a venue has STARTING ON one Chicago calendar
@@ -470,6 +475,7 @@
   function karaokeOnDate(venueItem,dateKey){
     const schedule=Array.isArray(venueItem?.karaokeSchedule)?venueItem.karaokeSchedule:[];
     if(!schedule.length||venueItem.specialEventsOnly)return null;
+    if(karaokeCancelledOn(venueItem,dateKey))return null;
     const cacheKey=venueItem.id+'|'+dateKey;
     if(onDateCache.has(cacheKey))return onDateCache.get(cacheKey);
     const now=new Date();

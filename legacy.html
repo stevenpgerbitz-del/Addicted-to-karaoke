@@ -1386,7 +1386,7 @@ function atkCreatePublicVenueCard(venue){
 async function loadLiveVenues(){
  connectionNotice('Loading published venues…');
  try{
-  const venues=await supabaseRead('venues?select=id,name,slug,city,state,postal_code,address_line1,latitude,longitude,phone,genres,tagline,description,publication_status,special_events_only,karaoke_schedule,schedule_verification&published=eq.true&order=name.asc');
+  const venues=await supabaseRead('venues?select=id,name,slug,city,state,postal_code,address_line1,latitude,longitude,phone,genres,tagline,description,publication_status,special_events_only,karaoke_schedule,schedule_verification,karaoke_cancelled_dates&published=eq.true&order=name.asc');
   if(!Array.isArray(venues))throw new Error('Unexpected venue response');
   // A review-service problem must never prevent published venues from appearing.
   let reviews=[];
@@ -1413,6 +1413,7 @@ async function loadLiveVenues(){
     tagline:row.tagline||'',publication_status:row.publication_status||'published',specialEventsOnly:row.special_events_only===true,
     karaokeSchedule:Array.isArray(row.karaoke_schedule)?row.karaoke_schedule:[],
     scheduleVerification:Array.isArray(row.schedule_verification)?row.schedule_verification:[],
+    karaokeCancelledDates:Array.isArray(row.karaoke_cancelled_dates)?row.karaoke_cancelled_dates:[],
     genres,genre:genres[0]||'Other',
     rating:ratingValues.length?ratingValues.reduce((s,n)=>s+n,0)/ratingValues.length:null,ratingKind:a?.venue.length?'venue':'legacy',
     image:atkNoPhotoIllustration,
@@ -1588,6 +1589,14 @@ async function renderPublicVenueAmenities(){
 }
 let publicScheduleRequest=0;
 function publicTime(t){if(t==null)return '';const [h,m]=String(t).split(':').map(Number);if(!Number.isInteger(h)||!Number.isInteger(m))return t;return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')}
+function publicScheduleCancellationLabels(dates,now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const part=type=>parts.find(p=>p.type===type)?.value;
+ const today=part('year')+'-'+part('month')+'-'+part('day');
+ const label=new Intl.DateTimeFormat('en-US',{timeZone:'UTC',month:'short',day:'numeric'});
+ return [...new Set(Array.isArray(dates)?dates:[])].filter(date=>typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&date>=today)
+  .sort().map(date=>label.format(new Date(date+'T12:00:00Z')));
+}
 async function renderPublicVenueSchedule(){
  const request=++publicScheduleRequest,venueId=selectedVenue,panel=document.getElementById('content');
  const box=panel.querySelector('.venue-live-schedule');if(!box)return;
@@ -1597,7 +1606,7 @@ async function renderPublicVenueSchedule(){
   if(!venue.databaseId&&window.liveVenueLoadPromise)await window.liveVenueLoadPromise;
   if(!venue.databaseId)throw Error('No database listing');
   const id=encodeURIComponent(venue.databaseId);
-  const rows=await supabaseRead('venues?select=karaoke_schedule&id=eq.'+id+'&published=eq.true');
+  const rows=await supabaseRead('venues?select=karaoke_schedule,karaoke_cancelled_dates&id=eq.'+id+'&published=eq.true');
   if(!Array.isArray(rows)||rows.length!==1)throw Error('Schedule unavailable');
   // Public venue schedule plus self-posted KJ hosting nights. Owner-controlled changes stay pending.
   const schedule=Array.isArray(rows[0].karaoke_schedule)?[...rows[0].karaoke_schedule]:[];
@@ -1613,6 +1622,13 @@ async function renderPublicVenueSchedule(){
      document.querySelector('[data-tab="schedule"]')?.getAttribute('aria-selected')!=='true')return;
   box.replaceChildren();
   const title=document.createElement('strong');title.textContent='Karaoke Nights & Times';box.append(title);
+  const cancelled=publicScheduleCancellationLabels(rows[0].karaoke_cancelled_dates);
+  if(cancelled.length){
+   const notice=document.createElement('p');
+   notice.className='a2k-schedule-cancellation-notice';
+   notice.textContent='No karaoke on '+new Intl.ListFormat('en-US',{type:'conjunction'}).format(cancelled)+'.';
+   box.append(notice);
+  }
   const seen=new Map(),valid=[];
   // Schedule end kinds: a fixed "HH:MM" end, null/"" = no end time (onwards),
   // "close" = the night runs until the venue closes. Never invent an end.
@@ -4084,7 +4100,7 @@ async function atkVenuePhotosRender(){
  }catch(error){status.textContent='Could not load venue photos: '+(error.message||'Please try again.')}
 }
 
-const SITE_BUILD_VERSION="2026.12.09-355";document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=SITE_BUILD_VERSION});</script><script src="approval-center.js?v=183"></script><script src="venue-phone.js?v=130"></script><script src="venue-management-v2.js?v=077-avatar"></script><script src="venue-photos-v2.js?v=149"></script><script src="user-management-v2.js?v=077-avatar"></script><script src="a2k-management-kj-verification.js?v=334"></script><script src="founding-tester-vintage-confirm.js?v=319"></script><script src="review-experience.js?v=077-avatar"></script><script src="review-privileges-management.js?v=140"></script><script src="member-session-notices.js?v=319"></script><script src="review-notification-center.js?v=177"></script><script src="review-reporting.js?v=142"></script><script src="review-management-v3.js?v=experience011"></script><script src="venue-review-filters.js?v=148"></script><script src="venue-claims.js?v=320"></script><script src="venue-claim-admin.js?v=320"></script><script src="venue-claim-notifications.js?v=320"></script><script src="venue-team.js?v=159"></script><script src="venue-owner-dashboard.js?v=159"></script><script src="google-direct-signin.js?v=355"></script><script src="profile-my-reviews.js?v=180"></script><script src="home-option-b.js?v=325"></script><script src="guest-venue-submit.js?v=183"></script><script src="founder-test-reset.js?v=189"></script><script src="kj-host-ratings.js?v=343"></script><script src="special-events.js?v=247"></script>
+const SITE_BUILD_VERSION="2026.12.09-355";document.querySelectorAll("[data-build-version]").forEach(el=>{el.textContent=SITE_BUILD_VERSION});</script><script src="approval-center.js?v=183"></script><script src="venue-phone.js?v=130"></script><script src="venue-management-v2.js?v=077-avatar"></script><script src="venue-photos-v2.js?v=149"></script><script src="user-management-v2.js?v=077-avatar"></script><script src="a2k-management-kj-verification.js?v=334"></script><script src="founding-tester-vintage-confirm.js?v=319"></script><script src="review-experience.js?v=077-avatar"></script><script src="review-privileges-management.js?v=140"></script><script src="member-session-notices.js?v=319"></script><script src="review-notification-center.js?v=177"></script><script src="review-reporting.js?v=142"></script><script src="review-management-v3.js?v=experience011"></script><script src="venue-review-filters.js?v=148"></script><script src="venue-claims.js?v=320"></script><script src="venue-claim-admin.js?v=320"></script><script src="venue-claim-notifications.js?v=320"></script><script src="venue-team.js?v=159"></script><script src="venue-owner-dashboard.js?v=159"></script><script src="google-direct-signin.js?v=355"></script><script src="profile-my-reviews.js?v=180"></script><script src="home-option-b.js?v=325"></script><script src="guest-venue-submit.js?v=183"></script><script src="founder-test-reset.js?v=189"></script><script src="kj-host-ratings.js?v=343"></script><script src="special-events.js?v=247-r-place"></script>
 <script src="a2k-verified-badge.js?v=1"></script><script src="special-events-approval.js?v=198"></script><script src="kj-host-profile.js?v=077-avatar"></script><dialog id="atk-suggest-venue-dialog" aria-labelledby="atk-suggest-venue-title">
  <form id="atk-suggest-venue-form" class="atk-suggest-venue-form">
   <div class="atk-suggest-venue-body">

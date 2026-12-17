@@ -161,6 +161,10 @@
     if(!hosts.valid())return;
     const container = get('venue-shows');
     container.replaceChildren();
+    const cancellationNotice = weeklyCancellationNotice(v);
+    if (cancellationNotice) {
+      container.append(element('p', 'secondary-text', cancellationNotice));
+    }
     const sessions = venueSessions(v,'all',events);
     const exactEvents = new Set(sessions.filter(s=>s.special).map(s=>s.key+'|'+s.start));
     const visible = sessions.filter(s=>s.special || !exactEvents.has(s.key+'|'+s.start));
@@ -315,7 +319,7 @@
   async function loadVenue() {
     if (!slug || !/^[a-z0-9][a-z0-9-]{0,249}$/i.test(slug)) { get('venue-message').textContent='Choose a venue from Find Karaoke.'; return; }
     try {
-      const rows=await readPublicRows('venues',{select:'id,name,slug,city,state,postal_code,address_line1,phone,website,description,amenities,karaoke_schedule,special_events_only,schedule_verification',slug:'eq.'+slug,published:'eq.true',publication_status:'eq.published'});
+      const rows=await readPublicRows('venues',{select:'id,name,slug,city,state,postal_code,address_line1,phone,website,description,amenities,karaoke_schedule,special_events_only,schedule_verification,karaoke_cancelled_dates',slug:'eq.'+slug,published:'eq.true',publication_status:'eq.published'});
       const matches=rows.filter(v=>v.slug===slug);
       if (matches.length!==1) {get('venue-message').textContent='This venue is not available.';return;}
       const v=matches[0]; renderDetails(v);

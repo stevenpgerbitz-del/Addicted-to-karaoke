@@ -57,20 +57,45 @@ function specialSession(event) {
     eventVerification: event.event_verification };
 }
 
-function nextWeeklyDate(day) {
+function cancelledWeeklyDates(venue) {
+  const dates = Array.isArray(venue.karaoke_cancelled_dates) ? venue.karaoke_cancelled_dates : [];
+  return new Set(dates.filter(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)));
+}
+
+function weeklyCancellationNotice(venue, now = new Date()) {
+  const today = dayKey(now, 'America/Chicago');
+  const label = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
+  const dates = [...cancelledWeeklyDates(venue)].filter(date => date >= today)
+    .sort().map(date => new Date(date + 'T12:00:00Z'))
+    .filter(date => !Number.isNaN(date.getTime())).map(date => label.format(date));
+  return dates.length
+    ? 'No weekly karaoke on ' + new Intl.ListFormat('en-US').format(dates) + '.'
+    : '';
+}
+
+function nextWeeklyDate(day, cancelled) {
   const date = new Date(dayKey(new Date()) + 'T12:00:00Z');
   const offset = (weekdays.indexOf(day) - date.getUTCDay() + 7) % 7;
   date.setUTCDate(date.getUTCDate() + offset);
+  while (cancelled.has(date.toISOString().slice(0,10))) {
+    date.setUTCDate(date.getUTCDate() + 7);
+  }
   return date.toISOString().slice(0,10);
 }
 
 function venueSessions(venue, mode, events = []) {
   const keys = dateKeys(mode);
+  const cancelled = cancelledWeeklyDates(venue);
   const weekly = venue.special_events_only || !Array.isArray(venue.karaoke_schedule) ? [] :
     venue.karaoke_schedule.filter(night => night && weekdays.includes(night.day))
-      .filter(night => !keys || keys.some(date => date.day === night.day))
-      .map(night => ({ day: night.day, key: keys ? keys.find(date => date.day === night.day).key : nextWeeklyDate(night.day),
-        start: night.start || '', end: night.end, time: formatTime(night.start), host: night.hostName || '' }));
+      .flatMap(night => {
+        const key = keys
+          ? keys.find(date => date.day === night.day && !cancelled.has(date.key))?.key
+          : nextWeeklyDate(night.day, cancelled);
+        if (!key) return [];
+        return [{ day: night.day, key, start: night.start || '', end: night.end,
+          time: formatTime(night.start), host: night.hostName || '' }];
+      });
   const special = events.map(specialSession).filter(Boolean)
     .filter(session => mode === 'all' || dateKeys(mode, session.timezone).some(date => date.key === session.key));
   return [...weekly, ...special].sort((a,b) => a.key.localeCompare(b.key) || a.start.localeCompare(b.start) || Number(Boolean(b.special)) - Number(Boolean(a.special)));
