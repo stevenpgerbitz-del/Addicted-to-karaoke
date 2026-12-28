@@ -28,11 +28,15 @@ for route, title in titles.items():
     if route not in ("find", "venue", "host"):
         page = re.sub(r'  <script src="js/analytics\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     page = page.replace('  <link rel="stylesheet" href="css/home.css?build=020">\n', '')
-    page = page.replace('  <script src="js/home.js?build=078" defer></script>\n', '')
+    page = re.sub(r'  <script src="js/home\.js(?:\?[^"]*)?" defer></script>\n', '', page)
     if route in ("find", "venue"):
-        page = page.replace('  <script src="js/public-data.js?build=018" defer></script>', '  <script src="js/public-data.js?build=018" defer></script>\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>')
+        page = re.sub(
+            r'  <script src="js/public-data\.js(?:\?[^"]*)?" defer></script>',
+            lambda match: match.group(0) + '\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/show-data.js?build=077-schedule-avatar-r-place" defer></script>',
+            page,
+        )
     if route == "find":
-        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>', '  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=077-schedule-avatar" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar-r-place" defer></script>', '  <script src="js/show-data.js?build=077-schedule-avatar-r-place" defer></script>\n  <link rel="stylesheet" href="css/find.css?build=049">\n  <script src="js/search-aliases.js?build=021" defer></script>\n  <script src="js/discovery.js?build=077-schedule-avatar" defer></script>')
     page = page.replace("<title>Addicted to Karaoke | Homepage development preview</title>",
                         f"<title>{title} | Addicted to Karaoke (preview)</title>")
     if route not in ("find", "venue", "signin", "member"):
@@ -52,8 +56,8 @@ for route, title in titles.items():
     if route == "signin":
         page = page.replace('  <script src="js/account-nav.js?build=067" defer></script>', '  <script src="js/account-nav.js?build=067" defer></script>\n  <link rel="stylesheet" href="css/signin.css?build=034">\n  <script src="js/avatar-resolver.js?build=077" defer></script>\n  <script src="js/signin.js?build=077-avatar" defer></script>')
     if route == "venue":
-        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>',
-                            '  <script src="js/show-data.js?build=077-schedule-avatar" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=082-avatar" defer></script>')
+        page = page.replace('  <script src="js/show-data.js?build=077-schedule-avatar-r-place" defer></script>',
+                            '  <script src="js/show-data.js?build=077-schedule-avatar-r-place" defer></script>\n  <script src="js/venue-favorites.js?build=050" defer></script>\n  <script src="js/venue-profile.js?build=082-avatar" defer></script>')
         page = page.replace('Development preview · Illustrative profiles and records · No live account or database access',
                             'Development preview · Live public venue profile · Read only')
     elif route != "find":
