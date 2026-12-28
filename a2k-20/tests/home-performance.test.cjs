@@ -6,7 +6,9 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const scripts = path.resolve(__dirname, '../js');
+const production = process.env.A2K_TEST_ROOT === '1';
+const base = production ? '/' : '/a2k-20/';
+const scripts = path.resolve(__dirname, production ? '../../a2k-live/js' : '../js');
 const publicSource = fs.readFileSync(path.join(scripts, 'public-data.js'), 'utf8');
 const homeSource = fs.readFileSync(path.join(scripts, 'home.js'), 'utf8');
 const reviewSource = fs.readFileSync(path.join(scripts, 'review-modal.js'), 'utf8');
@@ -39,10 +41,10 @@ function page({ cache = new Map(), rows = [{ state: 'IA' }, { state: 'NE' }], co
     let fullFailure = failFull;
     const context = vm.createContext({
         URL, URLSearchParams, AbortSignal,
-        location: Object.assign(new URL(url || 'https://example.test/a2k-20/'), {
+        location: Object.assign(new URL(url || 'https://example.test' + base), {
             replace(target) { requests.push(['redirect', target]); }
         }),
-        atkPreviewRoot: '/a2k-20/',
+        atkPreviewRoot: production ? '' : base,
         document: { getElementById: key => nodes[key] || null, createElement: () => node() },
         localStorage: {
             getItem(key) { if (blockedStorage) throw Error('blocked'); return cache.get(key) || null; },
@@ -162,7 +164,13 @@ test('Other pages retain the full-directory query and state links', async () => 
 });
 
 test('Legacy regional Home URL redirects without firing summary or full-directory reads', async () => {
-    const a = page({url:'https://example.test/a2k-20/?state=IA#find'});
+    const a = page({url:'https://example.test' + base + '?state=IA#find'});
     await settle();
-    assert.deepEqual(a.requests, [['redirect','https://example.test/a2k-20/find.html?state=IA#find']]);
+    assert.deepEqual(a.requests, [['redirect','https://example.test' + base + 'find.html?state=IA#find']]);
+});
+
+test('Home leaves the review link pointing to the correct site context', async () => {
+    const a = page();
+    await settle();
+    assert.equal(a.nodes['home-review-link'].href, '/review/?site=' + (production ? 'main' : 'preview'));
 });

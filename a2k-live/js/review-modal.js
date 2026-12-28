@@ -396,8 +396,13 @@
             dialog.showModal();
             document.documentElement.classList.add('atk-review-modal-open');
             const ticket = ++revision;
-            await loadModules();
-            venues = await publicVenues;
+            // Start loading the full venue directory only once the dialog is opened.
+            // Fetch it alongside the review modules rather than waiting for them.
+            const [, directory] = await Promise.all([
+                loadModules(),
+                publicVenues ?? getPublicVenues()
+            ]);
+            venues = directory;
             if (!dialog.open || ticket !== revision) return;
             const id = url.searchParams.get('venue');
             locked = Boolean(id);
